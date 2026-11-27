@@ -111,7 +111,7 @@ onUnmounted(() => clearInterval(timer))
           </span>
         </span>
         <span v-if="!backendOnline" class="shrink-0 rounded-lg bg-saffron-soft px-2 py-1 text-[10px] font-bold text-ink">Lokal</span>
-        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-leaf-soft text-label-md font-bold text-leaf">{{ user?.initials || currentUser.initials }}</span>
+        <button type="button" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-leaf-soft text-label-md font-bold text-leaf" aria-label="Buka profil" @click="go('profil')">{{ user?.initials || currentUser.initials }}</button>
       </header>
 
       <header class="sticky top-0 z-20 hidden min-w-0 items-center justify-between gap-3 border-b border-surface-container-high bg-surface-container-lowest px-4 py-3 md:flex lg:px-6">
@@ -130,7 +130,7 @@ onUnmounted(() => clearInterval(timer))
             <span class="numeric">{{ clock }}</span>
           </span>
           <span class="flex items-center gap-2">
-            <span class="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-label-md font-bold text-on-primary">{{ (user?.initials || currentUser.initials) }}</span>
+            <button type="button" class="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-label-md font-bold text-on-primary" aria-label="Buka profil" @click="go('profil')">{{ (user?.initials || currentUser.initials) }}</button>
             <span class="hidden text-left sm:block">
               <span class="block text-label-md font-semibold leading-tight">{{ user?.name || currentUser.name }}</span>
               <span class="block text-label-sm leading-tight text-on-surface-variant">{{ user?.roleLabel || user?.role || currentUser.role }}</span>
