@@ -9,7 +9,7 @@ const props = defineProps({
   table: { type: String, default: '' },
   cashier: { type: String, default: '' },
   itemCount: { type: Number, default: 0 },
-  cashReceived: { type: String, default: '' },
+  cashReceived: { type: [String, Number], default: '' },
   change: { type: Number, default: 0 },
 })
 const emit = defineEmits(['close', 'finish', 'update:cash'])
