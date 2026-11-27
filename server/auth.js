@@ -1,6 +1,12 @@
 import { all, one, run } from './db.js'
 import { hashPassword, randomToken, verifyPassword } from './crypto.js'
 
+export const ROLES = {
+  admin: 'Admin/Owner',
+  kasir: 'Kasir',
+  'staf-gudang': 'Staf Gudang',
+}
+
 const COOKIE = 'wartin_session'
 const SESSION_MS = 8 * 60 * 60 * 1000
 const MAX_ATTEMPTS = 5
@@ -17,6 +23,7 @@ export function publicUser(row) {
     roleLabel: row.role_label,
     initials: row.initials,
     terminal: row.terminal,
+    active: row.active !== 0,
   }
 }
 
@@ -87,7 +94,7 @@ export function login(req, res, body) {
   }
   const username = String(body.username || '').trim().toLowerCase()
   const row = one('SELECT * FROM users WHERE lower(username) = ?', [username])
-  if (!row || !verifyPassword(String(body.password || ''), row.salt, row.password_hash)) {
+  if (!row || row.active === 0 || !verifyPassword(String(body.password || ''), row.salt, row.password_hash)) {
     noteAttempt(req)
     res.writeHead(401, { 'Content-Type': 'application/json' })
     res.end(JSON.stringify({ error: 'Username atau kata sandi salah.' }))
@@ -136,13 +143,21 @@ export function changePassword(req, res, body) {
   res.end(JSON.stringify({ ok: true }))
 }
 
+export function invalidateSessions(userId) {
+  for (const [token, session] of sessions) {
+    if (session.userId === userId) sessions.delete(token)
+  }
+}
+
 export function listUsers() {
-  return all('SELECT username, name, role, role_label, initials, terminal FROM users ORDER BY id').map((row) => ({
+  return all('SELECT id, username, name, role, role_label, initials, terminal, active FROM users ORDER BY id').map((row) => ({
+    id: row.id,
     username: row.username,
     name: row.name,
     role: row.role,
     roleLabel: row.role_label,
     initials: row.initials,
     terminal: row.terminal,
+    active: row.active !== 0,
   }))
 }

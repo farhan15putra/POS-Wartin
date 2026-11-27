@@ -2,7 +2,7 @@
 import { route } from '../lib/router'
 
 const titles = {
-  dashboard: 'Dashboard', laporan: 'Laporan', akun: 'Akun & Hak Akses', pengaturan: 'Pengaturan Toko', 'riwayat-saya': 'Riwayat Saya',
+  dashboard: 'Dashboard', laporan: 'Laporan', akun: 'Akun & Hak Akses', pengaturan: 'Pengaturan Toko', 'riwayat-saya': 'Riwayat Saya', 'profil': 'Profil Saya', 'pengguna': 'Kelola Akun',
 }
 </script>
 

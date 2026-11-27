@@ -133,8 +133,8 @@ export function seedDatabase(db) {
   // Change it after first login with POST /api/change-password.
   for (const [username, name, role, roleLabel, initials, terminal] of users) {
     const { salt, hash } = hashPassword('wartin123')
-    db.run('INSERT INTO users (username,name,role,role_label,initials,terminal,salt,password_hash,created_at) VALUES (?,?,?,?,?,?,?,?,?)',
-      [username, name, role, roleLabel, initials, terminal, salt, hash, now])
+    db.run('INSERT INTO users (username,name,role,role_label,initials,terminal,salt,password_hash,active,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)',
+      [username, name, role, roleLabel, initials, terminal, salt, hash, 1, now])
   }
 
   db.run('INSERT INTO meta (key,value) VALUES (?,?)', ['seeded_at', now])

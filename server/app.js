@@ -3,7 +3,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { all, one, run, tx, backup, paths } from './db.js'
-import { currentUser, login, logout, me, changePassword, requireAuth, publicUser } from './auth.js'
+import { currentUser, login, logout, me, changePassword, requireAuth, publicUser, listUsers, invalidateSessions, ROLES } from './auth.js'
+import { hashPassword } from './crypto.js'
 
 const PORT = Number(process.env.PORT || 3001)
 const HOST = process.env.WARTIN_HOST || '127.0.0.1'
@@ -156,6 +157,17 @@ function bootstrap() {
   }
 }
 
+function initialsOf(name) {
+  return String(name || '').trim().split(/\s+/).slice(0, 2).map((word) => word[0] || '').join('').toUpperCase() || 'US'
+}
+
+function guardLastAdmin(userId, nextRole, active) {
+  const admins = all("SELECT id FROM users WHERE role = 'admin' AND active = 1")
+  if (admins.length === 1 && admins[0].id === userId && (nextRole !== 'admin' || !active)) {
+    throw new Error('Minimal harus ada satu Admin/Owner yang aktif.')
+  }
+}
+
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8',
@@ -265,6 +277,73 @@ async function route(req, res) {
     }
     run('UPDATE transactions SET status = ? WHERE id = ?', [payload.status, decodeURIComponent(statusMatch[1])])
     return json(res, 200, { ok: true })
+  }
+
+  if (pathname === '/api/users' && method === 'GET') {
+    if (!requireAuth(req, res, ['admin'])) return
+    return json(res, 200, { users: listUsers() })
+  }
+
+  if (pathname === '/api/users' && method === 'POST') {
+    const user = requireAuth(req, res, ['admin'])
+    if (!user) return
+    const payload = await body(req)
+    const username = String(payload.username || '').trim().toLowerCase()
+    const name = String(payload.name || '').trim()
+    const role = String(payload.role || '')
+    const password = String(payload.password || '')
+    if (!username || !name || !ROLES[role]) return json(res, 400, { error: 'Username, nama, dan role wajib diisi.' })
+    if (password.length < 8) return json(res, 400, { error: 'Kata sandi minimal 8 karakter.' })
+    if (one('SELECT id FROM users WHERE lower(username) = ?', [username])) return json(res, 400, { error: 'Username sudah dipakai.' })
+    const { salt, hash } = hashPassword(password)
+    run('INSERT INTO users (username,name,role,role_label,initials,terminal,salt,password_hash,active,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)',
+      [username, name, role, ROLES[role], initialsOf(name), `Terminal ${ROLES[role]}`, salt, hash, 1, new Date().toISOString()])
+    return json(res, 201, { ok: true, users: listUsers() })
+  }
+
+  const userToggle = pathname.match(/^\/api\/users\/(\d+)\/toggle$/)
+  if (userToggle && method === 'POST') {
+    if (!requireAuth(req, res, ['admin'])) return
+    const id = Number(userToggle[1])
+    const row = one('SELECT * FROM users WHERE id = ?', [id])
+    if (!row) return json(res, 404, { error: 'Akun tidak ditemukan.' })
+    const active = row.active === 0 ? 1 : 0
+    try {
+      guardLastAdmin(id, row.role, active)
+    } catch (error) {
+      return json(res, 400, { error: error.message })
+    }
+    run('UPDATE users SET active = ? WHERE id = ?', [active, id])
+    if (!active) invalidateSessions(id)
+    return json(res, 200, { ok: true, active })
+  }
+
+  const userUpdate = pathname.match(/^\/api\/users\/(\d+)$/)
+  if (userUpdate && method === 'POST') {
+    if (!requireAuth(req, res, ['admin'])) return
+    const id = Number(userUpdate[1])
+    const row = one('SELECT * FROM users WHERE id = ?', [id])
+    if (!row) return json(res, 404, { error: 'Akun tidak ditemukan.' })
+    const payload = await body(req)
+    const name = String(payload.name ?? row.name).trim() || row.name
+    const role = ROLES[payload.role] ? payload.role : row.role
+    const active = payload.active === undefined ? row.active !== 0 : Boolean(payload.active)
+    try {
+      guardLastAdmin(id, role, active)
+    } catch (error) {
+      return json(res, 400, { error: error.message })
+    }
+    if (payload.password && String(payload.password).length < 8) return json(res, 400, { error: 'Kata sandi minimal 8 karakter.' })
+    tx(() => {
+      run('UPDATE users SET name = ?, role = ?, role_label = ?, initials = ?, terminal = ?, active = ? WHERE id = ?',
+        [name, role, ROLES[role], initialsOf(name), `Terminal ${ROLES[role]}`, active ? 1 : 0, id])
+      if (payload.password) {
+        const { salt, hash } = hashPassword(String(payload.password))
+        run('UPDATE users SET salt = ?, password_hash = ? WHERE id = ?', [salt, hash, id])
+        invalidateSessions(id)
+      }
+    })
+    return json(res, 200, { ok: true, users: listUsers() })
   }
 
   if (pathname.startsWith('/api/')) return json(res, 404, { error: 'Endpoint tidak ditemukan.' })

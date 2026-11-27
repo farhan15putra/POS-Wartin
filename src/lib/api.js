@@ -31,4 +31,8 @@ export const api = {
   saveOpname: (rows) => request('/opname', { method: 'PUT', body: JSON.stringify({ rows }) }),
   saveTransaction: (receipt) => request('/transactions', { method: 'POST', body: JSON.stringify(receipt) }),
   setTransactionStatus: (id, status) => request(`/transactions/${encodeURIComponent(id)}/status`, { method: 'POST', body: JSON.stringify({ status }) }),
+  listUsers: () => request('/users'),
+  createUser: (payload) => request('/users', { method: 'POST', body: JSON.stringify(payload) }),
+  updateUser: (id, payload) => request(`/users/${id}`, { method: 'POST', body: JSON.stringify(payload) }),
+  toggleUser: (id) => request(`/users/${id}/toggle`, { method: 'POST' }),
 }

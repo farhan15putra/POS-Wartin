@@ -122,4 +122,12 @@ export const navSections = [
       { id: 'stok-opname', label: 'Stok Opname', icon: 'fact_check' },
     ],
   },
+  {
+    label: 'Akun',
+    items: [
+      { id: 'profil', label: 'Profil Saya', icon: 'person' },
+      { id: 'pengaturan', label: 'Pengaturan Toko', icon: 'store' },
+      { id: 'pengguna', label: 'Kelola Akun', icon: 'manage_accounts' },
+    ],
+  },
 ]

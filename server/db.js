@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS users (
   terminal TEXT NOT NULL,
   salt TEXT NOT NULL,
   password_hash TEXT NOT NULL,
+  active INTEGER NOT NULL DEFAULT 1,
   created_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS products (
@@ -125,6 +126,10 @@ export async function openDb() {
   const bytes = fs.existsSync(dbFile) ? fs.readFileSync(dbFile) : null
   database = bytes ? new SQL.Database(bytes) : new SQL.Database()
   database.run(SCHEMA)
+
+  // Upgrade databases created before the "active" column existed.
+  const userColumns = database.exec('PRAGMA table_info(users)')[0]?.values.map((column) => column[1]) || []
+  if (!userColumns.includes('active')) database.run('ALTER TABLE users ADD COLUMN active INTEGER NOT NULL DEFAULT 1')
 
   const count = database.exec('SELECT COUNT(*) AS n FROM products')[0]?.values[0]?.[0] ?? 0
   if (count === 0) {
