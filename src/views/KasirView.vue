@@ -532,7 +532,7 @@ function newTransaction() {
     @edit="editLine"
     @delete="pendingDelete = $event.key"
   />
-  <SuccessModal v-if="showSuccess && receipt" :receipt="receipt" @print="() => window.print()" @new="newTransaction" />
+  <SuccessModal v-if="showSuccess && receipt" :receipt="receipt" @new="newTransaction" />
   <ConfirmDialog
     v-if="pendingDelete"
     title="Hapus item pesanan?"
