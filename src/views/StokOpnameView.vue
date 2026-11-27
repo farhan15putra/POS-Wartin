@@ -2,6 +2,7 @@
 import { computed, reactive, ref } from 'vue'
 import { ingredients, opnameSession } from '../mocks/data'
 import { showToast } from '../lib/store'
+import { syncCollection, syncOpname } from '../lib/sync'
 
 const search = ref('')
 const rows = reactive(opnameSession.rows.map((r) => ({ ...r, physical: r.physical })))
@@ -16,6 +17,8 @@ function saveSession() {
     ing.stock = Number(r.physical) || 0
     ing.status = ing.stock <= 0 ? 'habis' : ing.stock < ing.min ? 'menipis' : 'aman'
   })
+  syncCollection('ingredients', ingredients)
+  syncOpname(rows)
   showToast('Sesi opname disimpan, stok diperbarui')
 }
 </script>

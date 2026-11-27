@@ -2,6 +2,7 @@
 import { computed, reactive, ref } from 'vue'
 import { ingredients } from '../mocks/data'
 import { showToast } from '../lib/store'
+import { syncCollection } from '../lib/sync'
 import ConfirmDialog from '../components/ui/ConfirmDialog.vue'
 import SelectField from '../components/ui/SelectField.vue'
 
@@ -74,12 +75,14 @@ function save() {
     ingredients.unshift({ id: Date.now(), status, updated: s.date, updatedTime: s.time, ...payload })
     showToast(`${payload.name} ditambahkan`)
   }
+  syncCollection('ingredients', ingredients)
   drawer.value = false
 }
 
 function removeItem() {
   const idx = ingredients.indexOf(pendingDelete.value)
   if (idx !== -1) ingredients.splice(idx, 1)
+  syncCollection('ingredients', ingredients)
   showToast(`${pendingDelete.value.name} dihapus`)
   pendingDelete.value = null
 }

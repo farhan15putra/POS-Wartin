@@ -36,7 +36,7 @@ export const discounts = [
   { id: 3, code: 'PAKETDUO', name: 'Paket Duo Minuman', type: 'percent', value: 20, scope: 'Minuman', min: 0, active: false, period: '01 Okt - 31 Okt 2026', usage: 205 },
 ]
 
-export const transactions = [
+export const transactions = reactive([
   { id: 'TRX-0042', time: '14:22', date: '05 Nov 2026', customer: 'Meja 04', cashier: 'Siti Rahma', method: 'Tunai', items: 4, total: 86000, status: 'Lunas' },
   { id: 'TRX-0041', time: '14:05', date: '05 Nov 2026', customer: 'Take away', cashier: 'Siti Rahma', method: 'QRIS', items: 2, total: 42000, status: 'Belum Lunas' },
   { id: 'TRX-0040', time: '13:48', date: '05 Nov 2026', customer: 'Meja 02', cashier: 'Budi Santoso', method: 'Transfer', items: 6, total: 152000, status: 'Lunas' },
@@ -45,7 +45,7 @@ export const transactions = [
   { id: 'TRX-0037', time: '12:55', date: '05 Nov 2026', customer: 'Take away', cashier: 'Siti Rahma', method: 'Tunai', items: 1, total: 18000, status: 'Belum Lunas' },
   { id: 'TRX-0036', time: '12:40', date: '05 Nov 2026', customer: 'Meja 05', cashier: 'Budi Santoso', method: 'Tunai', items: 8, total: 214000, status: 'Lunas' },
   { id: 'TRX-0035', time: '12:20', date: '05 Nov 2026', customer: 'Meja 03', cashier: 'Siti Rahma', method: 'QRIS', items: 2, total: 46000, status: 'Lunas' },
-]
+])
 
 export const ingredients = reactive([
   { id: 1, code: 'BHK-001', name: 'Biji Kopi Arabika Gayo', category: 'Kopi', unit: 'Kg', stock: 1.2, min: 3, status: 'menipis', updated: '08 Nov 2026', updatedTime: '09:30' },
@@ -79,6 +79,29 @@ export const incomingGoods = reactive([
   { id: 'GRN-0078', date: '02 Nov 2026', supplier: 'Bahan Pokok Makmur', items: 5, total: 3120000, status: 'Diterima', invoice: 'INV-2026-1102' },
   { id: 'GRN-0077', date: '01 Nov 2026', supplier: 'CV Kopi Nusantara', items: 2, total: 1740000, status: 'Diterima', invoice: 'INV-2026-1101' },
 ])
+
+// Timpa data mock dengan data SQLite tanpa mengganti referensi reactive,
+// supaya semua view yang sudah terpasang langsung ikut render ulang.
+function replace(target, items) {
+  if (!Array.isArray(items)) return
+  target.splice(0, target.length, ...items.map((item) => ({ ...item })))
+}
+
+export function hydrate(payload) {
+  if (!payload) return
+  replace(products, payload.products)
+  replace(categories, payload.categories)
+  replace(discounts, payload.discounts)
+  replace(ingredients, payload.ingredients)
+  replace(incomingGoods, payload.incoming)
+  replace(transactions, payload.transactions)
+  if (payload.opname) {
+    opnameSession.code = payload.opname.code
+    opnameSession.officer = payload.opname.officer
+    opnameSession.started = payload.opname.started
+    replace(opnameSession.rows, payload.opname.rows)
+  }
+}
 
 export const navSections = [
   {

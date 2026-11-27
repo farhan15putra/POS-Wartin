@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { categories, currentUser, discounts, menuItems, store, tables } from '../mocks/data'
+import { categories, currentUser, discounts, menuItems, store, tables, transactions } from '../mocks/data'
 import { formatCurrency } from '../lib/format'
 import {
   addToCart, basePrice, cart, cartCount, clearCart, customerName, discountTotal, lineTotal, lineUnit,
@@ -12,6 +12,7 @@ import VariantModal from '../components/pos/VariantModal.vue'
 import TablePicker from '../components/pos/TablePicker.vue'
 import SuccessModal from '../components/pos/SuccessModal.vue'
 import ConfirmDialog from '../components/ui/ConfirmDialog.vue'
+import { syncTransaction } from '../lib/sync'
 import CartSheet from '../components/mobile/CartSheet.vue'
 import CouponSheet from '../components/mobile/CouponSheet.vue'
 import rakunLogo from '../assets/rakun1.webp'
@@ -192,7 +193,7 @@ function openPayment() {
   showPayment.value = true
 }
 
-function finishPayment() {
+async function finishPayment() {
   if (paymentMethod.value === 'cash' && cashValue.value < total.value) return
   const now = new Date()
   receipt.value = {
@@ -211,9 +212,24 @@ function finishPayment() {
     cash: paymentMethod.value === 'cash' ? cashValue.value : 0,
     change: change.value,
   }
+  const itemCount = cartCount.value
   clearCart()
   cashReceived.value = ''
   showPayment.value = false
+
+  const saved = await syncTransaction(receipt.value)
+  if (saved?.code) receipt.value.code = saved.code
+  transactions.unshift({
+    id: String(receipt.value.code).replace('#', ''),
+    time: receipt.value.time.replace(' WIB', ''),
+    date: receipt.value.date,
+    customer: receipt.value.orderLabel,
+    cashier: receipt.value.cashier,
+    method: receipt.value.methodLabel,
+    items: itemCount,
+    total: receipt.value.total,
+    status: 'Lunas',
+  })
   showSuccess.value = true
 }
 

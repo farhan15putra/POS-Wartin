@@ -3,6 +3,7 @@ import { computed, reactive, ref } from 'vue'
 import { discounts } from '../mocks/data'
 import { formatCurrency } from '../lib/format'
 import { canEdit, showToast, user as sessionUser } from '../lib/store'
+import { syncCollection } from '../lib/sync'
 import ConfirmDialog from '../components/ui/ConfirmDialog.vue'
 import SelectField from '../components/ui/SelectField.vue'
 
@@ -25,6 +26,19 @@ const filtered = computed(() => rows.value.filter((d) => `${d.name} ${d.code}`.t
 
 function valueLabel(d) {
   return d.type === 'percent' ? `${d.value}%` : formatCurrency(d.value)
+}
+
+function togglePromo(d) {
+  if (!canManageDiscounts.value) return
+  d.active = !d.active
+  syncCollection('discounts', rows.value)
+}
+
+function removePromo() {
+  rows.value = rows.value.filter((r) => r.id !== pendingDelete.value.id)
+  syncCollection('discounts', rows.value)
+  showToast('Promo dihapus')
+  pendingDelete.value = null
 }
 
 function openForm() {
@@ -58,6 +72,7 @@ function save() {
     rows.value.unshift({ id: Date.now(), ...payload, active: true, period: 'Sepanjang waktu', usage: 0 })
     showToast(`${draft.name} dibuat`)
   }
+  syncCollection('discounts', rows.value)
   showForm.value = false
   editing.value = null
   Object.assign(draft, blankDraft())
@@ -111,7 +126,7 @@ function save() {
               :aria-label="d.active ? 'Nonaktifkan promo' : 'Aktifkan promo'"
               class="relative mx-1 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-200 before:absolute before:-inset-2.5 before:content-[''] motion-reduce:transition-none"
               :class="d.active ? 'bg-secondary-container' : 'bg-surface-container-highest'"
-              @click="canManageDiscounts && (d.active = !d.active)"
+              @click="togglePromo(d)"
             >
               <span
                 class="inline-block h-5 w-5 rounded-full bg-white shadow transition-transform duration-200 ease-out motion-reduce:transition-none"
@@ -187,7 +202,7 @@ function save() {
         <div class="mt-2 flex items-center justify-between gap-2 border-t border-dashed border-line pt-2">
           <span class="dt-num text-[19px] font-extrabold text-leaf">{{ valueLabel(d) }}</span>
           <span class="flex items-center gap-1">
-            <button v-if="canManageDiscounts" type="button" role="switch" :aria-checked="d.active" :aria-label="d.active ? 'Nonaktifkan promo' : 'Aktifkan promo'" class="min-h-[44px] rounded-xl px-3 text-[12px] font-bold" :class="d.active ? 'bg-leaf text-on-leaf' : 'bg-sheet text-muted'" @click="d.active = !d.active">{{ d.active ? 'Aktif' : 'Nonaktif' }}</button>
+            <button v-if="canManageDiscounts" type="button" role="switch" :aria-checked="d.active" :aria-label="d.active ? 'Nonaktifkan promo' : 'Aktifkan promo'" class="min-h-[44px] rounded-xl px-3 text-[12px] font-bold" :class="d.active ? 'bg-leaf text-on-leaf' : 'bg-sheet text-muted'" @click="togglePromo(d)">{{ d.active ? 'Aktif' : 'Nonaktif' }}</button>
             <button v-if="canManageDiscounts" type="button" class="dt-icon-btn" :aria-label="`Ubah ${d.name}`" @click="editRow(d)"><span class="material-symbols-outlined text-[19px]">edit</span></button>
             <button v-if="canManageDiscounts" type="button" class="dt-icon-btn text-chili" :aria-label="`Hapus ${d.name}`" @click="pendingDelete = d"><span class="material-symbols-outlined text-[19px]">delete</span></button>
           </span>
@@ -196,5 +211,5 @@ function save() {
     </ul>
   </div>
 
-  <ConfirmDialog v-if="pendingDelete" :title="`Hapus ${pendingDelete.name}?`" message="Promo akan dihapus dan tidak bisa dipakai lagi di kasir." confirm-label="Ya, hapus" @confirm="rows = rows.filter((r) => r.id !== pendingDelete.id); showToast('Promo dihapus'); pendingDelete = null" @cancel="pendingDelete = null" />
+  <ConfirmDialog v-if="pendingDelete" :title="`Hapus ${pendingDelete.name}?`" message="Promo akan dihapus dan tidak bisa dipakai lagi di kasir." confirm-label="Ya, hapus" @confirm="removePromo" @cancel="pendingDelete = null" />
 </template>

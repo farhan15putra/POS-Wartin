@@ -3,6 +3,7 @@ import { computed, reactive, ref } from 'vue'
 import { categories, menuItems } from '../mocks/data'
 import { formatCurrency } from '../lib/format'
 import { canEdit, showToast, user as sessionUser } from '../lib/store'
+import { syncAvailability, syncCollection } from '../lib/sync'
 import ConfirmDialog from '../components/ui/ConfirmDialog.vue'
 import SelectField from '../components/ui/SelectField.vue'
 
@@ -123,18 +124,21 @@ function save() {
     menuItems.unshift({ id: Date.now(), stock: draft.available ? 1 : 0, ...payload })
     showToast(`${draft.name} ditambahkan ke menu`)
   }
+  syncCollection('products', menuItems)
   drawer.value = false
 }
 
 function toggle(item) {
   if (!canToggleAvailability.value) return
   item.available = !item.available
+  syncAvailability(item.id, item.available)
   showToast(`${item.name} ${item.available ? 'diaktifkan' : 'dinonaktifkan'}`)
 }
 
 function removeItem() {
   const idx = menuItems.indexOf(pendingDelete.value)
   if (idx !== -1) menuItems.splice(idx, 1)
+  syncCollection('products', menuItems)
   showToast(`${pendingDelete.value.name} dihapus`)
   pendingDelete.value = null
 }

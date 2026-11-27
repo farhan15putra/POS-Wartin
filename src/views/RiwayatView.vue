@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { transactions } from '../mocks/data'
 import { formatCurrency } from '../lib/format'
 import { showToast } from '../lib/store'
+import { syncStatus } from '../lib/sync'
 
 const rows = ref(transactions.map((t) => ({ ...t })))
 const search = ref('')
@@ -61,6 +62,7 @@ const summary = computed(() => {
 
 function doVoid() {
   detail.value.status = 'Dibatalkan'
+  syncStatus(detail.value.id, 'Dibatalkan')
   showToast(`${detail.value.id} dibatalkan${voidReason.value ? `: ${voidReason.value}` : ''}`)
   detail.value = null
   voidReason.value = ''
@@ -68,6 +70,7 @@ function doVoid() {
 
 function markPaid() {
   detail.value.status = 'Lunas'
+  syncStatus(detail.value.id, 'Lunas')
   showToast(`${detail.value.id} ditandai lunas`)
   detail.value = null
 }

@@ -3,6 +3,7 @@ import { computed, reactive, ref } from 'vue'
 import { incomingGoods } from '../mocks/data'
 import { formatCurrency } from '../lib/format'
 import { showToast } from '../lib/store'
+import { syncCollection } from '../lib/sync'
 import ConfirmDialog from '../components/ui/ConfirmDialog.vue'
 import SelectField from '../components/ui/SelectField.vue'
 
@@ -62,12 +63,14 @@ function save() {
     incomingGoods.unshift({ id: nextId(), ...payload })
     showToast(`${draft.supplier} dicatat`)
   }
+  syncCollection('incoming', incomingGoods)
   drawer.value = false
 }
 
 function removeItem() {
   const idx = incomingGoods.indexOf(pendingDelete.value)
   if (idx !== -1) incomingGoods.splice(idx, 1)
+  syncCollection('incoming', incomingGoods)
   showToast(`${pendingDelete.value.id} dihapus`)
   pendingDelete.value = null
 }

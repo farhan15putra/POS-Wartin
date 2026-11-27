@@ -3,6 +3,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { route, navigate } from '../lib/router'
 import { currentUser, navSections, store } from '../mocks/data'
 import { canAccess, logout, user } from '../lib/store'
+import { api, backendOnline } from '../lib/api'
 import logo from '../assets/without-bg.webp'
 
 const open = ref(false)
@@ -32,6 +33,11 @@ const mobileNav = computed(() => {
 function go(id) {
   navigate(id)
   open.value = false
+}
+
+async function signOut() {
+  if (backendOnline.value) await api.logout().catch(() => {})
+  logout()
 }
 
 onMounted(() => {
@@ -77,7 +83,7 @@ onUnmounted(() => clearInterval(timer))
           <span class="block truncate text-label-md font-semibold">{{ user?.name || currentUser.name }}</span>
           <span class="block truncate text-label-sm text-on-primary-container">{{ user?.roleLabel || user?.role || currentUser.role }}</span>
         </span>
-        <button type="button" class="rounded-lg p-2 text-on-primary-container hover:bg-primary-container" aria-label="Keluar" @click="logout">
+        <button type="button" class="rounded-lg p-2 text-on-primary-container hover:bg-primary-container" aria-label="Keluar" @click="signOut">
           <span class="material-symbols-outlined text-[20px]">logout</span>
         </button>
       </div>
@@ -104,6 +110,7 @@ onUnmounted(() => clearInterval(timer))
             <span class="truncate">Online · {{ user?.terminal || currentUser.terminal }}</span>
           </span>
         </span>
+        <span v-if="!backendOnline" class="shrink-0 rounded-lg bg-saffron-soft px-2 py-1 text-[10px] font-bold text-ink">Lokal</span>
         <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-leaf-soft text-label-md font-bold text-leaf">{{ user?.initials || currentUser.initials }}</span>
       </header>
 

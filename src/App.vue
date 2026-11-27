@@ -1,7 +1,9 @@
 <script setup>
-import { computed, watch } from 'vue'
+import { computed, onMounted, watch } from 'vue'
 import { route, navigate } from './lib/router'
-import { canAccess, defaultRoute, user, toast } from './lib/store'
+import { canAccess, defaultRoute, login, user, toast } from './lib/store'
+import { api, backendOnline } from './lib/api'
+import { loadRemoteData } from './lib/sync'
 import AppShell from './components/AppShell.vue'
 import LoginView from './views/LoginView.vue'
 import ForgotView from './views/ForgotView.vue'
@@ -39,6 +41,23 @@ watch([route, user], ([currentRoute, currentUser]) => {
   }
   window.scrollTo({ top: 0 })
 }, { immediate: true })
+
+onMounted(async () => {
+  try {
+    const session = await api.me()
+    if (session?.user) {
+      login(session.user)
+      await loadRemoteData()
+      return
+    }
+  } catch { /* server lokal belum jalan */ }
+  try {
+    await api.health()
+    backendOnline.value = true
+  } catch {
+    backendOnline.value = false
+  }
+})
 </script>
 
 <template>

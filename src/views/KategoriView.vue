@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { categories, menuItems } from '../mocks/data'
 import { showToast } from '../lib/store'
+import { syncCollection } from '../lib/sync'
 import ConfirmDialog from '../components/ui/ConfirmDialog.vue'
 import SelectField from '../components/ui/SelectField.vue'
 
@@ -54,12 +55,14 @@ function save() {
     categories.splice(1, 0, { id: `${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now().toString(36).slice(-3)}`, label, icon: icon.value })
     showToast(`${label} ditambahkan`)
   }
+  syncCollection('categories', categories)
   reset()
 }
 
 function removeCat() {
   const idx = categories.indexOf(pendingDelete.value)
   if (idx !== -1) categories.splice(idx, 1)
+  syncCollection('categories', categories)
   showToast(`${pendingDelete.value.label} dihapus`)
   pendingDelete.value = null
 }

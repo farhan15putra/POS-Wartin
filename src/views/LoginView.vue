@@ -3,6 +3,8 @@ import { ref } from 'vue'
 import { navigate } from '../lib/router'
 import { login } from '../lib/store'
 import { store } from '../mocks/data'
+import { api, backendOnline } from '../lib/api'
+import { loadRemoteData } from '../lib/sync'
 import logoWithBg from '../assets/with-bg.webp'
 
 const accounts = {
@@ -17,9 +19,26 @@ const showPass = ref(false)
 const remember = ref(true)
 const error = ref('')
 
-function submit() {
+async function submit() {
+  error.value = ''
+  if (!username.value.trim() || !password.value) {
+    error.value = 'Username dan password wajib diisi.'
+    return
+  }
+  if (backendOnline.value) {
+    try {
+      const session = await api.login(username.value.trim(), password.value)
+      login(session.user)
+      await loadRemoteData()
+      return
+    } catch (e) {
+      error.value = e.message || 'Gagal masuk. Periksa username dan kata sandi.'
+      return
+    }
+  }
+  // Fallback tanpa server: akun demo seperti sebelumnya.
   const account = accounts[username.value.trim().toLowerCase()]
-  if (!account || !password.value) {
+  if (!account || password.value !== 'wartin123') {
     error.value = 'Username harus admin, kasir, atau staf-gudang. Password wajib diisi.'
     return
   }
