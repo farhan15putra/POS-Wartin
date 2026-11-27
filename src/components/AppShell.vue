@@ -17,6 +17,18 @@ const visibleSections = computed(() => navSections
   .map((section) => ({ ...section, items: section.items.filter((item) => canAccess(user.value?.role, item.id)) }))
   .filter((section) => section.items.length))
 
+const shortLabels = { kasir: 'Kasir', menu: 'Menu', stok: 'Stok', riwayat: 'Riwayat', kategori: 'Kategori', diskon: 'Promo', 'barang-masuk': 'Barang masuk', 'stok-opname': 'Opname' }
+
+const mobileNav = computed(() => {
+  const allowed = navSections.flatMap((section) => section.items)
+    .filter((item) => canAccess(user.value?.role, item.id))
+    .map((item) => ({ ...item, label: shortLabels[item.id] || item.label }))
+  const preferred = ['kasir', 'menu', 'stok', 'riwayat']
+    .map((id) => allowed.find((item) => item.id === id))
+    .filter(Boolean)
+  return preferred.length >= 2 ? preferred : allowed.slice(0, 4)
+})
+
 function go(id) {
   navigate(id)
   open.value = false
@@ -77,7 +89,25 @@ onUnmounted(() => clearInterval(timer))
 
     <!-- Main column -->
     <div class="flex min-w-0 flex-1 flex-col overflow-x-hidden">
-      <header class="sticky top-0 z-20 flex min-w-0 items-center justify-between gap-3 border-b border-surface-container-high bg-surface-container-lowest px-4 py-3 lg:px-6">
+      <!-- Mobile top bar: compact, safe-area aware, one-hand reachable -->
+      <header
+        class="sticky top-0 z-20 flex items-center gap-2 border-b border-line bg-paper px-3 md:hidden"
+        style="padding-top: env(safe-area-inset-top, 0px)"
+      >
+        <button type="button" class="dt-icon-btn" aria-label="Buka navigasi" @click="open = true">
+          <span class="material-symbols-outlined">menu</span>
+        </button>
+        <span class="min-w-0 flex-1">
+          <span class="block truncate font-display text-[15px] font-extrabold leading-tight tracking-tight text-ink">SOKIN WARTIN</span>
+          <span class="flex items-center gap-1.5 text-[11px] text-muted">
+            <span class="h-2 w-2 shrink-0 rounded-full bg-leaf"></span>
+            <span class="truncate">Online · {{ user?.terminal || currentUser.terminal }}</span>
+          </span>
+        </span>
+        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-leaf-soft text-label-md font-bold text-leaf">{{ user?.initials || currentUser.initials }}</span>
+      </header>
+
+      <header class="sticky top-0 z-20 hidden min-w-0 items-center justify-between gap-3 border-b border-surface-container-high bg-surface-container-lowest px-4 py-3 md:flex lg:px-6">
         <div class="flex min-w-0 flex-1 items-center gap-3">
           <button type="button" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container lg:hidden" aria-label="Buka navigasi" @click="open = true">
             <span class="material-symbols-outlined">menu</span>
@@ -102,11 +132,31 @@ onUnmounted(() => clearInterval(timer))
         </div>
       </header>
 
-      <main class="min-w-0 flex-1 px-4 py-5 lg:px-6">
+      <main class="min-w-0 flex-1 px-0 pb-[calc(72px+env(safe-area-inset-bottom,0px))] pt-0 sm:px-4 sm:pb-5 sm:pt-5 lg:px-6">
         <div class="mx-auto w-full max-w-[1280px]">
           <slot />
         </div>
       </main>
+
+      <!-- Mobile bottom navigation -->
+      <nav class="fixed inset-x-0 bottom-0 z-30 flex items-stretch border-t border-line bg-sheet px-1 pt-1 md:hidden" style="padding-bottom: env(safe-area-inset-bottom, 0px)" aria-label="Navigasi bawah">
+        <button
+          v-for="item in mobileNav"
+          :key="item.id"
+          type="button"
+          class="flex min-h-[56px] flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-semibold"
+          :class="route === item.id ? 'bg-leaf-soft text-leaf' : 'text-muted'"
+          :aria-current="route === item.id ? 'page' : undefined"
+          @click="go(item.id)"
+        >
+          <span class="material-symbols-outlined text-[21px]">{{ item.icon }}</span>
+          <span class="truncate">{{ item.label }}</span>
+        </button>
+        <button type="button" class="flex min-h-[56px] flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-semibold text-muted" @click="open = true">
+          <span class="material-symbols-outlined text-[21px]">more_horiz</span>
+          <span>Lainnya</span>
+        </button>
+      </nav>
     </div>
   </div>
 </template>

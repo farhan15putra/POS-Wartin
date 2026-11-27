@@ -75,67 +75,68 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 </script>
 
 <template>
-  <div class="fixed inset-0 z-50 flex items-end justify-center bg-primary/40 backdrop-blur-sm sm:items-center sm:p-4" @click.self="$emit('close')">
-    <section class="flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-3xl bg-surface-container-lowest shadow-2xl sm:max-w-[640px] sm:rounded-2xl" role="dialog" aria-modal="true" aria-labelledby="variant-title">
-      <header class="flex items-start gap-3 border-b border-surface-container-high px-4 py-4 sm:px-6 sm:py-5">
+  <div class="dt-sheet z-[60] sm:items-center sm:p-4" @click.self="$emit('close')">
+    <section class="dt-sheet-panel sm:max-w-[640px] sm:rounded-2xl" role="dialog" aria-modal="true" aria-labelledby="variant-title">
+      <div class="dt-handle sm:hidden"></div>
+      <header class="flex items-start gap-3 border-b border-line px-3 pb-3 pt-1 sm:px-6 sm:pb-5 sm:pt-5">
         <img v-if="item.image" :src="item.image" :alt="item.name" class="h-14 w-14 shrink-0 rounded-xl object-cover" />
         <div class="min-w-0 flex-1">
-          <p class="text-label-sm text-on-surface-variant">{{ item.category }}</p>
-          <h2 id="variant-title" class="truncate text-headline-md text-primary">{{ item.name }}</h2>
-          <p class="numeric text-label-sm text-secondary">
-            <span v-if="item.promoPercent" class="mr-1 text-on-surface-variant line-through">{{ formatCurrency(item.price) }}</span>
+          <p class="text-[11px] text-muted">{{ item.category }}</p>
+          <h2 id="variant-title" class="truncate font-display text-[19px] font-extrabold tracking-tight text-ink sm:text-headline-md sm:text-primary">{{ item.name }}</h2>
+          <p class="dt-num text-[13px] font-bold text-leaf">
+            <span v-if="item.promoPercent" class="mr-1 text-muted line-through">{{ formatCurrency(item.price) }}</span>
             {{ formatCurrency(base) }}
           </p>
         </div>
-        <button type="button" class="rounded-lg p-2 text-on-surface-variant hover:bg-surface-container" aria-label="Tutup" @click="$emit('close')">
+        <button type="button" class="dt-icon-btn" aria-label="Tutup" @click="$emit('close')">
           <span class="material-symbols-outlined">close</span>
         </button>
       </header>
 
-      <div class="flex-1 space-y-5 overflow-y-auto px-4 py-4 scrollbar-none sm:px-6 sm:py-5">
+      <div class="min-h-0 flex-1 space-y-5 overflow-y-auto px-3 py-3 scrollbar-none sm:px-6 sm:py-5">
         <fieldset v-for="group in groups" :key="group.id">
           <legend class="mb-2 flex w-full items-center justify-between gap-2">
-            <span class="flex items-center gap-2 text-label-md text-primary">
+            <span class="flex flex-wrap items-center gap-2 text-[13px] font-semibold text-ink sm:text-label-md sm:text-primary">
               {{ group.name }}
-              <span v-if="group.required" class="rounded-full bg-secondary-fixed px-2 py-0.5 text-[11px] text-on-secondary-fixed">Wajib</span>
+              <span v-if="group.required" class="rounded-full bg-saffron-soft px-2 py-0.5 text-[11px] text-ink">Wajib</span>
             </span>
-            <span v-if="group.type === 'multi'" class="text-label-sm text-on-surface-variant">Bisa pilih lebih dari satu</span>
+            <span v-if="group.type === 'multi'" class="text-[11px] text-muted">Bisa pilih lebih dari satu</span>
           </legend>
           <div class="grid" :class="group.options.length > 2 ? 'grid-cols-2 gap-2 sm:grid-cols-3' : 'grid-cols-2 gap-2'">
             <button
               v-for="option in group.options"
               :key="option.id"
               type="button"
-              class="flex min-h-[44px] flex-col items-start gap-1 rounded-xl border-2 p-3 text-left transition-colors"
-              :class="isChosen(group, option) ? 'border-white bg-secondary-container text-on-secondary-fixed' : 'border-surface-container-high hover:bg-surface-container-low'"
+              class="flex min-h-[48px] flex-col items-start gap-1 rounded-xl border-2 p-3 text-left"
+              :class="isChosen(group, option) ? 'border-leaf bg-leaf-soft text-ink sm:border-white sm:bg-secondary-container sm:text-on-secondary-fixed' : 'border-line bg-sheet text-ink sm:border-surface-container-high sm:bg-transparent sm:text-on-surface'"
               :aria-pressed="isChosen(group, option)"
               @click="toggle(group, option)"
             >
               <span class="flex w-full items-center justify-between gap-1">
-                <span class="text-label-md" :class="isChosen(group, option) ? 'font-semibold text-primary' : 'text-on-surface'">{{ option.name }}</span>
-                <span v-if="isChosen(group, option)" class="material-symbols-outlined text-[18px] text-secondary-container">{{ group.type === 'multi' ? 'check_box' : 'check_circle' }}</span>
-                <span v-else-if="group.type === 'multi'" class="material-symbols-outlined text-[18px] text-outline-variant">check_box_outline_blank</span>
+                <span class="text-[13px] font-semibold sm:text-label-md">{{ option.name }}</span>
+                <span v-if="isChosen(group, option)" class="material-symbols-outlined text-[18px] text-leaf sm:text-secondary-container">{{ group.type === 'multi' ? 'check_box' : 'check_circle' }}</span>
+                <span v-else-if="group.type === 'multi'" class="material-symbols-outlined text-[18px] text-muted sm:text-outline-variant">check_box_outline_blank</span>
               </span>
-              <span v-if="option.extraPrice > 0" class="numeric text-label-sm font-bold text-secondary">+{{ formatCurrency(option.extraPrice) }}</span>
+              <span v-if="option.extraPrice > 0" class="dt-num text-[12px] font-bold text-leaf sm:text-label-sm sm:text-secondary">+{{ formatCurrency(option.extraPrice) }}</span>
             </button>
           </div>
         </fieldset>
 
         <div>
-          <label class="mb-1.5 block text-label-md text-primary" for="variant-note">Catatan</label>
-          <textarea id="variant-note" v-model="note" rows="3" placeholder="mis. jangan pakai bawang" class="w-full resize-none rounded-xl bg-surface-container-low p-3 text-body-md placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary/20"></textarea>
+          <label class="mb-1.5 block text-[13px] font-semibold text-ink sm:text-label-md sm:text-primary" for="variant-note">Catatan</label>
+          <textarea id="variant-note" v-model="note" rows="3" placeholder="mis. jangan pakai bawang" class="w-full resize-none rounded-xl border border-line bg-paper p-3 text-[14px] text-ink placeholder:text-muted focus:outline-none sm:border-0 sm:bg-surface-container-low sm:text-body-md sm:placeholder:text-on-surface-variant"></textarea>
         </div>
       </div>
 
-      <footer class="flex flex-col items-stretch gap-3 border-t border-surface-container-high px-4 py-4 sm:flex-row sm:items-center sm:px-6">
-        <div class="flex items-center gap-1 self-start rounded-xl bg-surface-container-low p-1">
-          <button type="button" class="flex h-11 w-11 items-center justify-center rounded-lg text-headline-sm font-bold text-primary hover:bg-surface-container" aria-label="Kurangi jumlah" @click="qty = Math.max(1, qty - 1)">−</button>
-          <span class="numeric w-8 text-center text-label-md font-bold">{{ qty }}</span>
-          <button type="button" class="flex h-11 w-11 items-center justify-center rounded-lg text-headline-sm font-bold text-primary hover:bg-surface-container" aria-label="Tambah jumlah" @click="qty += 1">+</button>
+      <footer class="dt-safe-bottom flex flex-col items-stretch gap-3 border-t border-line px-3 pt-3 sm:flex-row sm:items-center sm:border-surface-container-high sm:px-6 sm:pb-4 sm:py-4">
+        <div class="flex items-center gap-1 self-start rounded-xl bg-paper p-1 sm:bg-surface-container-low">
+          <button type="button" class="dt-icon-btn" aria-label="Kurangi jumlah" @click="qty = Math.max(1, qty - 1)">−</button>
+          <span class="dt-num w-8 text-center text-[14px] font-extrabold text-ink">{{ qty }}</span>
+          <button type="button" class="dt-icon-btn text-leaf" aria-label="Tambah jumlah" @click="qty += 1">+</button>
         </div>
-        <button type="button" class="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-secondary-container px-4 py-3 text-label-md text-on-secondary-fixed transition-colors hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50" :disabled="!valid" @click="confirm">
+        <button type="button" class="dt-primary-btn flex-1 sm:rounded-xl sm:bg-secondary-container sm:text-label-md sm:text-on-secondary-fixed" :disabled="!valid" @click="confirm">
           <span class="material-symbols-outlined text-[20px]">shopping_bag</span>
-          <span class="truncate">Tambah ke Pesanan - {{ formatCurrency(unit * qty) }}</span>
+          <span class="truncate">Tambah ke pesanan, {{ formatCurrency(unit * qty) }}</span>
         </button>
       </footer>
     </section>

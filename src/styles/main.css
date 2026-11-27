@@ -387,6 +387,17 @@
     justify-content: center;
     background: rgb(23 51 44 / 45%);
   }
+  .dt-flash::after {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    border: 2px solid var(--color-leaf);
+    border-radius: 16px;
+    content: '';
+    pointer-events: none;
+    clip-path: polygon(0 0, 0 0, 0 0, 0 0);
+    animation: outline-wrap 450ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
   .dt-sheet-panel {
     display: flex;
     max-height: 92dvh;
@@ -404,6 +415,15 @@
       calc(100% - 10px) 100%, calc(50% + 8px) 100%, 50% calc(100% - 10px),
       calc(50% - 8px) 100%, 10px 100%, 0 calc(100% - 10px)
     );
+  }
+  .toast-enter-active,
+  .toast-leave-active {
+    transition: opacity 160ms ease, transform 160ms ease;
+  }
+  .toast-enter-from,
+  .toast-leave-to {
+    opacity: 0;
+    transform: translate(-50%, 8px);
   }
   .dt-skeleton {
     border-radius: 10px;

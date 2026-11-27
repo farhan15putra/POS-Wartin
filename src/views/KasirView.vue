@@ -12,6 +12,8 @@ import VariantModal from '../components/pos/VariantModal.vue'
 import TablePicker from '../components/pos/TablePicker.vue'
 import SuccessModal from '../components/pos/SuccessModal.vue'
 import ConfirmDialog from '../components/ui/ConfirmDialog.vue'
+import CartSheet from '../components/mobile/CartSheet.vue'
+import CouponSheet from '../components/mobile/CouponSheet.vue'
 import rakunLogo from '../assets/rakun1.webp'
 
 const search = ref('')
@@ -28,6 +30,8 @@ const showTablePicker = ref(false)
 const pendingPick = ref(null)
 const justAdded = ref(null)
 const promoInput = ref(promoCode.value)
+const showCart = ref(false)
+const showCoupon = ref(false)
 
 const inStock = (item) => item.available !== false && (item.stock ?? 1) > 0
 const hasGroups = (item) => Array.isArray(item.groups) && item.groups.length > 0
@@ -149,6 +153,27 @@ function removePromo() {
   showToast('Kode promo dilepas')
 }
 
+function chooseCoupon(promo) {
+  if (promo.min && menuTotal.value < promo.min) return
+  setAppliedPromo(promo)
+  showCoupon.value = false
+  showToast(`${promo.code} diterapkan`)
+}
+
+function applyCouponCode(rawCode) {
+  const code = String(rawCode || '').trim().toUpperCase()
+  const promo = discounts.find((item) => item.active && item.code.toUpperCase() === code)
+  if (!promo) {
+    showToast('Kode promo tidak ditemukan atau sudah tidak aktif')
+    return
+  }
+  if (promo.min && menuTotal.value < promo.min) {
+    showToast(`Minimal belanja ${formatCurrency(promo.min)}`)
+    return
+  }
+  chooseCoupon(promo)
+}
+
 function clearAll() {
   clearCart()
   promoInput.value = ''
@@ -163,6 +188,7 @@ function openPayment() {
     return
   }
   cashReceived.value = ''
+  showCart.value = false
   showPayment.value = true
 }
 
@@ -200,6 +226,8 @@ function newTransaction() {
 </script>
 
 <template>
+  <!-- Desktop kasir (dipertahankan apa adanya) -->
+  <div class="hidden md:block">
   <div class="surface-panel grid grid-cols-1 items-start gap-4 rounded-2xl p-4 sm:p-6 xl:grid-cols-[380px_minmax(0,1fr)]">
     <!-- Katalog menu -->
     <section class="order-1 flex min-w-0 flex-col gap-4 xl:order-2">
@@ -363,6 +391,101 @@ function newTransaction() {
       </button>
     </aside>
   </div>
+  </div>
+
+  <!-- Mobile kasir: grid produk dua kolom + bottom bar, dibuat ulang dari nol -->
+  <div class="px-3 pb-[calc(88px+env(safe-area-inset-bottom,0px))] pt-3 md:hidden">
+    <div class="relative">
+      <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[20px] text-muted">search</span>
+      <input v-model="search" type="search" placeholder="Cari menu atau SKU" class="h-12 w-full rounded-xl border border-line bg-sheet pl-10 pr-4 text-[14px] text-ink focus:outline-none" aria-label="Cari menu" />
+    </div>
+
+    <div class="mt-2 flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+      <button type="button" class="dt-chip shrink-0" :class="filter === 'semua' ? 'is-active' : ''" :aria-pressed="filter === 'semua'" @click="filter = 'semua'">Semua</button>
+      <button type="button" class="dt-chip shrink-0" :class="filter === 'tersedia' ? 'is-active' : ''" :aria-pressed="filter === 'tersedia'" @click="filter = 'tersedia'">Tersedia</button>
+      <button type="button" class="dt-chip shrink-0" :class="filter === 'promo' ? 'is-active' : ''" :aria-pressed="filter === 'promo'" @click="filter = 'promo'">Promo</button>
+    </div>
+
+    <nav class="mt-2 flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none" aria-label="Kategori menu">
+      <button
+        v-for="cat in categories"
+        :key="cat.id"
+        type="button"
+        class="dt-chip shrink-0"
+        :class="activeCategory === cat.id ? 'is-active' : ''"
+        :aria-pressed="activeCategory === cat.id"
+        @click="activeCategory = cat.id"
+      >
+        <span class="material-symbols-outlined text-[18px]">{{ cat.icon }}</span>
+        {{ cat.label }}
+      </button>
+    </nav>
+
+    <div class="mt-3 flex flex-wrap items-center gap-2">
+      <button type="button" class="dt-coupon flex min-h-[44px] items-center gap-1.5 bg-saffron-soft px-3 text-[12px] font-bold text-ink" @click="showCoupon = true">
+        <span class="material-symbols-outlined text-[18px] text-saffron">confirmation_number</span>
+        {{ appliedPromo ? appliedPromo.code : 'Pilih kupon' }}
+      </button>
+      <button v-if="orderType === 'dine-in'" type="button" class="dt-chip" @click="showTablePicker = true">
+        <span class="material-symbols-outlined text-[18px]">table_restaurant</span>
+        {{ table ? `Meja ${table}` : 'Pilih meja dulu' }}
+      </button>
+      <span v-else class="dt-chip text-leaf">
+        <span class="material-symbols-outlined text-[18px]">takeout_dining</span>
+        Take away
+      </span>
+    </div>
+
+    <p v-if="!filteredMenu.length" class="dt-card mt-3 flex flex-col items-center gap-2 px-4 py-10 text-center">
+      <span class="material-symbols-outlined text-[36px] text-muted">search_off</span>
+      <span class="text-[14px] font-semibold text-ink">Menu tidak ditemukan</span>
+      <span class="text-[12px] text-muted">Coba kata kunci atau kategori lain.</span>
+      <button type="button" class="dt-chip mt-1" @click="search = ''; activeCategory = 'semua'; filter = 'semua'">Tampilkan semua menu</button>
+    </p>
+
+    <div v-else class="mt-3 grid grid-cols-2 gap-2.5 pb-4">
+      <article
+        v-for="item in filteredMenu"
+        :key="item.id"
+        class="dt-card relative overflow-hidden"
+        :class="{ 'opacity-60': !inStock(item), 'dt-flash': justAdded === item.id }"
+      >
+        <button type="button" class="block w-full text-left disabled:cursor-not-allowed" :disabled="!inStock(item)" :aria-label="`Pilih menu ${item.name}`" @click="pick(item)">
+          <span class="block aspect-[4/3] w-full overflow-hidden bg-paper">
+            <img :src="item.image" :alt="item.name" loading="lazy" class="h-full w-full object-cover" :class="{ grayscale: !inStock(item) }" />
+            <span v-if="item.promoPercent" class="absolute left-2 top-2 rounded-lg bg-saffron px-2 py-0.5 text-[10px] font-bold text-ink">−{{ item.promoPercent }}%</span>
+          </span>
+          <span class="block min-h-[40px] px-2.5 pt-2 text-[13px] font-semibold leading-tight text-ink line-clamp-2">{{ item.name }}</span>
+        </button>
+        <div class="flex min-h-[52px] items-center justify-between gap-1 px-2.5 pb-2.5 pt-1">
+          <p class="dt-num min-w-0 truncate text-[15px] font-extrabold text-leaf">{{ formatCurrency(basePrice(item)) }}</p>
+          <span v-if="!inStock(item)" class="rounded-lg bg-chili-soft px-2 py-1 text-[10px] font-bold uppercase text-chili">Habis</span>
+          <div v-else-if="inCart(item.id)" class="flex items-center rounded-xl bg-leaf-soft p-0.5">
+            <button type="button" class="dt-icon-btn" aria-label="Kurangi" @click="decItem(item)"><span class="material-symbols-outlined text-[18px]">remove</span></button>
+            <span class="dt-num w-6 text-center text-[13px] font-extrabold text-ink">{{ inCart(item.id) }}</span>
+            <button type="button" class="dt-icon-btn text-leaf" aria-label="Tambah" @click="pick(item)"><span class="material-symbols-outlined text-[18px]">add</span></button>
+          </div>
+          <button v-else type="button" class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-leaf text-on-leaf" :aria-label="`Tambah ${item.name}`" @click="pick(item)">
+            <span class="material-symbols-outlined text-[22px]">add</span>
+          </button>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <div class="fixed inset-x-0 bottom-[calc(68px+env(safe-area-inset-bottom,0px))] z-30 px-3 md:hidden">
+    <button type="button" class="dt-card flex min-h-[64px] w-full items-center gap-3 px-3 text-left" @click="showCart = true">
+      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-leaf-soft text-leaf">
+        <span class="material-symbols-outlined text-[22px]">shopping_bag</span>
+      </span>
+      <span class="min-w-0 flex-1">
+        <span class="block text-[11px] text-muted">{{ cartCount }} item dipesan</span>
+        <span class="dt-num block text-[19px] font-extrabold leading-tight text-leaf">{{ formatCurrency(total) }}</span>
+      </span>
+      <span class="text-[13px] font-bold text-ink">Lihat keranjang</span>
+      <span class="material-symbols-outlined text-[20px] text-muted">chevron_right</span>
+    </button>
+  </div>
 
   <TablePicker
     v-if="showTablePicker"
@@ -386,6 +509,28 @@ function newTransaction() {
     @close="showPayment = false"
     @update:cash="cashReceived = $event"
     @finish="finishPayment"
+  />
+  <CouponSheet
+    v-if="showCoupon"
+    :discounts="discounts"
+    :applied-promo="appliedPromo"
+    :menu-total="menuTotal"
+    @close="showCoupon = false"
+    @select="chooseCoupon"
+    @code="applyCouponCode"
+    @remove="removePromo(); showCoupon = false"
+  />
+  <CartSheet
+    v-if="showCart"
+    :order-code="orderCode"
+    :table-label="tableLabel"
+    :needs-table="needsTable"
+    @close="showCart = false"
+    @pay="openPayment"
+    @coupon="showCoupon = true"
+    @pick-table="showTablePicker = true"
+    @edit="editLine"
+    @delete="pendingDelete = $event.key"
   />
   <SuccessModal v-if="showSuccess && receipt" :receipt="receipt" @print="() => window.print()" @new="newTransaction" />
   <ConfirmDialog

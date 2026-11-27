@@ -33,7 +33,11 @@ function allowedRoute() {
 }
 
 watch([route, user], ([currentRoute, currentUser]) => {
-  if (currentUser && !canAccess(currentUser.role, currentRoute)) navigate(defaultRoute(currentUser.role))
+  if (currentUser && !canAccess(currentUser.role, currentRoute)) {
+    navigate(defaultRoute(currentUser.role))
+    return
+  }
+  window.scrollTo({ top: 0 })
 }, { immediate: true })
 </script>
 
@@ -44,14 +48,18 @@ watch([route, user], ([currentRoute, currentUser]) => {
   </template>
   <AppShell v-else-if="allowedRoute()">
     <Transition name="view" mode="out-in">
-      <component :is="currentView" :key="route" @navigate="navigate" />
+      <div :key="route" class="min-w-0">
+        <component :is="currentView" />
+      </div>
     </Transition>
   </AppShell>
   <div v-else class="p-6 text-center text-body-md text-on-surface-variant">Mengalihkan ke halaman sesuai hak akses...</div>
 
-  <div
-    v-if="toast"
-    class="fixed bottom-5 left-1/2 z-[60] -translate-x-1/2 rounded-xl border border-primary-container bg-primary px-4 py-2.5 text-body-md text-on-primary"
-    role="status"
-  >{{ toast }}</div>
+  <Transition name="toast">
+    <div
+      v-if="toast"
+      class="fixed bottom-[calc(84px+env(safe-area-inset-bottom,0px))] left-1/2 z-[80] max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-xl bg-ink px-4 py-3 text-center text-[13px] font-semibold text-paper shadow-lg md:bottom-5"
+      role="status"
+    >{{ toast }}</div>
+  </Transition>
 </template>
