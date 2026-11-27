@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { formatCurrency } from '../../lib/format'
+import { cart } from '../../lib/store'
 
 const props = defineProps({
   discounts: { type: Array, required: true },
@@ -15,6 +16,12 @@ const active = computed(() => props.discounts.filter((item) => item.active))
 const valueLabel = (item) => item.type === 'percent' ? `${item.value}%` : formatCurrency(item.value)
 const eligible = (item) => !item.min || props.menuTotal >= item.min
 const shortfall = (item) => Math.max(0, item.min - props.menuTotal)
+const scopeLabel = (item) => String(item.scope || '').toLowerCase() === 'semua menu' ? 'Semua menu' : `Khusus ${item.scope}`
+const scopeReady = (item) => {
+  const scope = String(item.scope || '').toLowerCase()
+  if (scope === 'semua menu') return true
+  return cart.value.some((line) => line.name.toLowerCase() === scope || String(line.category || '').toLowerCase() === scope)
+}
 </script>
 
 <template>
@@ -60,8 +67,9 @@ const shortfall = (item) => Math.max(0, item.min - props.menuTotal)
           </span>
           <span class="min-w-0 flex-1">
             <span class="block truncate text-[14px] font-bold text-ink">{{ item.name }}</span>
-            <span class="block truncate text-[11px] text-muted">{{ item.code }} untuk {{ item.scope }}</span>
+            <span class="block truncate text-[11px] text-muted">{{ item.code }}, {{ scopeLabel(item) }}</span>
             <span v-if="!eligible(item)" class="block text-[11px] font-semibold text-chili">Belanja {{ formatCurrency(shortfall(item)) }} lagi</span>
+            <span v-else-if="!scopeReady(item)" class="block text-[11px] font-semibold text-chili">Tambah dulu {{ item.scope }}</span>
           </span>
           <span class="dt-num shrink-0 text-[18px] font-extrabold text-leaf">{{ valueLabel(item) }}</span>
         </button>

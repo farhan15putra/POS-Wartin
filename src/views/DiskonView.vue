@@ -1,6 +1,6 @@
 <script setup>
 import { computed, reactive, ref } from 'vue'
-import { discounts } from '../mocks/data'
+import { categories, discounts, menuItems } from '../mocks/data'
 import { formatCurrency } from '../lib/format'
 import { canEdit, showToast, user as sessionUser } from '../lib/store'
 import { syncCollection } from '../lib/sync'
@@ -22,6 +22,11 @@ const draft = reactive(blankDraft())
 const canManageDiscounts = computed(() => canEdit(sessionUser.value?.role, 'discounts'))
 
 const activeCount = computed(() => rows.value.filter((d) => d.active).length)
+const scopeOptions = computed(() => [
+  { value: 'Semua Menu', label: 'Semua Menu' },
+  ...categories.filter((c) => c.id !== 'semua').map((c) => ({ value: c.label, label: `Kategori: ${c.label}` })),
+  ...menuItems.map((item) => ({ value: item.name, label: `Menu: ${item.name}` })),
+])
 const filtered = computed(() => rows.value.filter((d) => `${d.name} ${d.code}`.toLowerCase().includes(search.value.toLowerCase())))
 
 function valueLabel(d) {
@@ -101,6 +106,10 @@ function save() {
         <SelectField id="d-type" v-model="draft.type" :options="typeOptions" aria-label="Tipe promo" />
       </div>
       <div><label class="mb-1.5 block text-label-sm text-primary" for="d-value">Nilai</label><input id="d-value" v-model.number="draft.value" type="number" min="0" class="numeric h-11 w-full rounded-xl bg-surface-container-low px-4 text-body-md focus:outline-none focus:ring-2 focus:ring-primary/20" /></div>
+      <div><label class="mb-1.5 block text-label-sm text-primary" for="d-scope">Berlaku untuk</label>
+        <SelectField id="d-scope" v-model="draft.scope" :options="scopeOptions" aria-label="Cakupan promo" />
+      </div>
+      <div><label class="mb-1.5 block text-label-sm text-primary" for="d-min">Min. belanja (Rp)</label><input id="d-min" v-model.number="draft.min" type="number" min="0" class="numeric h-11 w-full rounded-xl bg-surface-container-low px-4 text-body-md focus:outline-none focus:ring-2 focus:ring-primary/20" /></div>
       <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-xl bg-secondary-container px-5 py-3 text-label-md text-on-secondary-fixed shadow-md hover:brightness-105 sm:col-span-2 xl:col-span-4"><span class="material-symbols-outlined text-[20px]">save</span>{{ editing ? 'Perbarui Promo' : 'Simpan Promo' }}</button>
     </form>
 
@@ -180,6 +189,8 @@ function save() {
         <label class="block"><span class="mb-1 block text-[12px] font-semibold text-ink">Tipe</span><SelectField id="d-type-mobile" v-model="draft.type" :options="typeOptions" aria-label="Tipe promo" /></label>
         <label class="block"><span class="mb-1 block text-[12px] font-semibold text-ink">Nilai</span><input v-model.number="draft.value" type="number" min="0" class="dt-num h-12 w-full rounded-xl border border-line bg-paper px-3 text-[14px] text-ink focus:outline-none" /></label>
       </div>
+      <label class="block"><span class="mb-1 block text-[12px] font-semibold text-ink">Berlaku untuk</span><SelectField id="d-scope-mobile" v-model="draft.scope" :options="scopeOptions" aria-label="Cakupan promo" /></label>
+      <label class="block"><span class="mb-1 block text-[12px] font-semibold text-ink">Min. belanja (Rp)</span><input v-model.number="draft.min" type="number" min="0" class="dt-num h-12 w-full rounded-xl border border-line bg-paper px-3 text-[14px] text-ink focus:outline-none" /></label>
       <button type="submit" class="dt-primary-btn w-full"><span class="material-symbols-outlined text-[20px]">save</span>{{ editing ? 'Perbarui promo' : 'Simpan promo' }}</button>
     </form>
 

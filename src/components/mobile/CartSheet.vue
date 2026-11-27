@@ -2,8 +2,8 @@
 import { computed, ref } from 'vue'
 import { formatCurrency } from '../../lib/format'
 import {
-  appliedPromo, cart, cartCount, customerName, discountTotal, lineTotal, orderNote, orderType,
-  paymentMethod, persist, setOrderNote, setQty, subtotal, table, total,
+  appliedPromo, cart, cartCount, customerName, lineTotal, menuTotal, orderNote, orderType,
+  paymentMethod, persist, promoDiscount, setOrderNote, setQty, subtotal, table, total,
 } from '../../lib/store'
 
 const props = defineProps({
@@ -19,6 +19,12 @@ const emit = defineEmits(['close', 'pay', 'pick-table', 'edit', 'delete', 'coupo
 const promoCode = ref('')
 const activePromos = computed(() => props.discounts.filter((item) => item.active && (!item.min || props.menuTotal >= item.min)))
 const promoValue = (item) => item.type === 'percent' ? `${item.value}%` : formatCurrency(item.value)
+const scopeLabel = (item) => String(item.scope || '').toLowerCase() === 'semua menu' ? 'Semua menu' : `Khusus ${item.scope}`
+const scopeReady = (item) => {
+  const scope = String(item.scope || '').toLowerCase()
+  if (scope === 'semua menu') return true
+  return cart.value.some((line) => line.name.toLowerCase() === scope || String(line.category || '').toLowerCase() === scope)
+}
 
 const methods = [
   { id: 'cash', label: 'Tunai', icon: 'payments' },
@@ -132,7 +138,10 @@ const note = computed({
               @click="emit('select', item)"
             >
               <span class="material-symbols-outlined text-[16px]">confirmation_number</span>
-              {{ item.code }}, {{ promoValue(item) }}
+              <span>
+                <span class="block font-bold">{{ item.code }}, {{ promoValue(item) }}</span>
+                <span class="block text-[10px] font-medium" :class="scopeReady(item) ? 'opacity-80' : 'text-chili'">{{ scopeLabel(item) }}{{ scopeReady(item) ? '' : ', belum ada item cocok' }}</span>
+              </span>
             </button>
           </div>
         </div>
@@ -160,8 +169,11 @@ const note = computed({
         <div class="flex items-center justify-between py-0.5 text-[12px] text-muted">
           <span>Subtotal</span><span class="dt-num">{{ formatCurrency(subtotal) }}</span>
         </div>
-        <div v-if="discountTotal" class="flex items-center justify-between py-0.5 text-[12px] text-saffron">
-          <span>Diskon promo</span><span class="dt-num">− {{ formatCurrency(discountTotal) }}</span>
+        <div v-if="subtotal > menuTotal" class="flex items-center justify-between py-0.5 text-[12px] text-saffron">
+          <span>Diskon menu</span><span class="dt-num">− {{ formatCurrency(subtotal - menuTotal) }}</span>
+        </div>
+        <div v-if="promoDiscount" class="flex items-center justify-between py-0.5 text-[12px] text-leaf">
+          <span>Diskon kupon</span><span class="dt-num">− {{ formatCurrency(promoDiscount) }}</span>
         </div>
         <div class="flex items-baseline justify-between pt-1">
           <span class="text-[13px] font-bold text-ink">Total</span>

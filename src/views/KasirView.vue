@@ -4,7 +4,7 @@ import { categories, currentUser, discounts, menuItems, store, tables, transacti
 import { formatCurrency } from '../lib/format'
 import {
   addToCart, basePrice, cart, cartCount, clearCart, customerName, discountTotal, lineTotal, lineUnit,
-  appliedPromo, clearAppliedPromo, orderNote, orderNumber, orderType, paymentMethod, persist, promoCode, removeFromCart, replaceCartLine, resetOrder,
+  appliedPromo, clearAppliedPromo, orderNote, orderNumber, orderType, paymentMethod, persist, promoCode, promoDiscount, removeFromCart, replaceCartLine, resetOrder,
   menuTotal, setAppliedPromo, setOrderNote, setQty, showToast, subtotal, table, total, user as sessionUser,
 } from '../lib/store'
 import PaymentModal from '../components/pos/PaymentModal.vue'
@@ -408,6 +408,7 @@ function newTransaction() {
             type="button"
             class="flex min-h-[44px] items-center gap-1 rounded-lg border px-2.5 text-label-sm font-semibold"
             :class="appliedPromo?.id === d.id ? 'border-primary bg-secondary-container text-on-secondary-fixed' : 'border-surface-container-high text-on-surface-variant hover:bg-surface-container'"
+            :title="`${d.code}, berlaku untuk ${d.scope}`"
             @click="chooseCoupon(d)"
           >
             <span class="material-symbols-outlined text-[16px]">confirmation_number</span>{{ d.code }}, {{ promoValue(d) }}
@@ -417,7 +418,8 @@ function newTransaction() {
 
       <div class="border-t border-surface-container-high pt-2 text-body-md">
         <div class="flex justify-between text-on-surface-variant"><span>Subtotal</span><span class="numeric">{{ formatCurrency(subtotal) }}</span></div>
-        <div class="flex justify-between text-on-surface-variant"><span>Diskon promo</span><span class="numeric">{{ discountTotal ? `− ${formatCurrency(discountTotal)}` : formatCurrency(0) }}</span></div>
+        <div class="flex justify-between text-on-surface-variant"><span>Diskon menu</span><span class="numeric">− {{ formatCurrency(subtotal - menuTotal) }}</span></div>
+        <div class="flex justify-between text-tertiary"><span>Diskon kupon</span><span class="numeric">− {{ formatCurrency(promoDiscount) }}</span></div>
         <div class="mt-1.5 flex items-baseline justify-between">
           <span class="text-label-md font-semibold text-primary">Total</span>
           <strong class="numeric text-headline-lg text-primary">{{ formatCurrency(total) }}</strong>

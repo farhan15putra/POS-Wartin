@@ -36,6 +36,10 @@ dan password demo; keduanya masih bisa diubah sebelum masuk.
 | Kasir | `kasir` | `wartin123` | Kasir, Menu, Promo, Riwayat, Profil |
 | Staf Gudang | `staf-gudang` | `wartin123` | Stok, Barang masuk, Opname, Profil |
 
+Promo bisa dibuat dengan cakupan **Semua Menu**, kategori, atau **nama menu tertentu**
+(misalnya `Kopi Susu Gula Aren`). Diskon kupon hanya memotong menu yang cocok;
+diskon harga menu dan diskon kupon ditampilkan terpisah di keranjang.
+
 Fitur tambahan per peran:
 
 - **Admin/Owner:** `#/pengguna` (tambah/ubah akun, atur peran, aktifkan/nonaktifkan,
