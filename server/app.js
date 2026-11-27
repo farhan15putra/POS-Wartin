@@ -1,0 +1,292 @@
+import http from 'node:http'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { all, one, run, tx, backup, paths } from './db.js'
+import { currentUser, login, logout, me, changePassword, requireAuth, publicUser } from './auth.js'
+
+const PORT = Number(process.env.PORT || 3001)
+const HOST = process.env.WARTIN_HOST || '127.0.0.1'
+const MAX_BODY = 1024 * 1024
+
+const json = (res, status, data, extra = {}) => {
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'no-referrer',
+    'X-Frame-Options': 'DENY',
+    ...extra,
+  })
+  res.end(JSON.stringify(data))
+}
+
+const body = (req) => new Promise((resolve, reject) => {
+  let text = ''
+  req.on('data', (chunk) => {
+    text += chunk
+    if (text.length > MAX_BODY) reject(new Error('Body terlalu besar'))
+  })
+  req.on('end', () => {
+    try {
+      resolve(text ? JSON.parse(text) : {})
+    } catch {
+      reject(new Error('JSON tidak valid'))
+    }
+  })
+  req.on('error', reject)
+})
+
+const num = (value) => Number(value) || 0
+const bool = (value) => value === true || value === 1 || value === '1'
+
+const collections = {
+  products: {
+    roles: ['admin'],
+    read: () => all('SELECT * FROM products ORDER BY sort_order, id').map((r) => ({
+      id: r.id,
+      sku: r.sku,
+      name: r.name,
+      category: r.category,
+      price: r.price,
+      promo: r.promo_percent,
+      promoPercent: r.promo_percent,
+      available: bool(r.available),
+      stock: r.stock,
+      image: r.image,
+      groups: JSON.parse(r.groups_json || '[]'),
+    })),
+    write: (items) => {
+      tx(() => {
+        run('DELETE FROM products')
+        items.forEach((i, index) => run(
+          'INSERT INTO products (id,sku,name,category,price,promo_percent,available,stock,image,groups_json,sort_order) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+          [num(i.id), String(i.sku || ''), String(i.name || ''), String(i.category || 'makanan'), num(i.price),
+            num(i.promo ?? i.promoPercent), i.available === false ? 0 : 1, num(i.stock), String(i.image || ''),
+            JSON.stringify(i.groups || []), index],
+        ))
+      })
+    },
+  },
+  categories: {
+    roles: ['admin'],
+    read: () => all('SELECT id,label,icon FROM categories ORDER BY sort_order').map((r) => ({ id: r.id, label: r.label, icon: r.icon })),
+    write: (items) => {
+      tx(() => {
+        run('DELETE FROM categories')
+        items.forEach((i, index) => run('INSERT INTO categories (id,label,icon,sort_order) VALUES (?,?,?,?)',
+          [String(i.id), String(i.label || ''), String(i.icon || 'restaurant'), index]))
+      })
+    },
+  },
+  discounts: {
+    roles: ['admin'],
+    read: () => all('SELECT * FROM discounts ORDER BY sort_order, id').map((r) => ({
+      id: r.id, code: r.code, name: r.name, type: r.type, value: r.value, scope: r.scope,
+      min: r.min_amount, active: bool(r.active), period: r.period, usage: r.usage,
+    })),
+    write: (items) => {
+      tx(() => {
+        run('DELETE FROM discounts')
+        items.forEach((i, index) => run(
+          'INSERT INTO discounts (id,code,name,type,value,scope,min_amount,active,period,usage,sort_order) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+          [num(i.id), String(i.code || ''), String(i.name || ''), String(i.type || 'percent'), num(i.value),
+            String(i.scope || 'Semua Menu'), num(i.min), i.active ? 1 : 0, String(i.period || ''), num(i.usage), index],
+        ))
+      })
+    },
+  },
+  ingredients: {
+    roles: ['admin', 'staf-gudang'],
+    read: () => all('SELECT * FROM ingredients ORDER BY sort_order, id').map((r) => ({
+      id: r.id, code: r.code, name: r.name, category: r.category, unit: r.unit, stock: r.stock,
+      min: r.min_stock, status: r.status, updated: r.updated, updatedTime: r.updated_time,
+    })),
+    write: (items) => {
+      tx(() => {
+        run('DELETE FROM ingredients')
+        items.forEach((i, index) => run(
+          'INSERT INTO ingredients (id,code,name,category,unit,stock,min_stock,status,updated,updated_time,sort_order) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+          [num(i.id), String(i.code || ''), String(i.name || ''), String(i.category || ''), String(i.unit || ''),
+            num(i.stock), num(i.min), String(i.status || 'aman'), String(i.updated || ''), String(i.updatedTime || ''), index],
+        ))
+      })
+    },
+  },
+  incoming: {
+    roles: ['admin', 'staf-gudang'],
+    read: () => all('SELECT * FROM incoming ORDER BY sort_order, id').map((r) => ({
+      id: r.id, date: r.date, supplier: r.supplier, items: r.items, total: r.total, status: r.status, invoice: r.invoice,
+    })),
+    write: (items) => {
+      tx(() => {
+        run('DELETE FROM incoming')
+        items.forEach((i, index) => run(
+          'INSERT INTO incoming (id,date,supplier,items,total,status,invoice,sort_order) VALUES (?,?,?,?,?,?,?,?)',
+          [String(i.id), String(i.date || ''), String(i.supplier || ''), num(i.items), num(i.total),
+            String(i.status || 'Diterima'), String(i.invoice || ''), index],
+        ))
+      })
+    },
+  },
+}
+
+function bootstrap() {
+  const meta = one('SELECT * FROM opname_meta WHERE id = 1')
+  return {
+    products: collections.products.read(),
+    categories: collections.categories.read(),
+    discounts: collections.discounts.read(),
+    ingredients: collections.ingredients.read(),
+    incoming: collections.incoming.read(),
+    opname: {
+      code: meta?.code || '',
+      officer: meta?.officer || '',
+      started: meta?.started || '',
+      rows: all('SELECT * FROM opname_rows ORDER BY id').map((r) => ({
+        id: r.id, code: r.code, name: r.name, unit: r.unit, system: r.system, physical: r.physical, note: r.note,
+      })),
+    },
+    transactions: all('SELECT id,date,time,customer,cashier,method,items,total,status FROM transactions ORDER BY id DESC').map((r) => ({
+      id: r.id, time: r.time, date: r.date, customer: r.customer, cashier: r.cashier,
+      method: r.method, items: r.items, total: r.total, status: r.status,
+    })),
+    orderNumber: num(one("SELECT value FROM meta WHERE key = 'order_number'")?.value) || 42,
+    fetchedAt: new Date().toISOString(),
+  }
+}
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.webp': 'image/webp',
+  '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2',
+}
+
+function serveStatic(req, res, pathname) {
+  const dist = path.join(paths.root, 'dist')
+  if (!fs.existsSync(dist)) {
+    res.writeHead(503, { 'Content-Type': 'text/plain; charset=utf-8' })
+    res.end('Belum ada build. Jalankan: npm run build')
+    return
+  }
+  const requested = pathname === '/' ? '/index.html' : pathname
+  let file = path.normalize(path.join(dist, requested)).replace(/^(\.\.(\/|\\|$))+/, '')
+  if (!file.startsWith(dist)) file = path.join(dist, 'index.html')
+  if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) file = path.join(dist, 'index.html')
+  res.writeHead(200, {
+    'Content-Type': MIME[path.extname(file)] || 'application/octet-stream',
+    'Cache-Control': 'no-cache',
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'no-referrer',
+    'X-Frame-Options': 'DENY',
+    'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'",
+  })
+  fs.createReadStream(file).pipe(res)
+}
+
+async function route(req, res) {
+  const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`)
+  const pathname = url.pathname
+  const method = req.method
+
+  if (pathname === '/api/health' && method === 'GET') return json(res, 200, { ok: true })
+
+  if (pathname === '/api/login' && method === 'POST') return login(req, res, await body(req))
+  if (pathname === '/api/logout' && method === 'POST') return logout(req, res)
+  if (pathname === '/api/me' && method === 'GET') return me(req, res)
+  if (pathname === '/api/change-password' && method === 'POST') return changePassword(req, res, await body(req))
+
+  if (pathname === '/api/bootstrap' && method === 'GET') {
+    if (!requireAuth(req, res)) return
+    return json(res, 200, bootstrap())
+  }
+
+  const collectionMatch = pathname.match(/^\/api\/collection\/(products|categories|discounts|ingredients|incoming)$/)
+  if (collectionMatch && method === 'PUT') {
+    const user = requireAuth(req, res, collections[collectionMatch[1]].roles)
+    if (!user) return
+    const payload = await body(req)
+    if (!Array.isArray(payload.items)) return json(res, 400, { error: 'Format items tidak valid.' })
+    collections[collectionMatch[1]].write(payload.items)
+    return json(res, 200, { ok: true, count: payload.items.length })
+  }
+
+  const availability = pathname.match(/^\/api\/products\/(\d+)\/availability$/)
+  if (availability && method === 'POST') {
+    const user = requireAuth(req, res, ['admin', 'kasir'])
+    if (!user) return
+    const payload = await body(req)
+    run('UPDATE products SET available = ? WHERE id = ?', [payload.available ? 1 : 0, Number(availability[1])])
+    return json(res, 200, { ok: true })
+  }
+
+  if (pathname === '/api/opname' && method === 'PUT') {
+    const user = requireAuth(req, res, ['admin', 'staf-gudang'])
+    if (!user) return
+    const payload = await body(req)
+    if (!Array.isArray(payload.rows)) return json(res, 400, { error: 'Format rows tidak valid.' })
+    tx(() => {
+      run('DELETE FROM opname_rows')
+      payload.rows.forEach((r) => run('INSERT INTO opname_rows (id,code,name,unit,system,physical,note) VALUES (?,?,?,?,?,?,?)',
+        [num(r.id), String(r.code || ''), String(r.name || ''), String(r.unit || ''), num(r.system), num(r.physical), String(r.note || '')]))
+    })
+    return json(res, 200, { ok: true })
+  }
+
+  if (pathname === '/api/transactions' && method === 'POST') {
+    const user = requireAuth(req, res, ['admin', 'kasir'])
+    if (!user) return
+    const receipt = await body(req)
+    const created = tx(() => {
+      const numbers = all('SELECT id FROM transactions').map((r) => parseInt(String(r.id).replace(/\D/g, ''), 10) || 0)
+      const next = Math.max(0, ...numbers) + 1
+      const id = `TRX-${String(next).padStart(4, '0')}`
+      const now = new Date()
+      const date = new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }).format(now)
+      const time = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false }).format(now)
+      const stored = { ...receipt, code: `#${id}` }
+      run('INSERT INTO transactions (id,date,time,customer,cashier,method,items,total,status,receipt_json,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+        [id, date, time, String(stored.orderLabel || ''), String(stored.cashier || ''), String(stored.methodLabel || stored.method || ''),
+          (stored.items || []).length, num(stored.total), 'Lunas', JSON.stringify(stored), now.toISOString()])
+      run("INSERT INTO meta (key,value) VALUES ('order_number',?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", [String(next + 1)])
+      return { id, code: `#${id}` }
+    })
+    return json(res, 201, created)
+  }
+
+  const statusMatch = pathname.match(/^\/api\/transactions\/([^/]+)\/status$/)
+  if (statusMatch && method === 'POST') {
+    const user = requireAuth(req, res, ['admin', 'kasir'])
+    if (!user) return
+    const payload = await body(req)
+    if (!['Lunas', 'Belum Lunas', 'Dibatalkan'].includes(payload.status)) {
+      return json(res, 400, { error: 'Status tidak dikenal.' })
+    }
+    run('UPDATE transactions SET status = ? WHERE id = ?', [payload.status, decodeURIComponent(statusMatch[1])])
+    return json(res, 200, { ok: true })
+  }
+
+  if (pathname.startsWith('/api/')) return json(res, 404, { error: 'Endpoint tidak ditemukan.' })
+  if (method === 'GET' || method === 'HEAD') return serveStatic(req, res, pathname)
+  return json(res, 405, { error: 'Metode tidak diizinkan.' })
+}
+
+export function createServer() {
+  return http.createServer((req, res) => {
+    route(req, res).catch((error) => {
+      json(res, 500, { error: error.message || 'Kesalahan server.' })
+    })
+  })
+}
+
+export function start() {
+  const server = createServer()
+  server.listen(PORT, HOST, () => {
+    backup()
+    console.log(`POS Wartin siap di http://${HOST}:${PORT} (SQLite: ${paths.dbFile})`)
+  })
+  return server
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) start()

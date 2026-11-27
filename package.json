@@ -5,11 +5,15 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "api": "node server/index.js",
+    "dev:full": "node scripts/dev.mjs",
+    "start": "node server/index.js",
     "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
     "@vitejs/plugin-vue": "latest",
+    "sql.js": "^1.17.0",
     "vite": "latest",
     "vue": "latest"
   },
