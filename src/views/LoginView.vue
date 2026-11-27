@@ -5,6 +5,7 @@ import { login } from '../lib/store'
 import { store } from '../mocks/data'
 import { api, backendOnline } from '../lib/api'
 import { loadRemoteData } from '../lib/sync'
+import { ROLE_INFO, ROLE_LABELS } from '../lib/roles'
 import logoWithBg from '../assets/with-bg.webp'
 
 const accounts = {
@@ -18,6 +19,15 @@ const password = ref('wartin123')
 const showPass = ref(false)
 const remember = ref(true)
 const error = ref('')
+const selectedRole = ref('kasir')
+const roleCards = Object.entries(ROLE_INFO).map(([role, info]) => ({ role, ...info, label: ROLE_LABELS[role] }))
+
+function selectRole(role) {
+  selectedRole.value = role
+  username.value = ROLE_INFO[role].username
+  password.value = 'wartin123'
+  error.value = ''
+}
 
 async function submit() {
   error.value = ''
@@ -89,9 +99,19 @@ async function submit() {
     <section class="flex flex-1 items-center justify-center bg-surface p-6 sm:p-10 lg:p-16">
       <div class="w-full max-w-[460px]">
         <div class="rounded-2xl border border-outline-variant bg-surface-container-lowest p-5 sm:p-10">
-          <div class="mb-7">
+          <div class="mb-6">
             <h2 class="text-[26px] font-bold leading-tight text-primary">Masuk ke {{ store.name }}</h2>
-            <p class="mt-1.5 text-body-md text-on-surface-variant">Masukkan email atau username terdaftar, lalu kata sandi Anda.</p>
+            <p class="mt-1.5 text-body-md text-on-surface-variant">Pilih peran, lalu masuk dengan akun masing-masing.</p>
+            <div class="mt-4 grid grid-cols-3 gap-2">
+              <button v-for="card in roleCards" :key="card.role" type="button" class="flex min-h-[68px] flex-col items-center justify-center gap-1 rounded-xl border text-label-sm font-semibold" :class="selectedRole === card.role ? 'border-primary bg-secondary-container text-on-secondary-fixed' : 'border-surface-container-high text-on-surface-variant hover:bg-surface-container-low'" @click="selectRole(card.role)">
+                <span class="material-symbols-outlined text-[20px]">{{ card.icon }}</span>
+                <span class="truncate">{{ card.label }}</span>
+              </button>
+            </div>
+            <p class="mt-2 text-label-sm text-on-surface-variant">{{ ROLE_INFO[selectedRole].description }}</p>
+            <div class="mt-1.5 flex flex-wrap gap-1">
+              <span v-for="access in ROLE_INFO[selectedRole].access" :key="access" class="rounded-full bg-surface-container-low px-2 py-0.5 text-[11px] text-on-surface-variant">{{ access }}</span>
+            </div>
           </div>
 
           <form class="space-y-5" @submit.prevent="submit">
@@ -165,7 +185,20 @@ async function submit() {
 
         <div class="p-4">
           <h1 class="font-display text-[20px] font-extrabold tracking-tight text-ink">Masuk ke {{ store.name }}</h1>
-          <p class="mt-1 text-[12px] text-muted">Masukkan username dan kata sandi Anda.</p>
+          <p class="mt-1 text-[12px] text-muted">Pilih peran, lalu masuk dengan akun masing-masing.</p>
+
+          <div class="mt-3">
+            <div class="grid grid-cols-3 gap-2">
+              <button v-for="card in roleCards" :key="card.role" type="button" class="flex min-h-[68px] flex-col items-center justify-center gap-1 rounded-xl border px-1" :class="selectedRole === card.role ? 'border-leaf bg-leaf-soft text-leaf' : 'border-line bg-paper text-muted'" :aria-pressed="selectedRole === card.role" @click="selectRole(card.role)">
+                <span class="material-symbols-outlined text-[20px]">{{ card.icon }}</span>
+                <span class="truncate text-[11px] font-bold">{{ card.label }}</span>
+              </button>
+            </div>
+            <p class="mt-2 text-[11px] text-muted">{{ ROLE_INFO[selectedRole].description }}</p>
+            <div class="mt-1.5 flex flex-wrap gap-1">
+              <span v-for="access in ROLE_INFO[selectedRole].access" :key="access" class="rounded-full bg-paper px-2 py-0.5 text-[10px] text-muted">{{ access }}</span>
+            </div>
+          </div>
 
           <form class="mt-4 space-y-3" @submit.prevent="submit">
             <label class="block">

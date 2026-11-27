@@ -1,16 +1,7 @@
 import { computed, ref } from 'vue'
+import { ROLE_ACCESS, ROLE_DEFAULT_ROUTE } from './roles'
 
-export const ROLE_ACCESS = {
-  admin: ['kasir', 'menu', 'kategori', 'diskon', 'stok', 'riwayat', 'barang-masuk', 'stok-opname'],
-  kasir: ['kasir', 'menu', 'diskon', 'riwayat'],
-  'staf-gudang': ['stok', 'barang-masuk', 'stok-opname'],
-}
-
-export const ROLE_DEFAULT_ROUTE = {
-  admin: 'kasir',
-  kasir: 'kasir',
-  'staf-gudang': 'stok',
-}
+export { ROLE_ACCESS, ROLE_DEFAULT_ROUTE }
 
 export function canAccess(role, route) {
   return ROLE_ACCESS[role]?.includes(route) || false
