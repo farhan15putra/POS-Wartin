@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap');
 @import 'tailwindcss';
@@ -53,7 +54,19 @@
   --color-background: #ffffff;
   --color-on-background: #2c160b;
 
+  /* "Nota Warung" — mobile design tokens. Desktop colors above stay untouched. */
+  --color-paper: #f3f4ec;
+  --color-sheet: #ffffff;
+  --color-ink: #17332c;
+  --color-leaf: #1e6b4f;
+  --color-saffron: #e8a722;
+  --color-chili: #c43b24;
+  --color-on-leaf: #ffffff;
+  --color-on-saffron: #17332c;
+  --color-on-chili: #ffffff;
+
   --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif;
 
   --spacing-space-xs: 0.25rem;
   --spacing-space-sm: 0.5rem;
@@ -92,6 +105,38 @@
   --text-label-sm: 12px;
   --text-label-sm--line-height: 16px;
   --text-label-sm--font-weight: 600;
+}
+
+/* Unlayered so these win over @theme's layered defaults. */
+:root {
+  color-scheme: light;
+  --color-line: rgb(23 51 44 / 12%);
+  --color-muted: rgb(23 51 44 / 62%);
+  --color-leaf-soft: rgb(30 107 79 / 10%);
+  --color-saffron-soft: rgb(232 167 34 / 14%);
+  --color-chili-soft: rgb(196 59 36 / 10%);
+  --dt-shadow: 0 2px 0 rgb(23 51 44 / 10%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-paper: #111d19;
+    --color-sheet: #1a2a23;
+    --color-ink: #eaf1e7;
+    --color-leaf: #4fae82;
+    --color-saffron: #f0b94a;
+    --color-chili: #f07a63;
+    --color-on-leaf: #10231b;
+    --color-on-saffron: #17332c;
+    --color-on-chili: #1b0d09;
+    --color-line: rgb(234 241 231 / 16%);
+    --color-muted: rgb(234 241 231 / 66%);
+    --color-leaf-soft: rgb(79 174 130 / 14%);
+    --color-saffron-soft: rgb(240 185 74 / 16%);
+    --color-chili-soft: rgb(240 122 99 / 14%);
+    --dt-shadow: 0 2px 0 rgb(0 0 0 / 24%);
+  }
 }
 
 @layer base {
@@ -243,6 +288,130 @@
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  body {
+    background: var(--color-paper);
+    -webkit-tap-highlight-color: transparent;
+  }
+  input,
+  textarea,
+  button {
+    font-size: 16px;
+  }
+}
+
+@layer components {
+  /* Reusable primitives for the mobile layer. Utilities can still override these. */
+  .dt-num {
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+  }
+  .dt-card {
+    border: 1px solid var(--color-line);
+    border-radius: 16px;
+    background: var(--color-sheet);
+    box-shadow: var(--dt-shadow);
+  }
+  .dt-chip {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    padding: 0 0.875rem;
+    background: var(--color-sheet);
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .dt-chip[aria-pressed='true'],
+  .dt-chip.is-active {
+    border-color: transparent;
+    background: var(--color-leaf);
+    color: var(--color-on-leaf);
+  }
+  .dt-icon-btn {
+    display: inline-flex;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    color: var(--color-ink);
+  }
+  .dt-primary-btn {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    background: var(--color-leaf);
+    color: var(--color-on-leaf);
+    font-size: 0.875rem;
+    font-weight: 700;
+    padding: 0 1.125rem;
+  }
+  .dt-primary-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+  .dt-divider {
+    border: 0;
+    border-top: 1px dashed var(--color-line);
+  }
+  .dt-safe-bottom {
+    padding-bottom: calc(0.875rem + env(safe-area-inset-bottom, 0px));
+  }
+  .dt-handle {
+    width: 36px;
+    height: 4px;
+    margin: 0.625rem auto 0.25rem;
+    border-radius: 999px;
+    background: var(--color-line);
+  }
+  .dt-sheet {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    background: rgb(23 51 44 / 45%);
+  }
+  .dt-sheet-panel {
+    display: flex;
+    max-height: 92dvh;
+    width: 100%;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 20px 20px 0 0;
+    background: var(--color-sheet);
+    box-shadow: 0 -8px 32px rgb(0 0 0 / 18%);
+  }
+  .dt-coupon {
+    clip-path: polygon(
+      0 10px, 10px 0, calc(50% - 8px) 0, 50% 10px, calc(50% + 8px) 0,
+      calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px),
+      calc(100% - 10px) 100%, calc(50% + 8px) 100%, 50% calc(100% - 10px),
+      calc(50% - 8px) 100%, 10px 100%, 0 calc(100% - 10px)
+    );
+  }
+  .dt-skeleton {
+    border-radius: 10px;
+    background: var(--color-line);
+    animation: dt-pulse 1.2s ease-in-out infinite;
+  }
+  @keyframes dt-pulse {
+    50% { opacity: 0.45; }
   }
 }
 

@@ -1,0 +1,123 @@
+# DESIGN.md — POS-Wartin Mobile
+
+Dokumen ini mengunci arah visual untuk layar mobile. Desktop sengaja dipertahankan;
+semua aturan di bawah berlaku untuk lebar **< 768px** dan untuk komponen bersama
+(sheet, modal, toast) saat tampil di ponsel.
+
+## 1. Arah: "Nota Warung"
+
+Sumber bentuknya bukan dashboard kantor, melainkan kertas nota, kupon, dan papan
+harga warung. Hasilnya harus terasa **hangat, cepat dibaca, dan bisa dipakai satu
+tangan di tempat ramai** — bukan halaman admin yang dikecilkan.
+
+Keputusan yang sengaja dihindari:
+
+- krema hangat + serif kontras tinggi + aksen terracotta (cliché hasil generatif);
+- kartu SaaS ber-radius seragam, shadow abu-abu lembut, gradient ungu di atas putih;
+- label ALL-CAPS, eyebrow di atas setiap judul, string meta dengan tanda `·`,
+  panah `→` di akhir tombol, dan near-black `#111` sebagai netral.
+
+**Hero** di layar kasir bukan headline, melainkan angka total yang bisa langsung
+ditindaklanjuti. Tipografi dan warna bekerja untuk angka itu.
+
+## 2. Tipografi
+
+| Peran | Font | Bobot / perlakuan |
+|---|---|---|
+| Angka, total, judul layar | **Bricolage Grotesque** | 700–800, `letter-spacing: -0.03em`, `font-variant-numeric: tabular-nums` |
+| Teks UI, label, input | **Plus Jakarta Sans** | 400 / 500 / 600; label 13–14px, sentence case |
+
+Satu keluarga untuk display dan satu untuk UI — keduanya berbeda jelas. Tidak ada
+Inter, Roboto, atau Arial. Panjang baris teks penjelasan dibatasi ~65 karakter.
+Uang selalu ditulis `Rp 12.500` (spasi biasa, bukan NBSP dari `Intl`).
+
+Skala mobile: `12 / 13 / 14 / 16 / 20 / 26 / 34` px. Total transaksi memakai 34px,
+judul layar 26px, harga produk 16px.
+
+## 3. Palet
+
+Token didefinisikan di `@theme` (`src/styles/main.css`) sehingga utility Tailwind
+`bg-paper`, `text-ink`, `bg-leaf`, `text-saffron`, `bg-chili` tersedia. Override dark
+mode memakai `@media (prefers-color-scheme: dark)` pada `:root` (tanpa layer), jadi
+menang atas definisi `@theme`.
+
+| Token | Light | Dark | Peran |
+|---|---|---|---|
+| `--color-paper` | `#F3F4EC` | `#111D19` | Latar utama, kertas nota |
+| `--color-sheet` | `#FFFFFF` | `#1A2A23` | Kartu, sheet, input |
+| `--color-ink` | `#17332C` | `#EAF1E7` | Teks dan garis |
+| `--color-leaf` | `#1E6B4F` | `#4FAE82` | Aksi utama, konfirmasi, sukses |
+| `--color-saffron` | `#E8A722` | `#F0B94A` | Kupon, promo, sorotan |
+| `--color-chili` | `#C43B24` | `#F07A63` | Error, batal, stok habis |
+
+Turunan: `--color-line` = tinta 12%, `--color-muted` = tinta 62%,
+`--color-leaf-soft` = daun 10%, `--color-saffron-soft` = kunyit 14%,
+`--color-chili-soft` = cabe 10%. Kontras teks terhadap latar minimum 4.5:1.
+
+## 4. Komponen
+
+- **Radius tidak seragam.** Kontrol/input 10px, kartu 16px, bottom sheet 20px 20px 0 0,
+  tombol aksi utama pill 999px, chip 999px. Satu radius untuk semua = kartu SaaS.
+- **Border & shadow.** Garis 1px tinta 12%. Shadow `0 2px 0 rgb(ink / 10%)` — efek
+  kertas bertumpuk, bukan `rgba(0,0,0,.1)` blur 24px.
+- **Kupon & struk.** Takikan samping memakai `clip-path` dua lingkaran; garis
+  putus-putus hanya sebagai pemisah baris pada nota/kupon.
+- **Target sentuh.** Minimum 48×48px untuk aksi utama, 44×44px untuk aksi sekunder.
+  Jarak antar tombol berbahaya (hapus vs tambah) minimal 8px.
+- **Bottom sheet.** Handle 36×4px, sudut atas 20px, footer sticky,
+  `padding-bottom: calc(16px + env(safe-area-inset-bottom))`, scrim tinta 45%.
+  Sheet dipakai untuk keranjang, kupon, pembayaran, pilih meja, varian, dan detail.
+- **Bottom bar kasir.** Tinggi 72px + safe-area, tetap terlihat saat grid digulir.
+- **State.** Kosong selalu punya ajakan dan tombol; loading memakai skeleton abu-abu
+  tinta 8%; error menjelaskan apa yang salah dan apa yang bisa dilakukan, tanpa
+  kata "maaf" atau pesan kabur.
+- **Dark mode.** Tidak ada warna hardcode di komponen; semua memakai token. Gambar
+  produk tidak diubah.
+
+## 5. Copy
+
+- Sentence case. "Pilih meja dulu", "Lihat keranjang", "Bayar Rp 47.600".
+- Nama aksi konsisten dari tombol ke notifikasi: "Simpan" → "Tersimpan".
+- Error aktif dan spesifik: "Kode promo tidak ditemukan atau sudah tidak aktif".
+- Tidak ada "could potentially", tidak ada ALL-CAPS dekoratif, tidak ada tanda `·`
+  atau `→` sebagai hiasan. Pisahkan metadata menjadi baris tersendiri.
+
+## 6. Motion
+
+Dua animasi yang diizinkan: sheet masuk/keluar (220ms `cubic-bezier(.22,1,.36,1)`)
+dan kilau 450ms saat item masuk keranjang. Transisi view 180ms boleh tetap ada.
+Dilarang: stagger per kartu, hover translate, animasi dekoratif saat idle. Semua
+animasi dimatikan oleh `prefers-reduced-motion: reduce`.
+
+## 7. Respons & PWA
+
+- Mobile-first: implementasi baru aktif di `<768px`; markup desktop lama dibungkus
+  `hidden md:block` dan tidak diubah perilakunya.
+- `index.html`: `viewport-fit=cover`, dua `theme-color` (light/dark), manifest,
+  `apple-mobile-web-app-capable`, `apple-touch-icon`.
+- Ikon 192/512/180px digenerate oleh `scripts/make_pwa_icons.py` (Pillow).
+- Tidak ada service worker: ini POS, data stok dan keranjang tidak boleh di-cache
+  diam-diam. PWA hanya sampai "bisa dipasang ke home screen".
+
+## 8. Perintah (PowerShell)
+
+```powershell
+cd C:\Users\<nama>\POS-Wartin
+npm install
+npm run dev
+npm run build
+npx playwright test        # opsional, untuk pemeriksaan console
+```
+
+Commit per layar: fondasi, kasir, keranjang & pembayaran, struk, produk & stok,
+laporan (riwayat), login.
+
+## 9. Keputusan yang dikonfirmasi
+
+- Desktop dipertahankan; mobile bukan sekadar versi kecil.
+- "Laporan" = layar Riwayat Transaksi yang di-redesain, tanpa route baru.
+- Meja wajib dipilih untuk dine-in sebelum menambah item; take-away tetap ada.
+- Kupon promo bisa dipilih dari daftar promo aktif kapan saja; input kode manual
+  tetap ada. Tidak ada perubahan pada perhitungan diskon.
+- Cetak struk tetap `window.print()` (bug pemanggilan dari template diperbaiki).
+- PWA hanya manifest + ikon + theme-color, tanpa service worker.

@@ -1,5 +1,9 @@
 export function formatCurrency(value) {
-  return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(value) || 0)
+  // Intl emits a non-breaking space after "Rp". Normalize to a plain space so
+  // copy/paste and search behave consistently across every screen.
+  return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 })
+    .format(Number(value) || 0)
+    .replace(/\u00a0/g, ' ')
 }
 
 export function formatDate(date) {
