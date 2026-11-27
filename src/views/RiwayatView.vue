@@ -23,22 +23,9 @@ const statusDesc = {
   'Belum Lunas': 'Menunggu pembayaran pelanggan.',
   'Dibatalkan': 'Transaksi dibatalkan dan tidak dihitung.',
 }
-const stepIcons = ['receipt_long', 'payments', 'check_circle']
+const statusIcon = (s) => (s === 'Lunas' ? 'check_circle' : s === 'Belum Lunas' ? 'schedule' : 'cancel')
+const stepIcons = ['Dibuat', 'Dibayar', 'Selesai']
 const reached = (s) => (s === 'Lunas' ? 3 : s === 'Belum Lunas' ? 2 : 1)
-const isCancelNode = (s, i) => s === 'Dibatalkan' && i === 1
-const nodeClass = (s, i) => (isCancelNode(s, i)
-  ? 'bg-error text-on-error'
-  : i < reached(s) ? 'bg-secondary-container text-on-secondary-fixed' : 'bg-primary-container text-on-primary-container')
-const barClass = (s, i) => (s === 'Dibatalkan'
-  ? (i === 0 ? 'bg-error/40' : 'bg-primary-container')
-  : i < reached(s) - 1 ? 'bg-secondary-container' : 'bg-primary-container')
-const stepIcon = (s, i) => (isCancelNode(s, i) ? 'cancel' : stepIcons[i])
-const dotClass = (s, n) => (s === 'Dibatalkan'
-  ? (n === 1 ? 'bg-secondary-container text-on-secondary-fixed' : n === 2 ? 'bg-error text-on-error' : 'bg-surface-container-highest text-on-surface-variant')
-  : n <= reached(s) ? 'bg-secondary-container text-on-secondary-fixed' : 'bg-surface-container-highest text-on-surface-variant')
-const segClass = (s, n) => (s === 'Dibatalkan'
-  ? (n === 1 ? 'bg-error/40' : 'bg-surface-container-high')
-  : n < reached(s) ? 'bg-secondary-container' : 'bg-surface-container-high')
 const filters = [
   { id: 'semua', label: 'Semua' },
   { id: 'lunas', label: 'Lunas' },
@@ -135,16 +122,8 @@ function markPaid() {
               <td class="px-3 py-3 text-body-md text-on-surface-variant">{{ t.method }}</td>
               <td class="numeric px-3 py-3 text-right text-label-numeric-md text-primary">{{ formatCurrency(t.total) }}</td>
               <td class="px-3 py-3">
-                <span class="flex items-center justify-start gap-2">
-                  <span class="flex w-20 shrink-0 items-center justify-start" aria-hidden="true">
-                    <template v-for="n in 3" :key="n">
-                      <span class="flex h-5 w-5 items-center justify-center rounded-full" :class="dotClass(t.status, n)">
-                        <span class="material-symbols-outlined text-[12px]">{{ stepIcon(t.status, n - 1) }}</span>
-                      </span>
-                      <span v-if="n < 3" class="h-0.5 w-2.5" :class="segClass(t.status, n)"></span>
-                    </template>
-                  </span>
-                  <span class="w-24 shrink-0 text-left text-label-md font-semibold" :class="meta(t.status).text">{{ meta(t.status).label }}</span>
+                <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-label-sm font-semibold" :class="statusKey(t.status) === 'lunas' ? 'bg-secondary-container text-on-secondary-fixed' : statusKey(t.status) === 'belum' ? 'bg-primary-container text-on-primary-container' : 'bg-error-container text-on-error-container'">
+                  <span class="material-symbols-outlined text-[16px]">{{ statusIcon(t.status) }}</span>{{ meta(t.status).label }}
                 </span>
               </td>
             </tr>
@@ -159,7 +138,7 @@ function markPaid() {
   <!-- Mobile riwayat: kartu transaksi, bukan tabel lebar -->
   <div class="px-3 pt-3 md:hidden">
     <header>
-      <h1 class="font-display text-[26px] font-extrabold leading-tight tracking-tight text-ink">Riwayat transaksi</h1>
+      <h1 class="text-[20px] font-bold leading-tight tracking-tight text-ink">Riwayat transaksi</h1>
       <p class="mt-0.5 text-[12px] text-muted">Pantau penjualan harian dan proses pembatalan bila perlu.</p>
     </header>
 
@@ -179,8 +158,8 @@ function markPaid() {
     </nav>
 
     <p v-if="!filtered.length" class="dt-card mt-3 px-4 py-10 text-center text-[13px] text-muted">Transaksi tidak ditemukan. Coba kata kunci atau filter lain.</p>
-    <ul v-else class="mt-3 space-y-2 pb-6">
-      <li v-for="t in filtered" :key="t.id" class="dt-card p-3">
+    <ul v-else class="dt-card mt-3 divide-y divide-line overflow-hidden">
+      <li v-for="t in filtered" :key="t.id" class="px-3 py-2.5">
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0">
             <p class="dt-num truncate text-[14px] font-extrabold text-ink">{{ t.id }}</p>
@@ -208,7 +187,7 @@ function markPaid() {
       <div class="dt-handle"></div>
       <header class="flex items-center gap-2 px-3 pb-2 pt-1">
         <div class="min-w-0 flex-1">
-          <h2 id="trx-mobile-title" class="font-display text-[20px] font-extrabold tracking-tight text-ink">{{ detail.id }}</h2>
+          <h2 id="trx-mobile-title" class="text-[16px] font-bold tracking-tight text-ink">{{ detail.id }}</h2>
           <p class="truncate text-[12px] text-muted">{{ detail.date }}, {{ detail.time }}</p>
         </div>
         <button type="button" class="dt-icon-btn" aria-label="Tutup detail" @click="detail = null"><span class="material-symbols-outlined">close</span></button>
@@ -218,13 +197,16 @@ function markPaid() {
         <div class="rounded-2xl bg-paper px-4 py-4">
           <p class="text-[13px] font-bold text-ink">{{ meta(detail.status).label }}</p>
           <p class="text-[12px] text-muted">{{ statusDesc[detail.status] }}</p>
-          <div class="mt-3 flex items-center">
-            <template v-for="(step, i) in stepIcons" :key="step">
-              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full" :class="i < reached(detail.status) ? 'bg-leaf text-on-leaf' : 'bg-paper text-muted'">
-                <span class="material-symbols-outlined text-[18px]">{{ stepIcon(detail.status, i) }}</span>
-              </span>
-              <span v-if="i < 2" class="h-1 flex-1 rounded-full" :class="i < reached(detail.status) - 1 ? 'bg-leaf' : 'bg-line'"></span>
-            </template>
+          <div class="mt-3">
+            <div class="flex items-center">
+              <template v-for="(step, i) in stepIcons" :key="step">
+                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-bold" :class="i < reached(detail.status) ? 'bg-leaf text-on-leaf' : 'bg-paper text-muted'">{{ i + 1 }}</span>
+                <span v-if="i < 2" class="h-0.5 flex-1 rounded-full" :class="i < reached(detail.status) - 1 ? 'bg-leaf' : 'bg-line'"></span>
+              </template>
+            </div>
+            <div class="mt-1.5 flex justify-between text-[10px] text-muted">
+              <span v-for="step in stepIcons" :key="step">{{ step }}</span>
+            </div>
           </div>
           <p class="mt-3 text-[12px] text-muted">Total transaksi</p>
           <p class="dt-num text-[30px] font-extrabold leading-none text-leaf">{{ formatCurrency(detail.total) }}</p>
@@ -269,13 +251,16 @@ function markPaid() {
           <p class="text-headline-md text-primary">{{ meta(detail.status).label }}</p>
           <p class="mt-0.5 text-body-md text-on-surface-variant">{{ statusDesc[detail.status] }}</p>
 
-          <div class="mt-4 flex items-center rounded-full bg-primary px-3 py-3">
-            <template v-for="(step, i) in stepIcons" :key="step">
-              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full" :class="nodeClass(detail.status, i)">
-                <span class="material-symbols-outlined text-[18px]">{{ stepIcon(detail.status, i) }}</span>
-              </span>
-              <span v-if="i < 2" class="h-1 flex-1 rounded-full" :class="barClass(detail.status, i)"></span>
-            </template>
+          <div class="mt-4">
+            <div class="flex items-center">
+              <template v-for="(step, i) in stepIcons" :key="step">
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-bold" :class="i < reached(detail.status) ? 'bg-secondary-container text-on-secondary-fixed' : 'bg-primary-container text-on-primary-container'">{{ i + 1 }}</span>
+                <span v-if="i < 2" class="h-0.5 flex-1 rounded-full" :class="i < reached(detail.status) - 1 ? 'bg-secondary-container' : 'bg-primary-container'"></span>
+              </template>
+            </div>
+            <div class="mt-1.5 flex justify-between text-label-sm text-on-surface-variant">
+              <span v-for="step in stepIcons" :key="step">{{ step }}</span>
+            </div>
           </div>
 
           <p class="mt-4 text-label-sm text-on-surface-variant">Total transaksi</p>

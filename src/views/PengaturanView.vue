@@ -52,7 +52,7 @@ async function save() {
 <template>
   <div class="px-3 pt-3 md:px-6 md:pt-6">
     <header>
-      <h1 class="font-display text-[26px] font-extrabold leading-tight tracking-tight text-ink md:text-headline-xl">Pengaturan toko</h1>
+      <h1 class="text-[20px] font-bold leading-tight tracking-tight text-ink md:text-headline-xl">Pengaturan toko</h1>
       <p class="mt-0.5 text-[12px] text-muted md:text-body-md">Identitas toko yang tampil di kasir, login, dan struk.</p>
     </header>
 

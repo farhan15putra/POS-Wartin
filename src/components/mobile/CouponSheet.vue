@@ -23,7 +23,7 @@ const shortfall = (item) => Math.max(0, item.min - props.menuTotal)
       <div class="dt-handle"></div>
       <header class="flex items-center gap-2 px-3 pb-2 pt-1">
         <div class="min-w-0 flex-1">
-          <h2 class="font-display text-[20px] font-extrabold tracking-tight text-ink">Pilih kupon</h2>
+          <h2 class="text-[16px] font-bold tracking-tight text-ink">Pilih kupon</h2>
           <p class="text-[12px] text-muted">Bisa dipilih sebelum atau sesudah menu masuk keranjang.</p>
         </div>
         <button type="button" class="dt-icon-btn bg-leaf-soft" aria-label="Tutup kupon" @click="emit('close')">

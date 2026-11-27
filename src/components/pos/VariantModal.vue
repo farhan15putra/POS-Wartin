@@ -82,7 +82,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
         <img v-if="item.image" :src="item.image" :alt="item.name" class="h-14 w-14 shrink-0 rounded-xl object-cover" />
         <div class="min-w-0 flex-1">
           <p class="text-[11px] text-muted">{{ item.category }}</p>
-          <h2 id="variant-title" class="truncate font-display text-[19px] font-extrabold tracking-tight text-ink sm:text-headline-md sm:text-primary">{{ item.name }}</h2>
+          <h2 id="variant-title" class="truncate text-[16px] font-bold tracking-tight text-ink sm:text-headline-md sm:text-primary">{{ item.name }}</h2>
           <p class="dt-num text-[13px] font-bold text-leaf">
             <span v-if="item.promoPercent" class="mr-1 text-muted line-through">{{ formatCurrency(item.price) }}</span>
             {{ formatCurrency(base) }}

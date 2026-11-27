@@ -76,7 +76,7 @@ async function toggle(user) {
   <div class="px-3 pt-3 md:px-6 md:pt-6">
     <header class="flex items-start gap-2">
       <div class="min-w-0 flex-1">
-        <h1 class="font-display text-[26px] font-extrabold leading-tight tracking-tight text-ink md:text-headline-xl">Kelola akun</h1>
+        <h1 class="text-[20px] font-bold leading-tight tracking-tight text-ink md:text-headline-xl">Kelola akun</h1>
         <p class="mt-0.5 text-[12px] text-muted md:text-body-md">Atur pengguna, peran, dan kata sandi mereka.</p>
         <p class="mt-1 text-[11px] font-semibold text-leaf">{{ activeCount }} akun aktif dari {{ users.length }} akun</p>
       </div>
@@ -99,8 +99,8 @@ async function toggle(user) {
 
     <p v-else-if="!users.length" class="dt-card mt-3 px-4 py-10 text-center text-[13px] text-muted">Belum ada akun.</p>
 
-    <ul v-else class="mt-3 grid grid-cols-1 gap-2 pb-6 md:grid-cols-2 xl:grid-cols-3">
-      <li v-for="user in users" :key="user.id" class="dt-card p-3">
+    <ul v-else class="dt-card mt-3 divide-y divide-line overflow-hidden">
+      <li v-for="user in users" :key="user.id" class="px-3 py-2.5">
         <div class="flex items-start gap-2.5">
           <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-leaf-soft text-[13px] font-extrabold text-leaf">{{ user.initials }}</span>
           <span class="min-w-0 flex-1">
@@ -124,7 +124,7 @@ async function toggle(user) {
         <div class="dt-handle md:hidden"></div>
         <header class="flex items-center justify-between border-b border-line px-3 pb-3 pt-1 md:border-surface-container-high md:px-6 md:pb-5 md:pt-5">
           <div>
-            <h2 class="font-display text-[19px] font-extrabold tracking-tight text-ink">{{ editing ? 'Ubah akun' : 'Tambah akun' }}</h2>
+            <h2 class="text-[16px] font-bold tracking-tight text-ink">{{ editing ? 'Ubah akun' : 'Tambah akun' }}</h2>
             <p class="text-[12px] text-muted">Tentukan peran dan hak aksesnya.</p>
           </div>
           <button type="button" class="dt-icon-btn" aria-label="Tutup" @click="drawer = false"><span class="material-symbols-outlined">close</span></button>

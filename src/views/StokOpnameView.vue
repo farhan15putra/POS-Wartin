@@ -94,7 +94,7 @@ function saveSession() {
   <!-- Mobile stok opname -->
   <div class="px-3 pb-[calc(88px+env(safe-area-inset-bottom,0px))] pt-3 md:hidden">
     <header>
-      <h1 class="font-display text-[26px] font-extrabold leading-tight tracking-tight text-ink">Stok opname</h1>
+      <h1 class="text-[20px] font-bold leading-tight tracking-tight text-ink">Stok opname</h1>
       <p class="mt-0.5 text-[12px] text-muted">Sesuaikan stok sistem dengan hasil hitung fisik.</p>
     </header>
 
@@ -111,8 +111,8 @@ function saveSession() {
     <p class="mt-2 text-[12px] font-semibold" :class="changed ? 'text-leaf' : 'text-muted'">{{ changed }} selisih ditemukan</p>
 
     <p v-if="!filtered.length" class="dt-card mt-3 px-4 py-10 text-center text-[13px] text-muted">Bahan tidak ditemukan.</p>
-    <ul v-else class="mt-3 space-y-2 pb-4">
-      <li v-for="r in filtered" :key="r.id" class="dt-card p-3">
+    <ul v-else class="dt-card mt-3 divide-y divide-line overflow-hidden">
+      <li v-for="r in filtered" :key="r.id" class="px-3 py-2.5">
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0">
             <p class="truncate text-[14px] font-bold text-ink">{{ r.name }}</p>

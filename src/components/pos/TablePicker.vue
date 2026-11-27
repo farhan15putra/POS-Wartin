@@ -35,7 +35,7 @@ function onKeydown(event) {
       <div class="dt-handle sm:hidden"></div>
       <header class="mb-3 flex items-start justify-between gap-2 pt-1 sm:mb-5 sm:pt-0">
         <div class="min-w-0">
-          <h2 id="table-title" class="font-display text-[20px] font-extrabold tracking-tight text-ink sm:text-headline-md sm:text-primary">Pilih meja</h2>
+          <h2 id="table-title" class="text-[16px] font-bold tracking-tight text-ink sm:text-headline-md sm:text-primary">Pilih meja</h2>
           <p class="text-[12px] text-muted sm:text-label-sm sm:text-on-surface-variant">Tentukan meja pelanggan sebelum pesanan dibuat.</p>
         </div>
         <button type="button" class="dt-icon-btn" aria-label="Tutup" @click="$emit('close')">

@@ -184,7 +184,7 @@ async function submit() {
         </div>
 
         <div class="p-4">
-          <h1 class="font-display text-[20px] font-extrabold tracking-tight text-ink">Masuk ke {{ store.name }}</h1>
+          <h1 class="text-[16px] font-bold tracking-tight text-ink">Masuk ke {{ store.name }}</h1>
           <p class="mt-1 text-[12px] text-muted">Pilih peran, lalu masuk dengan akun masing-masing.</p>
 
           <div class="mt-3">

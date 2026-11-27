@@ -4,6 +4,7 @@ import { route, navigate } from '../lib/router'
 import { currentUser, navSections, store } from '../mocks/data'
 import { canAccess, logout, user } from '../lib/store'
 import { api, backendOnline } from '../lib/api'
+import { ROLE_LABELS } from '../lib/roles'
 import logo from '../assets/without-bg.webp'
 
 const open = ref(false)
@@ -51,24 +52,24 @@ onUnmounted(() => clearInterval(timer))
   <div class="flex min-h-screen min-w-0 bg-surface">
     <!-- Sidebar -->
     <aside
-      class="fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-primary text-on-primary transition-[transform,opacity] duration-300 ease-out will-change-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0"
+      class="fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-sidebar text-on-sidebar transition-[transform,opacity] duration-300 ease-out will-change-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0"
       :class="open ? 'translate-x-0' : '-translate-x-full'"
       aria-label="Navigasi utama"
     >
       <div class="px-5 pb-5 pt-5">
         <img :src="logo" :alt="store.name" class="h-auto w-40" />
-        <p class="mt-2 text-label-sm font-medium text-on-primary-container">{{ store.tagline }}</p>
+        <p class="mt-2 text-label-sm font-medium text-sidebar-muted">{{ store.tagline }}</p>
       </div>
 
       <nav class="flex-1 space-y-6 overflow-y-auto px-3 pb-4 scrollbar-none">
         <div v-for="section in visibleSections" :key="section.label">
-          <p class="px-3 pb-1.5 text-[11px] font-bold uppercase tracking-widest text-on-primary-container">{{ section.label }}</p>
+          <p class="px-3 pb-1.5 text-[11px] font-bold uppercase tracking-widest text-sidebar-muted">{{ section.label }}</p>
           <button
             v-for="item in section.items"
             :key="item.id"
             type="button"
             class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-body-md font-medium transition-colors"
-            :class="route === item.id ? 'border-2 border-white bg-secondary-container font-bold text-on-secondary-container' : 'border-2 border-transparent text-on-primary-container hover:bg-primary-container'"
+            :class="route === item.id ? 'border-2 border-transparent bg-sidebar-active font-bold text-on-sidebar-active' : 'border-2 border-transparent text-sidebar-muted hover:bg-white/10 hover:text-on-sidebar'"
             @click="go(item.id)"
           >
             <span class="material-symbols-outlined text-[20px]">{{ item.icon }}</span>
@@ -77,13 +78,13 @@ onUnmounted(() => clearInterval(timer))
         </div>
       </nav>
 
-      <div class="flex items-center gap-3 border-t border-primary-container px-4 py-4">
-        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary-container text-label-md font-bold text-on-secondary-container">{{ (user?.initials || currentUser.initials) }}</span>
+      <div class="flex items-center gap-3 border-t border-sidebar-muted/20 px-4 py-4">
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sidebar-active text-label-md font-bold text-on-sidebar-active">{{ (user?.initials || currentUser.initials) }}</span>
         <span class="min-w-0 flex-1">
           <span class="block truncate text-label-md font-semibold">{{ user?.name || currentUser.name }}</span>
-          <span class="block truncate text-label-sm text-on-primary-container">{{ user?.roleLabel || user?.role || currentUser.role }}</span>
+          <span class="block truncate text-label-sm text-sidebar-muted">{{ ROLE_LABELS[user?.role] || user?.roleLabel || user?.role || currentUser.role }}</span>
         </span>
-        <button type="button" class="rounded-lg p-2 text-on-primary-container hover:bg-primary-container" aria-label="Keluar" @click="signOut">
+        <button type="button" class="rounded-lg p-2 text-sidebar-muted hover:bg-white/10 hover:text-on-sidebar" aria-label="Keluar" @click="signOut">
           <span class="material-symbols-outlined text-[20px]">logout</span>
         </button>
       </div>
@@ -133,7 +134,7 @@ onUnmounted(() => clearInterval(timer))
             <button type="button" class="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-label-md font-bold text-on-primary" aria-label="Buka profil" @click="go('profil')">{{ (user?.initials || currentUser.initials) }}</button>
             <span class="hidden text-left sm:block">
               <span class="block text-label-md font-semibold leading-tight">{{ user?.name || currentUser.name }}</span>
-              <span class="block text-label-sm leading-tight text-on-surface-variant">{{ user?.roleLabel || user?.role || currentUser.role }}</span>
+              <span class="block text-label-sm leading-tight text-on-surface-variant">{{ ROLE_LABELS[user?.role] || user?.roleLabel || user?.role || currentUser.role }}</span>
             </span>
           </span>
         </div>

@@ -70,6 +70,13 @@
   --color-saffron-soft: rgb(232 167 34 / 14%);
   --color-chili-soft: rgb(196 59 36 / 10%);
 
+  /* Sidebar has its own tokens so theme overrides never hide its labels. */
+  --color-sidebar: #32160b;
+  --color-on-sidebar: #fffaf3;
+  --color-sidebar-muted: #f9d9ad;
+  --color-sidebar-active: #f26a13;
+  --color-on-sidebar-active: #32160b;
+
   --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
   --font-display: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif;
 
@@ -115,7 +122,7 @@
 /* Unlayered so these win over @theme's layered defaults. */
 :root {
   color-scheme: light;
-  --dt-shadow: 0 2px 0 rgb(23 51 44 / 10%);
+  --dt-shadow: 0 1px 0 rgb(23 51 44 / 6%);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -135,6 +142,11 @@
     --color-leaf-soft: rgb(79 174 130 / 14%);
     --color-saffron-soft: rgb(240 185 74 / 16%);
     --color-chili-soft: rgb(240 122 99 / 14%);
+    --color-sidebar: #16231e;
+    --color-on-sidebar: #eaf1e7;
+    --color-sidebar-muted: #b9c7bd;
+    --color-sidebar-active: #4fae82;
+    --color-on-sidebar-active: #10231b;
 
     /* Legacy desktop tokens follow the same dark palette. */
     --color-surface: #111d19;
@@ -155,7 +167,7 @@
     --color-on-primary-container: #eaf1e7;
     --color-inverse-surface: #eaf1e7;
     --color-inverse-on-surface: #10231b;
-    --dt-shadow: 0 2px 0 rgb(0 0 0 / 24%);
+    --dt-shadow: 0 1px 0 rgb(0 0 0 / 20%);
   }
 }
 
@@ -332,9 +344,9 @@
   }
   .dt-card {
     border: 1px solid var(--color-line);
-    border-radius: 16px;
+    border-radius: 12px;
     background: var(--color-sheet);
-    box-shadow: var(--dt-shadow);
+    box-shadow: none;
   }
   .dt-chip {
     display: inline-flex;
@@ -364,7 +376,7 @@
     flex: none;
     align-items: center;
     justify-content: center;
-    border-radius: 10px;
+    border-radius: 8px;
     color: var(--color-ink);
   }
   .dt-primary-btn {
@@ -373,7 +385,7 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border-radius: 999px;
+    border-radius: 12px;
     background: var(--color-leaf);
     color: var(--color-on-leaf);
     font-size: 0.875rem;
@@ -424,7 +436,7 @@
     width: 100%;
     flex-direction: column;
     overflow: hidden;
-    border-radius: 20px 20px 0 0;
+    border-radius: 16px 16px 0 0;
     background: var(--color-sheet);
     box-shadow: 0 -8px 32px rgb(0 0 0 / 18%);
   }

@@ -40,7 +40,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
           <span class="material-symbols-outlined text-[22px]">{{ icons[method] }}</span>
         </span>
         <div class="min-w-0 flex-1">
-          <h2 id="pay-title" class="font-display text-[19px] font-extrabold tracking-tight text-ink sm:text-headline-sm sm:text-primary">{{ titles[method] }}</h2>
+          <h2 id="pay-title" class="text-[16px] font-bold tracking-tight text-ink sm:text-headline-sm sm:text-primary">{{ titles[method] }}</h2>
           <p class="truncate text-[12px] text-muted sm:text-label-sm sm:text-on-surface-variant">{{ orderCode }}, {{ table }}</p>
         </div>
         <button type="button" class="dt-icon-btn" aria-label="Tutup" @click="$emit('close')">

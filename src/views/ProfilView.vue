@@ -40,7 +40,7 @@ async function save() {
 <template>
   <div class="px-3 pt-3 md:px-6 md:pt-6">
     <header>
-      <h1 class="font-display text-[26px] font-extrabold leading-tight tracking-tight text-ink md:text-headline-xl">Profil saya</h1>
+      <h1 class="text-[20px] font-bold leading-tight tracking-tight text-ink md:text-headline-xl">Profil saya</h1>
       <p class="mt-0.5 text-[12px] text-muted md:text-body-md">Identitas akun dan kata sandi.</p>
     </header>
 
@@ -48,7 +48,7 @@ async function save() {
       <div class="flex items-center gap-3">
         <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-leaf-soft text-[16px] font-extrabold text-leaf">{{ user?.initials }}</span>
         <span class="min-w-0">
-          <span class="block truncate font-display text-[19px] font-extrabold text-ink">{{ user?.name }}</span>
+          <span class="block truncate text-[16px] font-bold text-ink">{{ user?.name }}</span>
           <span class="block text-[12px] text-muted">{{ roleLabel }}, {{ user?.terminal }}</span>
         </span>
       </div>

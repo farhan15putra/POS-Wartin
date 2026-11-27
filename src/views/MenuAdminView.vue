@@ -240,7 +240,7 @@ function removeItem() {
   <div class="px-3 pt-3 md:hidden">
     <header class="flex items-start gap-2">
       <div class="min-w-0 flex-1">
-        <h1 class="font-display text-[26px] font-extrabold leading-tight tracking-tight text-ink">Manajemen menu</h1>
+        <h1 class="text-[20px] font-bold leading-tight tracking-tight text-ink">Manajemen menu</h1>
         <p class="mt-0.5 text-[12px] text-muted">Kelola menu, harga, dan ketersediaan.</p>
         <p v-if="!canManageMenu" class="mt-1 text-[11px] font-semibold text-leaf">Mode lihat. Anda hanya bisa menandai menu habis atau tersedia.</p>
       </div>
@@ -265,8 +265,8 @@ function removeItem() {
     </nav>
 
     <p v-if="!filtered.length" class="dt-card mt-3 px-4 py-10 text-center text-[13px] text-muted">Menu tidak ditemukan. Coba kata kunci lain.</p>
-    <ul v-else class="mt-3 space-y-2 pb-6">
-      <li v-for="item in filtered" :key="item.id" class="dt-card flex items-center gap-2.5 p-2.5">
+    <ul v-else class="dt-card mt-3 divide-y divide-line overflow-hidden">
+      <li v-for="item in filtered" :key="item.id" class="flex items-center gap-2.5 px-3 py-2.5">
         <img :src="item.image" :alt="item.name" class="h-14 w-14 shrink-0 rounded-xl object-cover" />
         <div class="min-w-0 flex-1">
           <p class="truncate text-[14px] font-bold text-ink">{{ item.name }}</p>
@@ -301,7 +301,7 @@ function removeItem() {
       <div class="dt-handle md:hidden"></div>
       <header class="flex items-center justify-between border-b border-line px-3 pb-3 pt-1 md:border-surface-container-high md:px-6 md:pb-5 md:pt-5">
         <div>
-          <h2 id="drawer-title" class="font-display text-[19px] font-extrabold tracking-tight text-ink">{{ editing ? 'Ubah menu' : 'Tambah menu baru' }}</h2>
+          <h2 id="drawer-title" class="text-[16px] font-bold tracking-tight text-ink">{{ editing ? 'Ubah menu' : 'Tambah menu baru' }}</h2>
           <p class="text-[12px] text-muted">Lengkapi detail produk lalu simpan.</p>
         </div>
         <button type="button" class="dt-icon-btn" aria-label="Tutup" @click="drawer = false"><span class="material-symbols-outlined">close</span></button>

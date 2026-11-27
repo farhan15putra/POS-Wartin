@@ -120,7 +120,34 @@ npx playwright test        # opsional, untuk pemeriksaan console
 Commit per layar: fondasi, kasir, keranjang & pembayaran, struk, produk & stok,
 laporan (riwayat), login, plus satu commit perbaikan token dark mode.
 
-## 10. Verifikasi
+## 10. Pass anti-generik (referensi POS)
+
+Setelah review pengguna, tampilan dirapikan berdasarkan pola POS nyata, bukan
+eksperimen visual baru. Font dan elemen tetap sama.
+
+Temuan yang dipakai:
+
+- **NN/g, *Touch Targets on Touchscreens*:** target sentuh minimal 1cm × 1cm dan
+  perlu jarak antar target. Ini membenarkan tombol 44–48px dan jarak 8px.
+- **Pola POS (Square/Toast/Moka/Loyverse):** layar kasir adalah alur kerja, bukan
+  brosur. Informasi rapat dan mudah dipindai, satu aksi utama per layar, status
+  berupa label teks + warna, kontrol numerik besar, tanpa ilustrasi dekoratif.
+
+Yang diubah:
+
+- Judul halaman memakai **font UI** (`font-bold` 20px); Bricolage tetap hanya
+  untuk angka uang dan satu momen brand di login. Sebelumnya semua judul memakai
+  display extrabold — salah satu *tell* hasil generatif.
+- Radius kartu 16px → 12px, shadow dihapus, daftar digabung dalam satu kartu
+  dengan garis pemisah. Tidak ada lagi "kartu seragam" untuk setiap baris.
+- Status transaksi: satu pill berisi ikon + teks, bukan tiga ikon kecil berderet.
+- Kupon: input kode **dan** pilihan promo aktif hadir langsung di keranjang;
+  takikan kupon tetap dipakai hanya pada kartu promo.
+- Sidebar memakai token tersendiri (`--color-sidebar`, `--color-on-sidebar`,
+  `--color-sidebar-muted`) supaya teks dan ikon tidak ikut terang/hilang saat
+  tema diganti.
+
+## 11. Verifikasi
 
 Setiap layer di-build dan dijalankan di browser untuk memeriksa console error,
 horizontal overflow, dan alur utama. Hasil terakhir: build sukses, alur

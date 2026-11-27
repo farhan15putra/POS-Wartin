@@ -115,7 +115,7 @@ function removeCat() {
   <!-- Mobile kategori -->
   <div class="px-3 pt-3 md:hidden">
     <header>
-      <h1 class="font-display text-[26px] font-extrabold leading-tight tracking-tight text-ink">Kategori menu</h1>
+      <h1 class="text-[20px] font-bold leading-tight tracking-tight text-ink">Kategori menu</h1>
       <p class="mt-0.5 text-[12px] text-muted">Kelompokkan menu agar pencarian di kasir lebih cepat.</p>
     </header>
 
@@ -140,8 +140,8 @@ function removeCat() {
     </div>
 
     <p v-if="!filtered.length" class="dt-card mt-3 px-4 py-10 text-center text-[13px] text-muted">Kategori tidak ditemukan.</p>
-    <ul v-else class="mt-3 space-y-2 pb-6">
-      <li v-for="cat in filtered" :key="cat.id" class="dt-card flex items-center gap-2.5 p-2.5">
+    <ul v-else class="dt-card mt-3 divide-y divide-line overflow-hidden">
+      <li v-for="cat in filtered" :key="cat.id" class="flex items-center gap-2.5 px-3 py-2.5">
         <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-saffron-soft text-saffron"><span class="material-symbols-outlined">{{ cat.icon }}</span></span>
         <span class="min-w-0 flex-1">
           <span class="block truncate text-[14px] font-bold text-ink">{{ cat.label }}</span>

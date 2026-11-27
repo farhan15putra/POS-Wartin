@@ -27,7 +27,7 @@ function printReceipt() {
                 <span class="material-symbols-outlined text-[24px]">check</span>
               </span>
               <div class="min-w-0">
-                <h2 id="success-title" class="font-display text-[20px] font-extrabold tracking-tight text-ink">Pembayaran berhasil</h2>
+                <h2 id="success-title" class="text-[16px] font-bold tracking-tight text-ink">Pembayaran berhasil</h2>
                 <p class="truncate text-[12px] text-muted">{{ receipt.code }}, {{ receipt.orderLabel }}</p>
               </div>
             </header>

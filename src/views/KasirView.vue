@@ -64,6 +64,8 @@ const tableLabel = computed(() => {
 })
 const needsTable = computed(() => orderType.value === 'dine-in' && !table.value)
 const catCount = (id) => menuItems.filter((i) => i.category === id).length
+const activePromos = computed(() => discounts.filter((d) => d.active && (!d.min || menuTotal.value >= d.min)))
+const promoValue = (d) => d.type === 'percent' ? `${d.value}%` : formatCurrency(d.value)
 
 function pick(item) {
   if (!inStock(item)) return
@@ -396,8 +398,20 @@ function newTransaction() {
           <button type="button" class="shrink-0 font-semibold text-error hover:underline" @click="removePromo">Lepas</button>
         </div>
         <div v-else class="flex gap-2">
-          <input v-model="promoInput" type="text" placeholder="Kode promo" class="h-10 min-w-0 flex-1 rounded-lg bg-surface-container-lowest px-3 text-label-md uppercase focus:outline-none focus:ring-2 focus:ring-primary/20" aria-label="Kode promo" @keyup.enter="applyPromo" />
-          <button type="button" class="min-h-[40px] rounded-lg bg-primary px-3 text-label-sm font-semibold text-on-primary hover:brightness-110" @click="applyPromo">Pakai</button>
+          <input v-model="promoInput" type="text" placeholder="Kode promo" class="h-10 min-w-0 flex-1 rounded-lg bg-surface-container-lowest px-3 text-label-md focus:outline-none focus:ring-2 focus:ring-primary/20" aria-label="Kode promo" @keyup.enter="applyPromo" />
+          <button type="button" class="min-h-[44px] rounded-lg bg-primary px-3 text-label-sm font-semibold text-on-primary hover:brightness-110" @click="applyPromo">Pakai</button>
+        </div>
+        <div v-if="activePromos.length" class="flex flex-wrap gap-1.5">
+          <button
+            v-for="d in activePromos"
+            :key="d.id"
+            type="button"
+            class="flex min-h-[44px] items-center gap-1 rounded-lg border px-2.5 text-label-sm font-semibold"
+            :class="appliedPromo?.id === d.id ? 'border-primary bg-secondary-container text-on-secondary-fixed' : 'border-surface-container-high text-on-surface-variant hover:bg-surface-container'"
+            @click="chooseCoupon(d)"
+          >
+            <span class="material-symbols-outlined text-[16px]">confirmation_number</span>{{ d.code }}, {{ promoValue(d) }}
+          </button>
         </div>
       </div>
 
@@ -521,7 +535,7 @@ function newTransaction() {
             <span class="dt-num w-6 text-center text-[13px] font-extrabold text-ink">{{ inCart(item.id) }}</span>
             <button type="button" class="dt-icon-btn text-leaf" aria-label="Tambah" @click="pick(item)"><span class="material-symbols-outlined text-[18px]">add</span></button>
           </div>
-          <button v-else type="button" class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-leaf text-on-leaf" :aria-label="`Tambah ${item.name}`" @click="pick(item)">
+          <button v-else type="button" class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-leaf text-on-leaf" :aria-label="`Tambah ${item.name}`" @click="pick(item)">
             <span class="material-symbols-outlined text-[22px]">add</span>
           </button>
         </div>
@@ -581,9 +595,14 @@ function newTransaction() {
     :order-code="orderCode"
     :table-label="tableLabel"
     :needs-table="needsTable"
+    :discounts="discounts"
+    :applied-promo="appliedPromo"
+    :menu-total="menuTotal"
     @close="showCart = false"
     @pay="openPayment"
     @coupon="showCoupon = true"
+    @code="applyCouponCode"
+    @select="chooseCoupon"
     @pick-table="showTablePicker = true"
     @edit="editLine"
     @delete="pendingDelete = $event.key"

@@ -164,7 +164,7 @@ function save() {
   <div class="px-3 pt-3 md:hidden">
     <header class="flex items-start gap-2">
       <div class="min-w-0 flex-1">
-        <h1 class="font-display text-[26px] font-extrabold leading-tight tracking-tight text-ink">Diskon &amp; promo</h1>
+        <h1 class="text-[20px] font-bold leading-tight tracking-tight text-ink">Diskon &amp; promo</h1>
         <p class="mt-0.5 text-[12px] text-muted">{{ activeCount }} promo aktif dari {{ rows.length }} total.</p>
         <p v-if="!canManageDiscounts" class="mt-1 text-[11px] font-semibold text-leaf">Mode lihat. Perubahan promo hanya bisa dilakukan admin.</p>
       </div>
@@ -189,8 +189,8 @@ function save() {
     </div>
 
     <p v-if="!filtered.length" class="dt-card mt-3 px-4 py-10 text-center text-[13px] text-muted">Promo tidak ditemukan.</p>
-    <ul v-else class="mt-3 space-y-2 pb-6">
-      <li v-for="d in filtered" :key="d.id" class="dt-coupon bg-saffron-soft p-3">
+    <ul v-else class="dt-card mt-3 divide-y divide-line overflow-hidden">
+      <li v-for="d in filtered" :key="d.id" class="bg-saffron-soft px-3 py-2.5">
         <div class="flex items-start gap-2.5">
           <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sheet text-saffron"><span class="material-symbols-outlined text-[22px]">confirmation_number</span></span>
           <span class="min-w-0 flex-1">

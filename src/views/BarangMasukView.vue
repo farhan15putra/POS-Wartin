@@ -163,7 +163,7 @@ function removeItem() {
   <div class="px-3 pt-3 md:hidden">
     <header class="flex items-start gap-2">
       <div class="min-w-0 flex-1">
-        <h1 class="font-display text-[26px] font-extrabold leading-tight tracking-tight text-ink">Barang masuk</h1>
+        <h1 class="text-[20px] font-bold leading-tight tracking-tight text-ink">Barang masuk</h1>
         <p class="mt-0.5 text-[12px] text-muted">Catat penerimaan barang dari supplier.</p>
       </div>
       <button type="button" class="dt-primary-btn shrink-0 px-3" @click="openDrawer()"><span class="material-symbols-outlined text-[20px]">add</span>Terima</button>
@@ -184,8 +184,8 @@ function removeItem() {
     </nav>
 
     <p v-if="!filtered.length" class="dt-card mt-3 px-4 py-10 text-center text-[13px] text-muted">Data tidak ditemukan.</p>
-    <ul v-else class="mt-3 space-y-2 pb-6">
-      <li v-for="g in filtered" :key="g.id" class="dt-card p-3">
+    <ul v-else class="dt-card mt-3 divide-y divide-line overflow-hidden">
+      <li v-for="g in filtered" :key="g.id" class="px-3 py-2.5">
         <div class="flex items-start gap-2">
           <div class="min-w-0 flex-1">
             <p class="truncate text-[14px] font-bold text-ink">{{ g.id }}</p>
@@ -212,7 +212,7 @@ function removeItem() {
       <div class="dt-handle md:hidden"></div>
       <header class="flex items-center justify-between border-b border-line px-3 pb-3 pt-1 md:border-surface-container-high md:px-6 md:pb-5 md:pt-5">
         <div>
-          <h2 id="grn-title" class="font-display text-[19px] font-extrabold tracking-tight text-ink">{{ editing ? 'Ubah penerimaan' : 'Terima barang' }}</h2>
+          <h2 id="grn-title" class="text-[16px] font-bold tracking-tight text-ink">{{ editing ? 'Ubah penerimaan' : 'Terima barang' }}</h2>
           <p class="text-[12px] text-muted">{{ editing ? editing.id : 'Catat dokumen penerimaan baru.' }}</p>
         </div>
         <button type="button" class="dt-icon-btn" aria-label="Tutup" @click="drawer = false"><span class="material-symbols-outlined">close</span></button>
