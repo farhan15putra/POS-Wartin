@@ -64,6 +64,11 @@
   --color-on-leaf: #ffffff;
   --color-on-saffron: #17332c;
   --color-on-chili: #ffffff;
+  --color-line: rgb(23 51 44 / 12%);
+  --color-muted: rgb(23 51 44 / 62%);
+  --color-leaf-soft: rgb(30 107 79 / 10%);
+  --color-saffron-soft: rgb(232 167 34 / 14%);
+  --color-chili-soft: rgb(196 59 36 / 10%);
 
   --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
   --font-display: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif;
@@ -110,11 +115,6 @@
 /* Unlayered so these win over @theme's layered defaults. */
 :root {
   color-scheme: light;
-  --color-line: rgb(23 51 44 / 12%);
-  --color-muted: rgb(23 51 44 / 62%);
-  --color-leaf-soft: rgb(30 107 79 / 10%);
-  --color-saffron-soft: rgb(232 167 34 / 14%);
-  --color-chili-soft: rgb(196 59 36 / 10%);
   --dt-shadow: 0 2px 0 rgb(23 51 44 / 10%);
 }
 
@@ -135,6 +135,26 @@
     --color-leaf-soft: rgb(79 174 130 / 14%);
     --color-saffron-soft: rgb(240 185 74 / 16%);
     --color-chili-soft: rgb(240 122 99 / 14%);
+
+    /* Legacy desktop tokens follow the same dark palette. */
+    --color-surface: #111d19;
+    --color-surface-bright: #16231e;
+    --color-surface-variant: #16231e;
+    --color-surface-container-lowest: #1a2a23;
+    --color-surface-container-low: #16231e;
+    --color-surface-container: #1c2c25;
+    --color-surface-container-high: #26382f;
+    --color-surface-container-highest: #30453a;
+    --color-on-surface: #eaf1e7;
+    --color-on-surface-variant: #b9c7bd;
+    --color-outline: #829287;
+    --color-outline-variant: #36483e;
+    --color-primary: #eaf1e7;
+    --color-on-primary: #10231b;
+    --color-primary-container: #1e6b4f;
+    --color-on-primary-container: #eaf1e7;
+    --color-inverse-surface: #eaf1e7;
+    --color-inverse-on-surface: #10231b;
     --dt-shadow: 0 2px 0 rgb(0 0 0 / 24%);
   }
 }

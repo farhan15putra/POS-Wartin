@@ -251,7 +251,7 @@ function markPaid() {
 
   <!-- Detail transaksi + pembatalan -->
   <Transition name="drawer">
-    <div v-if="detail" class="fixed inset-0 z-50 hidden justify-end bg-primary/40 backdrop-blur-sm md:flex" @click.self="detail = null">
+    <div v-if="detail" class="fixed inset-0 z-50 hidden justify-end bg-[rgb(23_51_44/0.45)] backdrop-blur-sm md:flex" @click.self="detail = null">
     <aside class="flex h-full w-full max-w-md flex-col bg-surface-container-lowest shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="trx-title">
       <header class="flex items-start justify-between gap-3 border-b border-surface-container-high px-4 py-4 sm:px-6 sm:py-5">
         <div class="min-w-0">

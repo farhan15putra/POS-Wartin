@@ -54,6 +54,14 @@ Turunan: `--color-line` = tinta 12%, `--color-muted` = tinta 62%,
 `--color-leaf-soft` = daun 10%, `--color-saffron-soft` = kunyit 14%,
 `--color-chili-soft` = cabe 10%. Kontras teks terhadap latar minimum 4.5:1.
 
+Semua token turunan **harus** didefinisikan di dalam `@theme`, bukan hanya di
+`:root` — Tailwind v4 hanya membuat utility (`text-muted`, `bg-leaf-soft`,
+`border-line`) dari token `@theme`. Override dark mode tetap ditaruh di `:root`
+di dalam `@media (prefers-color-scheme: dark)` tanpa layer supaya menang atas
+nilai `@theme`. Token lama (`--color-surface`, `--color-on-surface`, dll.) juga
+di-override agar halaman desktop ikut gelap. Struk sengaja tetap kertas putih
+di dark mode karena merepresentasikan kertas fisik.
+
 ## 4. Komponen
 
 - **Radius tidak seragam.** Kontrol/input 10px, kartu 16px, bottom sheet 20px 20px 0 0,
@@ -110,7 +118,25 @@ npx playwright test        # opsional, untuk pemeriksaan console
 ```
 
 Commit per layar: fondasi, kasir, keranjang & pembayaran, struk, produk & stok,
-laporan (riwayat), login.
+laporan (riwayat), login, plus satu commit perbaikan token dark mode.
+
+## 10. Verifikasi
+
+Setiap layer di-build dan dijalankan di browser untuk memeriksa console error,
+horizontal overflow, dan alur utama. Hasil terakhir: build sukses, alur
+kasir → bayar → struk bersih, enam view mobile tanpa overflow, dan pemeriksaan
+pada 360 / 390 / 430 px dalam mode light dan dark tanpa console error.
+
+Pemeriksaan memakai Playwright dari luar repo (tidak menambah dependency aplikasi).
+Untuk menjalankan ulang di PowerShell dari folder repo:
+
+```powershell
+npm run build
+npm run dev
+```
+
+Lalu buka `http://localhost:5173` di Chrome dan pilih device toolbar 390×844,
+aktifkan *Emulate CSS prefers-color-scheme: dark* untuk mengecek mode gelap.
 
 ## 9. Keputusan yang dikonfirmasi
 
