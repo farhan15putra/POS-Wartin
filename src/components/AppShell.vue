@@ -1,8 +1,8 @@
 <script setup>
-import { onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { route, navigate } from '../lib/router'
 import { currentUser, navSections, store } from '../mocks/data'
-import { logout, user } from '../lib/store'
+import { canAccess, logout, user } from '../lib/store'
 import logo from '../assets/without-bg.webp'
 
 const open = ref(false)
@@ -12,6 +12,10 @@ let timer
 function tick() {
   clock.value = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()) + ' WIB'
 }
+
+const visibleSections = computed(() => navSections
+  .map((section) => ({ ...section, items: section.items.filter((item) => canAccess(user.value?.role, item.id)) }))
+  .filter((section) => section.items.length))
 
 function go(id) {
   navigate(id)
@@ -39,14 +43,14 @@ onUnmounted(() => clearInterval(timer))
       </div>
 
       <nav class="flex-1 space-y-6 overflow-y-auto px-3 pb-4 scrollbar-none">
-        <div v-for="section in navSections" :key="section.label">
+        <div v-for="section in visibleSections" :key="section.label">
           <p class="px-3 pb-1.5 text-[11px] font-bold uppercase tracking-widest text-on-primary-container">{{ section.label }}</p>
           <button
             v-for="item in section.items"
             :key="item.id"
             type="button"
             class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-body-md font-medium transition-colors"
-            :class="route === item.id ? 'bg-secondary-container font-bold text-on-secondary-container' : 'text-on-primary-container hover:bg-primary-container'"
+            :class="route === item.id ? 'border-2 border-white bg-secondary-container font-bold text-on-secondary-container' : 'border-2 border-transparent text-on-primary-container hover:bg-primary-container'"
             @click="go(item.id)"
           >
             <span class="material-symbols-outlined text-[20px]">{{ item.icon }}</span>
@@ -59,7 +63,7 @@ onUnmounted(() => clearInterval(timer))
         <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary-container text-label-md font-bold text-on-secondary-container">{{ (user?.initials || currentUser.initials) }}</span>
         <span class="min-w-0 flex-1">
           <span class="block truncate text-label-md font-semibold">{{ user?.name || currentUser.name }}</span>
-          <span class="block truncate text-label-sm text-on-primary-container">{{ user?.role || currentUser.role }}</span>
+          <span class="block truncate text-label-sm text-on-primary-container">{{ user?.roleLabel || user?.role || currentUser.role }}</span>
         </span>
         <button type="button" class="rounded-lg p-2 text-on-primary-container hover:bg-primary-container" aria-label="Keluar" @click="logout">
           <span class="material-symbols-outlined text-[20px]">logout</span>
@@ -92,14 +96,16 @@ onUnmounted(() => clearInterval(timer))
             <span class="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-label-md font-bold text-on-primary">{{ (user?.initials || currentUser.initials) }}</span>
             <span class="hidden text-left sm:block">
               <span class="block text-label-md font-semibold leading-tight">{{ user?.name || currentUser.name }}</span>
-              <span class="block text-label-sm leading-tight text-on-surface-variant">{{ user?.role || currentUser.role }}</span>
+              <span class="block text-label-sm leading-tight text-on-surface-variant">{{ user?.roleLabel || user?.role || currentUser.role }}</span>
             </span>
           </span>
         </div>
       </header>
 
       <main class="min-w-0 flex-1 px-4 py-5 lg:px-6">
-        <slot />
+        <div class="mx-auto w-full max-w-[1280px]">
+          <slot />
+        </div>
       </main>
     </div>
   </div>

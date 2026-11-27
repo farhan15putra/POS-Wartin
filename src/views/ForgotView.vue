@@ -20,15 +20,15 @@ const matched = computed(() => password.value.length > 0 && password.value === c
 </script>
 
 <template>
-  <main class="flex min-h-screen flex-col items-center bg-surface px-4 py-10 sm:px-6">
-    <header class="mb-8 flex w-full max-w-2xl flex-col items-center text-center">
+  <main class="mx-auto flex min-h-screen w-full max-w-[1280px] flex-col bg-surface px-4 py-10 sm:px-6">
+    <header class="mb-8 flex w-full max-w-2xl flex-col items-start">
       <img :src="logo" alt="SOKIN WARTIN" class="mb-3 h-auto w-48" />
       <p class="max-w-md text-body-md text-on-surface-variant">Point of Sale &amp; Manajemen Usaha F&amp;B</p>
     </header>
 
-    <div class="flex w-full max-w-2xl flex-col gap-6">
+    <div class="flex w-full max-w-[720px] flex-col gap-6">
       <!-- Step 1 -->
-      <section class="flex flex-col rounded-2xl bg-surface-container-lowest p-4 shadow-md sm:p-8">
+      <section class="flex flex-col rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 sm:p-8">
         <p class="mb-4 text-label-sm text-on-surface-variant">Langkah 1 dari 2</p>
         <h1 class="mb-2 text-headline-lg text-primary-container">Lupa Password?</h1>
         <p class="mb-6 text-body-md leading-relaxed text-on-surface-variant">Masukkan email terdaftar akun WARTIN Anda. Kami akan mengirimkan tautan verifikasi untuk mengatur ulang kata sandi.</p>
@@ -44,7 +44,7 @@ const matched = computed(() => password.value.length > 0 && password.value === c
             <span class="material-symbols-outlined mt-0.5 shrink-0 text-[20px] text-secondary">schedule</span>
             <p class="text-body-sm leading-relaxed text-on-surface-variant">Tautan reset berlaku selama <strong class="font-semibold text-primary-container">15 menit</strong> demi keamanan akun kasir &amp; terminal operasional.</p>
           </div>
-          <button type="submit" class="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-secondary-container text-label-md text-on-secondary-fixed shadow-sm transition-all hover:bg-secondary active:scale-[0.98]">
+          <button type="submit" class="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-secondary-container text-label-md text-on-secondary-fixed transition-all hover:bg-secondary active:scale-[0.98]">
             <span>Kirim Tautan Reset</span>
             <span class="material-symbols-outlined text-[18px]">send</span>
           </button>
@@ -104,7 +104,7 @@ const matched = computed(() => password.value.length > 0 && password.value === c
             <span class="material-symbols-outlined mt-0.5 shrink-0 text-[20px] text-primary-container">info</span>
             <p class="text-body-sm leading-relaxed text-on-surface-variant">Setelah disimpan, Anda akan diarahkan otomatis ke halaman login untuk masuk kembali dengan kredensial baru.</p>
           </div>
-          <button type="submit" class="mt-1 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-secondary-container text-label-md text-on-secondary-fixed shadow-sm transition-all hover:bg-secondary active:scale-[0.98]">
+          <button type="submit" class="mt-1 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-secondary-container text-label-md text-on-secondary-fixed transition-all hover:bg-secondary active:scale-[0.98]">
             <span class="material-symbols-outlined text-[20px]">save</span>
             <span>Simpan Password</span>
           </button>
@@ -112,7 +112,7 @@ const matched = computed(() => password.value.length > 0 && password.value === c
       </section>
     </div>
 
-    <footer class="mt-8 w-full max-w-2xl border-t border-surface-container-highest pt-4 text-center text-body-sm text-on-surface-variant">
+    <footer class="mt-8 w-full max-w-[720px] border-t border-surface-container-highest pt-4 text-body-sm text-on-surface-variant">
       © 2026 SOKIN WARTIN F&amp;B POS
     </footer>
   </main>

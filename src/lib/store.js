@@ -1,5 +1,30 @@
 import { computed, ref } from 'vue'
 
+export const ROLE_ACCESS = {
+  admin: ['kasir', 'menu', 'kategori', 'diskon', 'stok', 'riwayat', 'barang-masuk', 'stok-opname'],
+  kasir: ['kasir', 'menu', 'diskon', 'riwayat'],
+  'staf-gudang': ['stok', 'barang-masuk', 'stok-opname'],
+}
+
+export const ROLE_DEFAULT_ROUTE = {
+  admin: 'kasir',
+  kasir: 'kasir',
+  'staf-gudang': 'stok',
+}
+
+export function canAccess(role, route) {
+  return ROLE_ACCESS[role]?.includes(route) || false
+}
+
+export function canEdit(role, resource) {
+  if (role === 'admin') return true
+  return role === 'kasir' && resource === 'menu-availability'
+}
+
+export function defaultRoute(role) {
+  return ROLE_DEFAULT_ROUTE[role] || 'kasir'
+}
+
 export const user = ref(null)
 export const toast = ref('')
 let toastTimer
@@ -12,7 +37,8 @@ export function showToast(message) {
 
 export function login(account) {
   user.value = account
-  if (location.hash.replace(/^#\/?/, '') === 'login') location.hash = '#/kasir'
+  const currentRoute = location.hash.replace(/^#\/?/, '')
+  if (currentRoute === 'login' || !canAccess(account.role, currentRoute)) location.hash = `#/${defaultRoute(account.role)}`
 }
 
 export function logout() {
@@ -40,6 +66,8 @@ export const customerName = ref(saved.customerName || '')
 export const orderNote = ref(saved.orderNote || '')
 export const orderNumber = ref(saved.orderNumber || 42)
 export const paymentMethod = ref('cash')
+export const promoCode = ref(saved.promoCode || '')
+export const appliedPromo = ref(saved.appliedPromo || null)
 
 export function persist() {
   try {
@@ -50,6 +78,8 @@ export function persist() {
       customerName: customerName.value,
       orderNote: orderNote.value,
       orderNumber: orderNumber.value,
+      promoCode: promoCode.value,
+      appliedPromo: appliedPromo.value,
     }))
   } catch { /* storage penuh / mode privat */ }
 }
@@ -71,8 +101,31 @@ export function lineTotal(line) {
 export const cartCount = computed(() => cart.value.reduce((sum, i) => sum + i.qty, 0))
 const lineGross = (i) => (i.price + (Number(i.extra) || 0)) * i.qty
 export const subtotal = computed(() => cart.value.reduce((sum, i) => sum + lineGross(i), 0))
-export const total = computed(() => cart.value.reduce((sum, i) => sum + lineTotal(i), 0))
+export const menuTotal = computed(() => cart.value.reduce((sum, i) => sum + lineTotal(i), 0))
+export const promoDiscount = computed(() => {
+  const promo = appliedPromo.value
+  if (!promo || (promo.min && menuTotal.value < promo.min)) return 0
+  const scope = String(promo.scope || '').toLowerCase()
+  const eligible = cart.value
+    .filter((line) => scope === 'semua menu' || line.name.toLowerCase() === scope || line.category?.toLowerCase() === scope)
+    .reduce((sum, line) => sum + lineTotal(line), 0)
+  if (promo.type === 'amount') return Math.min(Number(promo.value) || 0, eligible)
+  return Math.round(eligible * (Number(promo.value) || 0) / 100)
+})
+export const total = computed(() => Math.max(0, menuTotal.value - promoDiscount.value))
 export const discountTotal = computed(() => subtotal.value - total.value)
+
+export function setAppliedPromo(promo) {
+  appliedPromo.value = promo
+  promoCode.value = promo?.code || ''
+  persist()
+}
+
+export function clearAppliedPromo() {
+  appliedPromo.value = null
+  promoCode.value = ''
+  persist()
+}
 
 export function addToCart(product, payload = {}) {
   const qty = payload.qty || 1
@@ -87,6 +140,7 @@ export function addToCart(product, payload = {}) {
       key,
       id: product.id,
       name: product.name,
+      category: product.category,
       price: product.price,
       promoPercent: product.promoPercent || 0,
       image: product.image,
@@ -128,11 +182,15 @@ export function removeFromCart(key) {
 
 export function clearCart() {
   cart.value = []
+  appliedPromo.value = null
+  promoCode.value = ''
   persist()
 }
 
 export function resetOrder() {
   cart.value = []
+  appliedPromo.value = null
+  promoCode.value = ''
   table.value = ''
   customerName.value = ''
   orderNote.value = ''

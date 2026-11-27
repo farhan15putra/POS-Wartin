@@ -75,17 +75,17 @@ function removeItem() {
 
 <template>
   <div class="flex flex-col gap-4">
-    <header class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <header class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       <div>
         <h1 class="text-headline-xl text-primary">Barang Masuk</h1>
-        <p class="text-body-md text-on-surface-variant">Catat penerimaan barang dari supplier.</p>
+        <p class="body-measure text-body-md text-on-surface-variant">Catat penerimaan barang dari supplier.</p>
       </div>
-      <button type="button" class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-secondary-container px-5 text-label-md text-on-secondary-fixed shadow-md transition-colors hover:brightness-105" @click="openDrawer()">
+      <button type="button" class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-secondary-container px-5 text-label-md text-on-secondary-fixed transition-colors hover:brightness-105" @click="openDrawer()">
         <span class="material-symbols-outlined text-[20px]">add</span>Terima Barang
       </button>
     </header>
 
-    <dl class="grid grid-cols-1 divide-y divide-surface-container-high rounded-2xl bg-surface-container-lowest px-2 shadow-sm sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+    <dl class="grid grid-cols-1 divide-y divide-surface-container-high rounded-2xl border border-outline-variant bg-surface-container-lowest px-2 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
       <div class="px-4 py-4">
         <dt class="text-label-sm uppercase tracking-wider text-on-surface-variant">Nilai diterima</dt>
         <dd class="numeric mt-0.5 text-headline-lg text-secondary">{{ formatCurrency(stats.value) }}</dd>
@@ -103,7 +103,7 @@ function removeItem() {
       </div>
     </dl>
 
-    <div class="flex flex-col gap-3 rounded-2xl bg-surface-container-lowest p-4 shadow-sm">
+    <div class="flex flex-col gap-3 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div class="relative flex-1 sm:max-w-xs">
           <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[20px] text-outline">search</span>

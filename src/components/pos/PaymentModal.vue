@@ -14,8 +14,8 @@ const props = defineProps({
 })
 const emit = defineEmits(['close', 'finish', 'update:cash'])
 
-const titles = { cash: 'Pembayaran Tunai', qris: 'Pembayaran QRIS' }
-const icons = { cash: 'payments', qris: 'qr_code_scanner' }
+const titles = { cash: 'Pembayaran Tunai', qris: 'Pembayaran QRIS', transfer: 'Pembayaran Transfer' }
+const icons = { cash: 'payments', qris: 'qr_code_scanner', transfer: 'account_balance' }
 
 const received = computed(() => Number(props.cashReceived || 0))
 const enough = computed(() => received.value >= props.total)
@@ -96,7 +96,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
         </template>
 
         <!-- QRIS -->
-        <template v-else>
+        <template v-else-if="method === 'qris'">
           <div class="flex flex-col items-center gap-3">
             <div class="grid h-52 w-52 grid-cols-7 grid-rows-7 gap-0.5 rounded-xl bg-white p-3 shadow-inner ring-1 ring-surface-container-high" aria-label="Kode QRIS placeholder">
               <span v-for="n in 49" :key="n" class="rounded-[1px]" :class="(n * 7) % 3 === 0 || n % 5 === 0 ? 'bg-primary' : 'bg-transparent'"></span>
@@ -110,17 +110,28 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
             </div>
           </div>
         </template>
+
+        <!-- TRANSFER -->
+        <template v-else>
+          <div class="rounded-xl border border-surface-container-high bg-surface-container-low p-4">
+            <p class="text-label-sm text-on-surface-variant">Transfer ke rekening</p>
+            <p class="mt-1 text-body-lg font-bold text-primary">[BANK TUJUAN TOKO]</p>
+            <p class="numeric text-headline-md font-bold tracking-wide text-primary">[NOMOR REKENING]</p>
+            <p class="mt-1 text-label-md text-on-surface-variant">a.n. [NAMA PEMILIK REKENING]</p>
+          </div>
+          <p class="text-body-md text-on-surface-variant">Pastikan nominal transfer sesuai total tagihan sebelum konfirmasi.</p>
+        </template>
       </div>
 
       <footer class="grid grid-cols-1 gap-2 border-t border-surface-container-high px-5 py-4 sm:grid-cols-[auto_1fr]">
         <button type="button" class="min-h-[44px] rounded-xl border border-surface-container-high px-5 text-label-md text-primary transition-colors hover:bg-surface-container-low active:scale-[0.98]" @click="$emit('close')">Batal</button>
         <button
           type="button"
-          class="flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-secondary-container px-5 text-label-md text-on-secondary-fixed shadow-md transition-all hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+          class="flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-secondary-container px-5 text-label-md text-on-secondary-fixed transition-all hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
           :disabled="method === 'cash' && !enough"
           @click="$emit('finish')"
         >
-          <span class="material-symbols-outlined text-[20px]">{{ method === 'cash' ? 'check_circle' : 'verified' }}</span>
+          <span class="material-symbols-outlined text-[20px]">{{ method === 'cash' ? 'check_circle' : method === 'transfer' ? 'account_balance' : 'verified' }}</span>
           Konfirmasi Pembayaran
         </button>
       </footer>

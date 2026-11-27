@@ -56,7 +56,7 @@ function onKeydown(event) {
             :key="t.id"
             type="button"
             class="flex min-h-[68px] flex-col items-center justify-center gap-0.5 rounded-t-2xl rounded-b-lg border-2 py-3 transition-colors"
-            :class="picked === t.id ? 'border-secondary-container bg-secondary-fixed text-primary' : 'border-surface-container-high bg-surface-container-lowest text-on-surface hover:border-outline hover:bg-surface-container'"
+            :class="picked === t.id ? 'border-white bg-secondary-container text-on-secondary-fixed' : 'border-surface-container-high bg-surface-container-lowest text-on-surface hover:border-outline hover:bg-surface-container'"
             :aria-pressed="picked === t.id"
             @click="pick(t.id)"
           >
@@ -73,7 +73,7 @@ function onKeydown(event) {
         </button>
         <button
           type="button"
-          class="inline-flex items-center justify-center gap-2 rounded-xl bg-secondary-container px-5 py-2.5 text-label-md text-on-secondary-fixed shadow-md hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
+          class="inline-flex items-center justify-center gap-2 rounded-xl bg-secondary-container px-5 py-2.5 text-label-md text-on-secondary-fixed hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
           :disabled="!picked"
           @click="$emit('select', picked)"
         >

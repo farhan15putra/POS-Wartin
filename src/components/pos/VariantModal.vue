@@ -107,7 +107,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
               :key="option.id"
               type="button"
               class="flex min-h-[44px] flex-col items-start gap-1 rounded-xl border-2 p-3 text-left transition-colors"
-              :class="isChosen(group, option) ? 'border-secondary-container bg-secondary-fixed/40' : 'border-surface-container-high hover:bg-surface-container-low'"
+              :class="isChosen(group, option) ? 'border-white bg-secondary-container text-on-secondary-fixed' : 'border-surface-container-high hover:bg-surface-container-low'"
               :aria-pressed="isChosen(group, option)"
               @click="toggle(group, option)"
             >
@@ -133,7 +133,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
           <span class="numeric w-8 text-center text-label-md font-bold">{{ qty }}</span>
           <button type="button" class="flex h-11 w-11 items-center justify-center rounded-lg text-headline-sm font-bold text-primary hover:bg-surface-container" aria-label="Tambah jumlah" @click="qty += 1">+</button>
         </div>
-        <button type="button" class="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-secondary-container px-4 py-3 text-label-md text-on-secondary-fixed shadow-md transition-colors hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50" :disabled="!valid" @click="confirm">
+        <button type="button" class="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-secondary-container px-4 py-3 text-label-md text-on-secondary-fixed transition-colors hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50" :disabled="!valid" @click="confirm">
           <span class="material-symbols-outlined text-[20px]">shopping_bag</span>
           <span class="truncate">Tambah ke Pesanan - {{ formatCurrency(unit * qty) }}</span>
         </button>

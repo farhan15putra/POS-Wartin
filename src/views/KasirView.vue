@@ -1,11 +1,11 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { categories, currentUser, menuItems, store, tables } from '../mocks/data'
+import { categories, currentUser, discounts, menuItems, store, tables } from '../mocks/data'
 import { formatCurrency } from '../lib/format'
 import {
   addToCart, basePrice, cart, cartCount, clearCart, customerName, discountTotal, lineTotal, lineUnit,
-  orderNote, orderNumber, orderType, paymentMethod, persist, removeFromCart, replaceCartLine, resetOrder,
-  setOrderNote, setQty, showToast, subtotal, table, total,
+  appliedPromo, clearAppliedPromo, orderNote, orderNumber, orderType, paymentMethod, persist, promoCode, removeFromCart, replaceCartLine, resetOrder,
+  menuTotal, setAppliedPromo, setOrderNote, setQty, showToast, subtotal, table, total, user as sessionUser,
 } from '../lib/store'
 import PaymentModal from '../components/pos/PaymentModal.vue'
 import VariantModal from '../components/pos/VariantModal.vue'
@@ -27,6 +27,7 @@ const cashReceived = ref('')
 const showTablePicker = ref(false)
 const pendingPick = ref(null)
 const justAdded = ref(null)
+const promoInput = ref(promoCode.value)
 
 const inStock = (item) => item.available !== false && (item.stock ?? 1) > 0
 const hasGroups = (item) => Array.isArray(item.groups) && item.groups.length > 0
@@ -127,8 +128,30 @@ function addVariant(payload) {
   variantModal.value = null
 }
 
+function applyPromo() {
+  const code = promoInput.value.trim().toUpperCase()
+  const promo = discounts.find((item) => item.active && item.code.toUpperCase() === code)
+  if (!promo) {
+    showToast('Kode promo tidak ditemukan atau sudah tidak aktif')
+    return
+  }
+  if (promo.min && menuTotal.value < promo.min) {
+    showToast(`Minimal belanja ${formatCurrency(promo.min)}`)
+    return
+  }
+  setAppliedPromo(promo)
+  showToast(`${promo.code} diterapkan`)
+}
+
+function removePromo() {
+  clearAppliedPromo()
+  promoInput.value = ''
+  showToast('Kode promo dilepas')
+}
+
 function clearAll() {
   clearCart()
+  promoInput.value = ''
   pendingClear.value = false
   showToast('Keranjang dikosongkan')
 }
@@ -149,7 +172,7 @@ function finishPayment() {
   receipt.value = {
     code: `#TRX-${String(orderNumber.value).padStart(4, '0')}`,
     orderLabel: tableLabel.value,
-    cashier: currentUser.name,
+    cashier: sessionUser.value?.name || currentUser.name,
     date: new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }).format(now),
     time: `${new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false }).format(now)} WIB`,
     items: cart.value.map((i) => ({ name: i.name, qty: i.qty, unit: lineUnit(i), total: lineTotal(i), summary: i.summary, note: i.note })),
@@ -158,7 +181,7 @@ function finishPayment() {
     discount: discountTotal.value,
     total: total.value,
     method: paymentMethod.value,
-    methodLabel: { cash: 'Tunai', qris: 'QRIS' }[paymentMethod.value],
+    methodLabel: { cash: 'Tunai', qris: 'QRIS', transfer: 'Transfer' }[paymentMethod.value],
     cash: paymentMethod.value === 'cash' ? cashValue.value : 0,
     change: change.value,
   }
@@ -177,10 +200,10 @@ function newTransaction() {
 </script>
 
 <template>
-  <div class="grid grid-cols-1 items-start gap-4 xl:grid-cols-[380px_minmax(0,1fr)]">
+  <div class="surface-panel grid grid-cols-1 items-start gap-4 rounded-2xl p-4 sm:p-6 xl:grid-cols-[380px_minmax(0,1fr)]">
     <!-- Katalog menu -->
     <section class="order-1 flex min-w-0 flex-col gap-4 xl:order-2">
-      <div class="flex flex-col gap-3 rounded-2xl bg-surface-container-lowest p-4 shadow-sm">
+      <div class="flex flex-col gap-3 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4">
         <!-- Toolbar -->
         <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div class="relative flex-1 md:max-w-sm">
@@ -189,7 +212,7 @@ function newTransaction() {
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <div class="flex items-center rounded-xl bg-surface-container-low p-1">
-              <button v-for="f in [['semua', 'Semua'], ['tersedia', 'Tersedia'], ['promo', 'Promo']]" :key="f[0]" type="button" class="rounded-lg px-3 py-1.5 text-label-md transition-colors" :class="filter === f[0] ? 'bg-surface-container-lowest font-semibold text-primary shadow-sm' : 'text-on-surface-variant hover:text-on-surface'" @click="filter = f[0]">{{ f[1] }}</button>
+              <button v-for="f in [['semua', 'Semua'], ['tersedia', 'Tersedia'], ['promo', 'Promo']]" :key="f[0]" type="button" class="rounded-lg px-3 py-1.5 text-label-md transition-colors" :class="filter === f[0] ? 'border border-secondary-container bg-surface-container-lowest font-semibold text-primary shadow-sm' : 'border border-transparent text-on-surface-variant hover:text-on-surface'" @click="filter = f[0]">{{ f[1] }}</button>
             </div>
             <button v-if="orderType === 'dine-in'" type="button" class="flex min-h-[44px] items-center gap-2 rounded-xl bg-surface-container-low px-3 text-label-md transition-colors hover:bg-surface-container" :class="table ? 'font-semibold text-primary' : 'font-semibold text-secondary'" @click="showTablePicker = true">
               <span class="material-symbols-outlined text-[18px]">table_restaurant</span>
@@ -208,7 +231,7 @@ function newTransaction() {
             :key="cat.id"
             type="button"
             class="flex h-[88px] w-[88px] shrink-0 flex-col items-start justify-between rounded-xl border px-3 py-2.5 text-left transition-[background-color,border-color,box-shadow,transform] duration-200 active:scale-[0.98]"
-            :class="activeCategory === cat.id ? 'border-secondary-container bg-secondary-fixed text-on-secondary-fixed shadow-sm' : 'border-transparent bg-surface-container-lowest text-on-surface-variant shadow-sm hover:-translate-y-0.5 hover:border-surface-container-high hover:shadow-md'"
+            :class="activeCategory === cat.id ? 'border-white bg-secondary-container text-on-secondary-fixed shadow-sm' : 'border-transparent bg-surface-container-lowest text-on-surface-variant shadow-sm hover:-translate-y-0.5 hover:border-surface-container-high hover:shadow-md'"
             :aria-pressed="activeCategory === cat.id"
             @click="activeCategory = cat.id"
           >
@@ -252,7 +275,7 @@ function newTransaction() {
     </section>
 
     <!-- Pesanan berjalan -->
-    <aside class="order-2 flex flex-col gap-3 rounded-2xl bg-surface-container-lowest p-4 shadow-sm xl:order-1 xl:sticky xl:top-20 xl:max-h-[calc(100vh-6rem)] xl:overflow-hidden">
+    <aside class="order-2 flex flex-col gap-3 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 xl:order-1 xl:sticky xl:top-20 xl:max-h-[calc(100vh-6rem)] xl:overflow-hidden">
       <div class="flex items-center gap-2.5 border-b border-surface-container-high pb-3">
         <img :src="rakunLogo" alt="Logo Wartin" class="h-9 w-9 shrink-0 object-contain" />
         <div class="min-w-0 flex-1">
@@ -308,6 +331,17 @@ function newTransaction() {
         <textarea :value="orderNote" rows="2" placeholder="mis. bungkus terpisah" class="w-full resize-none rounded-xl bg-surface-container-low px-4 py-2.5 text-body-md placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary/20" @input="setOrderNote($event.target.value)"></textarea>
       </label>
 
+      <div class="flex flex-col gap-2 rounded-xl bg-surface-container-low p-3">
+        <div v-if="appliedPromo" class="flex items-center justify-between gap-2 text-label-sm">
+          <span class="flex min-w-0 items-center gap-1.5 text-secondary"><span class="material-symbols-outlined text-[18px]">sell</span><span class="truncate">{{ appliedPromo.code }} diterapkan</span></span>
+          <button type="button" class="shrink-0 font-semibold text-error hover:underline" @click="removePromo">Lepas</button>
+        </div>
+        <div v-else class="flex gap-2">
+          <input v-model="promoInput" type="text" placeholder="Kode promo" class="h-10 min-w-0 flex-1 rounded-lg bg-surface-container-lowest px-3 text-label-md uppercase focus:outline-none focus:ring-2 focus:ring-primary/20" aria-label="Kode promo" @keyup.enter="applyPromo" />
+          <button type="button" class="min-h-[40px] rounded-lg bg-primary px-3 text-label-sm font-semibold text-on-primary hover:brightness-110" @click="applyPromo">Pakai</button>
+        </div>
+      </div>
+
       <div class="border-t border-surface-container-high pt-2 text-body-md">
         <div class="flex justify-between text-on-surface-variant"><span>Subtotal</span><span class="numeric">{{ formatCurrency(subtotal) }}</span></div>
         <div class="flex justify-between text-on-surface-variant"><span>Diskon promo</span><span class="numeric">{{ discountTotal ? `− ${formatCurrency(discountTotal)}` : formatCurrency(0) }}</span></div>
@@ -317,14 +351,14 @@ function newTransaction() {
         </div>
       </div>
 
-      <div class="grid grid-cols-2 gap-2">
-        <button v-for="m in [['cash', 'Tunai', 'payments'], ['qris', 'QRIS', 'qr_code_scanner']]" :key="m[0]" type="button" class="flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg text-label-md font-semibold transition-colors" :class="paymentMethod === m[0] ? 'bg-secondary-container text-on-secondary-fixed' : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-container'" @click="paymentMethod = m[0]">
+      <div class="grid grid-cols-3 gap-2">
+        <button v-for="m in [['cash', 'Tunai', 'payments'], ['qris', 'QRIS', 'qr_code_scanner'], ['transfer', 'Transfer', 'account_balance']]" :key="m[0]" type="button" class="flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg text-label-md font-semibold transition-colors" :class="paymentMethod === m[0] ? 'border border-white bg-secondary-container text-on-secondary-fixed' : 'border border-transparent bg-surface-container-low text-on-surface-variant hover:bg-surface-container'" @click="paymentMethod = m[0]">
           <span class="material-symbols-outlined text-[20px]">{{ m[2] }}</span>{{ m[1] }}
         </button>
       </div>
 
       <p v-if="needsTable && cart.length" class="text-label-sm font-medium text-error">Pilih meja dulu sebelum membayar.</p>
-      <button type="button" class="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-secondary-container text-label-md font-semibold text-on-secondary-fixed shadow-md transition-colors hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50" :disabled="!cart.length || needsTable" @click="openPayment">
+      <button type="button" class="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-secondary-container text-label-md font-semibold text-on-secondary-fixed transition-colors hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50" :disabled="!cart.length || needsTable" @click="openPayment">
         <span class="material-symbols-outlined text-[20px]">shopping_cart_checkout</span>Bayar {{ formatCurrency(total) }}
       </button>
     </aside>
@@ -345,7 +379,7 @@ function newTransaction() {
     :total="total"
     :order-code="orderCode"
     :table="tableLabel"
-    :cashier="currentUser.name"
+    :cashier="sessionUser?.name || currentUser.name"
     :item-count="cartCount"
     :cash-received="cashReceived"
     :change="change"

@@ -7,9 +7,9 @@ const titles = {
 </script>
 
 <template>
-  <div class="flex min-h-[60vh] flex-col items-center justify-center rounded-2xl bg-surface-container-lowest p-10 text-center shadow-sm">
+  <div class="surface-panel flex min-h-[60vh] flex-col items-start justify-center rounded-2xl p-10">
     <span class="material-symbols-outlined text-[48px] text-outline">construction</span>
     <h1 class="mt-4 text-headline-xl text-primary">{{ titles[route] || 'Halaman' }}</h1>
-    <p class="mt-1 max-w-md text-body-md text-on-surface-variant">Halaman ini belum tersedia. Pilih menu lain dari sidebar untuk melanjutkan.</p>
+    <p class="body-measure mt-1 text-body-md text-on-surface-variant">Halaman ini belum tersedia. Pilih menu lain dari sidebar untuk melanjutkan.</p>
   </div>
 </template>

@@ -3,54 +3,55 @@
 @import 'tailwindcss';
 
 @theme {
-  /* Warm & Agile F&B POS palette (Material tokens) */
-  --color-surface: #f9f9f9;
-  --color-surface-dim: #dadada;
-  --color-surface-bright: #f9f9f9;
-  --color-surface-variant: #e2e2e2;
+  /* Toast Club reference: espresso brown, toast orange, cream, restrained yellow. */
+  /* Neutral surfaces keep app clean; brand color stays in actions and emphasis. */
+  --color-surface: #ffffff;
+  --color-surface-dim: #e7e7e7;
+  --color-surface-bright: #ffffff;
+  --color-surface-variant: #f7f7f7;
   --color-surface-container-lowest: #ffffff;
-  --color-surface-container-low: #f3f3f3;
-  --color-surface-container: #eeeeee;
+  --color-surface-container-low: #fafafa;
+  --color-surface-container: #f4f4f4;
   --color-surface-container-high: #e8e8e8;
-  --color-surface-container-highest: #e2e2e2;
-  --color-on-surface: #1a1c1c;
-  --color-on-surface-variant: #41484a;
-  --color-inverse-surface: #2f3131;
-  --color-inverse-on-surface: #f1f1f1;
-  --color-outline: #71787b;
-  --color-outline-variant: #c1c8ca;
-  --color-surface-tint: #3e646f;
-  --color-primary: #18404a;
+  --color-surface-container-highest: #d9d9d9;
+  --color-on-surface: #2c160b;
+  --color-on-surface-variant: #5f554f;
+  --color-inverse-surface: #2c160b;
+  --color-inverse-on-surface: #ffffff;
+  --color-outline: #6b625d;
+  --color-outline-variant: #d4d4d4;
+  --color-surface-tint: #f26a13;
+  --color-primary: #32160b;
   --color-on-primary: #ffffff;
-  --color-primary-container: #315762;
-  --color-on-primary-container: #a4cbd8;
-  --color-inverse-primary: #a6cdda;
-  --color-secondary: #a33e00;
-  --color-on-secondary: #ffffff;
-  --color-secondary-container: #fd7129;
-  --color-on-secondary-container: #5c2000;
-  --color-tertiary: #00450d;
-  --color-on-tertiary: #ffffff;
-  --color-tertiary-container: #055f18;
-  --color-on-tertiary-container: #86d881;
-  --color-error: #ba1a1a;
+  --color-primary-container: #5a2a13;
+  --color-on-primary-container: #f9d9ad;
+  --color-inverse-primary: #f6a45f;
+  --color-secondary: #c94f0b;
+  --color-on-secondary: #fffaf3;
+  --color-secondary-container: #f26a13;
+  --color-on-secondary-container: #32160b;
+  --color-tertiary: #a86508;
+  --color-on-tertiary: #fffaf3;
+  --color-tertiary-container: #f5a623;
+  --color-on-tertiary-container: #32160b;
+  --color-error: #b42318;
   --color-on-error: #ffffff;
-  --color-error-container: #ffdad6;
-  --color-on-error-container: #93000a;
-  --color-primary-fixed: #c1e9f6;
-  --color-primary-fixed-dim: #a6cdda;
-  --color-on-primary-fixed: #001f27;
-  --color-on-primary-fixed-variant: #254c57;
-  --color-secondary-fixed: #ffdbcd;
-  --color-secondary-fixed-dim: #ffb596;
-  --color-on-secondary-fixed: #360f00;
-  --color-on-secondary-fixed-variant: #7d2d00;
-  --color-tertiary-fixed: #a3f69c;
-  --color-tertiary-fixed-dim: #88d982;
-  --color-on-tertiary-fixed: #002204;
-  --color-on-tertiary-fixed-variant: #005312;
-  --color-background: #f9f9f9;
-  --color-on-background: #1a1c1c;
+  --color-error-container: #fce8e6;
+  --color-on-error-container: #7a271a;
+  --color-primary-fixed: #f9d9ad;
+  --color-primary-fixed-dim: #f6a45f;
+  --color-on-primary-fixed: #32160b;
+  --color-on-primary-fixed-variant: #5a2a13;
+  --color-secondary-fixed: #ffd9b8;
+  --color-secondary-fixed-dim: #f6a45f;
+  --color-on-secondary-fixed: #32160b;
+  --color-on-secondary-fixed-variant: #87330a;
+  --color-tertiary-fixed: #ffe0a3;
+  --color-tertiary-fixed-dim: #f5bd52;
+  --color-on-tertiary-fixed: #32160b;
+  --color-on-tertiary-fixed-variant: #6e4305;
+  --color-background: #ffffff;
+  --color-on-background: #2c160b;
 
   --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
 
@@ -121,11 +122,18 @@
     font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
   }
   :focus-visible {
-    outline: 0.125rem solid var(--color-secondary-container);
+    outline: 0.125rem solid var(--color-primary-container);
     outline-offset: 0.125rem;
   }
   .numeric {
     font-variant-numeric: tabular-nums;
+  }
+  .surface-panel {
+    border: 1px solid var(--color-outline-variant);
+    background: var(--color-surface-container-lowest);
+  }
+  .body-measure {
+    max-width: 65ch;
   }
 }
 

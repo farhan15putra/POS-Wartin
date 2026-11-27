@@ -77,10 +77,10 @@ function markPaid() {
   <div class="flex flex-col gap-4">
     <header>
       <h1 class="text-headline-xl text-primary">Riwayat Transaksi</h1>
-      <p class="text-body-md text-on-surface-variant">Pantau penjualan harian dan proses pembatalan bila perlu.</p>
+      <p class="body-measure text-body-md text-on-surface-variant">Pantau penjualan harian dan proses pembatalan bila perlu.</p>
     </header>
 
-    <dl class="grid grid-cols-1 divide-y divide-surface-container-high rounded-2xl bg-surface-container-lowest shadow-sm sm:grid-cols-2 sm:divide-x lg:grid-cols-4 lg:divide-y-0">
+    <dl class="grid grid-cols-1 divide-y divide-surface-container-high rounded-2xl border border-outline-variant bg-surface-container-lowest sm:grid-cols-2 sm:divide-x lg:grid-cols-4 lg:divide-y-0">
       <div class="p-4">
         <dt class="text-label-sm uppercase tracking-wider text-on-surface-variant">Pendapatan</dt>
         <dd class="numeric mt-0.5 text-headline-lg text-primary">{{ formatCurrency(summary.revenue) }}</dd>
@@ -103,7 +103,7 @@ function markPaid() {
       </div>
     </dl>
 
-    <div class="flex flex-col gap-3 rounded-2xl bg-surface-container-lowest p-4 shadow-sm">
+    <div class="flex flex-col gap-3 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div class="relative flex-1 sm:max-w-xs">
           <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[20px] text-outline">search</span>
@@ -189,7 +189,7 @@ function markPaid() {
 
         <div v-if="detail.status === 'Belum Lunas'" class="flex flex-col gap-2 rounded-xl border border-secondary/20 bg-secondary-fixed/30 p-4">
           <p class="flex items-center gap-1.5 text-label-md font-semibold text-on-secondary-fixed"><span class="material-symbols-outlined text-[18px]">schedule</span>Menunggu pembayaran</p>
-          <button type="button" class="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-secondary-container text-label-md text-on-secondary-fixed shadow-md transition-colors hover:brightness-105" @click="markPaid">
+          <button type="button" class="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-secondary-container text-label-md text-on-secondary-fixed transition-colors hover:brightness-105" @click="markPaid">
             <span class="material-symbols-outlined text-[20px]">check_circle</span>Tandai Lunas
           </button>
         </div>

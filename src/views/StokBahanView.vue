@@ -87,23 +87,23 @@ function removeItem() {
 
 <template>
   <div class="flex flex-col gap-4">
-    <header class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <header class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       <div>
         <h1 class="text-headline-xl text-primary">Stok &amp; Bahan</h1>
-        <p class="text-body-md text-on-surface-variant">Pantau ketersediaan bahan baku dan kemasan.</p>
+        <p class="body-measure text-body-md text-on-surface-variant">Pantau ketersediaan bahan baku dan kemasan.</p>
       </div>
       <div class="flex w-full gap-2 sm:w-auto">
         <button type="button" class="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-surface-container-high px-4 text-label-md text-primary transition-colors hover:bg-surface-container-low sm:flex-none sm:px-5" @click="showToast('Stok berhasil diekspor')">
           <span class="material-symbols-outlined text-[20px]">download</span>Ekspor
         </button>
-        <button type="button" class="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-secondary-container px-4 text-label-md text-on-secondary-fixed shadow-md transition-colors hover:brightness-105 sm:flex-none sm:px-5" @click="openDrawer()">
+        <button type="button" class="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-secondary-container px-4 text-label-md text-on-secondary-fixed transition-colors hover:brightness-105 sm:flex-none sm:px-5" @click="openDrawer()">
           <span class="material-symbols-outlined text-[20px]">add</span>Tambah Bahan
         </button>
       </div>
     </header>
 
     <!-- Angka yang memimpin, tanpa dekorasi -->
-    <dl class="grid grid-cols-1 divide-y divide-surface-container-high rounded-2xl bg-surface-container-lowest px-2 shadow-sm sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+    <dl class="grid grid-cols-1 divide-y divide-surface-container-high rounded-2xl border border-outline-variant bg-surface-container-lowest px-2 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
       <div class="px-4 py-4">
         <dt class="text-label-sm uppercase tracking-wider text-on-surface-variant">Menipis</dt>
         <dd class="numeric mt-0.5 text-headline-xl text-secondary">{{ stats.menipis }}</dd>
@@ -121,7 +121,7 @@ function removeItem() {
       </div>
     </dl>
 
-    <div class="flex flex-col gap-3 rounded-2xl bg-surface-container-lowest p-4 shadow-sm">
+    <div class="flex flex-col gap-3 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div class="relative flex-1 sm:max-w-xs">
           <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[20px] text-outline">search</span>

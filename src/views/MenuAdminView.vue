@@ -2,7 +2,7 @@
 import { computed, reactive, ref } from 'vue'
 import { categories, menuItems } from '../mocks/data'
 import { formatCurrency } from '../lib/format'
-import { showToast } from '../lib/store'
+import { canEdit, showToast, user as sessionUser } from '../lib/store'
 import ConfirmDialog from '../components/ui/ConfirmDialog.vue'
 import SelectField from '../components/ui/SelectField.vue'
 
@@ -19,6 +19,8 @@ const typeOptions = [
 ]
 const uid = () => Math.random().toString(36).slice(2, 8)
 const cloneGroups = (groups) => JSON.parse(JSON.stringify(groups || []))
+const canManageMenu = computed(() => canEdit(sessionUser.value?.role, 'menu'))
+const canToggleAvailability = computed(() => canEdit(sessionUser.value?.role, 'menu-availability'))
 
 const catLabel = (id) => categories.find((c) => c.id === id)?.label || id
 const catOptions = computed(() => categories.filter((c) => c.id !== 'semua').map((c) => ({ value: c.id, label: c.label })))
@@ -125,6 +127,7 @@ function save() {
 }
 
 function toggle(item) {
+  if (!canToggleAvailability.value) return
   item.available = !item.available
   showToast(`${item.name} ${item.available ? 'diaktifkan' : 'dinonaktifkan'}`)
 }
@@ -139,24 +142,25 @@ function removeItem() {
 
 <template>
   <div class="flex flex-col gap-4">
-    <header class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <header class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       <div>
         <h1 class="text-headline-xl text-primary">Manajemen Menu</h1>
-        <p class="text-body-md text-on-surface-variant">Kelola daftar menu, harga, dan ketersediaan produk.</p>
+        <p class="body-measure text-body-md text-on-surface-variant">Kelola daftar menu, harga, dan ketersediaan produk.</p>
+         <p v-if="!canManageMenu" class="mt-1 text-label-sm font-medium text-secondary">Mode lihat. Anda hanya bisa menandai menu habis atau tersedia.</p>
       </div>
-      <button type="button" class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-secondary-container px-5 py-3 text-label-md text-on-secondary-fixed shadow-md hover:brightness-105" @click="openDrawer()">
+      <button v-if="canManageMenu" type="button" class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-secondary-container px-5 py-3 text-label-md text-on-secondary-fixed shadow-md hover:brightness-105" @click="openDrawer()">
         <span class="material-symbols-outlined text-[20px]">add</span>Tambah Menu
       </button>
     </header>
 
-    <dl class="grid grid-cols-1 divide-y divide-surface-container-high rounded-2xl bg-surface-container-lowest shadow-sm sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+    <dl class="grid grid-cols-1 divide-y divide-surface-container-high rounded-2xl border border-outline-variant bg-surface-container-lowest sm:grid-cols-3 sm:divide-x sm:divide-y-0">
       <div v-for="s in [['Total Menu', stats.total, 'restaurant_menu', 'text-primary'], ['Tersedia', stats.available, 'check_circle', 'text-secondary'], ['Sedang Promo', stats.promo, 'sell', 'text-secondary']]" :key="s[0]" class="flex items-center gap-3 p-4">
         <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-surface-container-low" :class="s[3]"><span class="material-symbols-outlined">{{ s[2] }}</span></span>
         <div><dt class="text-label-sm text-on-surface-variant">{{ s[0] }}</dt><dd class="numeric text-headline-md text-primary">{{ s[1] }}</dd></div>
       </div>
     </dl>
 
-    <div class="flex flex-col gap-3 rounded-2xl bg-surface-container-lowest p-4 shadow-sm">
+    <div class="flex flex-col gap-3 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div class="relative flex-1">
           <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[20px] text-outline">search</span>
@@ -198,8 +202,9 @@ function removeItem() {
               </td>
               <td class="py-3 pl-3">
                 <div class="flex items-center justify-end gap-1">
-                  <button type="button" class="rounded-lg p-2 text-on-surface-variant hover:bg-surface-container" aria-label="Ubah" @click="openDrawer(item)"><span class="material-symbols-outlined text-[18px]">edit</span></button>
+                  <button v-if="canManageMenu" type="button" class="rounded-lg p-2 text-on-surface-variant hover:bg-surface-container" aria-label="Ubah" @click="openDrawer(item)"><span class="material-symbols-outlined text-[18px]">edit</span></button>
                   <button
+                    v-if="canToggleAvailability"
                     type="button"
                     role="switch"
                     :aria-checked="item.available"
@@ -213,7 +218,7 @@ function removeItem() {
                       :class="item.available ? 'translate-x-[22px]' : 'translate-x-0.5'"
                     ></span>
                   </button>
-                  <button type="button" class="rounded-lg p-2 text-error hover:bg-error-container" aria-label="Hapus" @click="pendingDelete = item"><span class="material-symbols-outlined text-[18px]">delete</span></button>
+                  <button v-if="canManageMenu" type="button" class="rounded-lg p-2 text-error hover:bg-error-container" aria-label="Hapus" @click="pendingDelete = item"><span class="material-symbols-outlined text-[18px]">delete</span></button>
                 </div>
               </td>
             </tr>

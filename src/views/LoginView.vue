@@ -2,21 +2,28 @@
 import { ref } from 'vue'
 import { navigate } from '../lib/router'
 import { login } from '../lib/store'
-import { currentUser, store } from '../mocks/data'
+import { store } from '../mocks/data'
 import logoWithBg from '../assets/with-bg.webp'
 
-const username = ref('siti.rahma@wartin.pos')
+const accounts = {
+  admin: { name: 'Admin', role: 'admin', roleLabel: 'Admin', initials: 'AD', terminal: 'Terminal Admin' },
+  kasir: { name: 'Kasir', role: 'kasir', roleLabel: 'Kasir', initials: 'KS', terminal: 'Terminal Kasir' },
+  'staf-gudang': { name: 'Staf Gudang', role: 'staf-gudang', roleLabel: 'Staf Gudang', initials: 'SG', terminal: 'Terminal Gudang' },
+}
+
+const username = ref('kasir')
 const password = ref('wartin123')
 const showPass = ref(false)
 const remember = ref(true)
 const error = ref('')
 
 function submit() {
-  if (!username.value || !password.value) {
-    error.value = 'Username atau password salah'
+  const account = accounts[username.value.trim().toLowerCase()]
+  if (!account || !password.value) {
+    error.value = 'Username harus admin, kasir, atau staf-gudang. Password wajib diisi.'
     return
   }
-  login({ ...currentUser, name: 'Siti Rahma', role: 'Kasir & Admin', initials: 'SR' })
+  login(account)
 }
 </script>
 
@@ -47,8 +54,8 @@ function submit() {
             </g>
           </svg>
         </div>
-        <h1 class="mb-3 text-[28px] font-bold leading-tight tracking-tight">Kasir cepat, stok akurat, laporan rapi</h1>
-        <p class="max-w-md text-body-lg text-on-primary-container">Satu aplikasi untuk kasir, staf gudang, admin, dan pemilik: transaksi, stok bahan, sampai rekap penjualan harian.</p>
+        <h1 class="mb-3 text-[clamp(2.75rem,5vw,4rem)] font-bold leading-[0.95] tracking-tight">Kasir cepat, stok akurat, laporan rapi</h1>
+        <p class="body-measure text-body-md text-on-primary-container">Satu aplikasi untuk kasir, staf gudang, admin, dan pemilik: transaksi, stok bahan, sampai rekap penjualan harian.</p>
       </div>
 
       <div class="flex flex-col gap-2 border-t border-primary-container pt-6 text-label-sm text-on-primary-container sm:flex-row sm:items-center sm:justify-between">
@@ -60,7 +67,7 @@ function submit() {
     <!-- Form panel -->
     <section class="flex flex-1 items-center justify-center bg-surface p-6 sm:p-10 lg:p-16">
       <div class="w-full max-w-[460px]">
-        <div class="rounded-2xl border border-surface-container-high bg-surface-container-lowest p-5 shadow-lg sm:p-10">
+        <div class="rounded-2xl border border-outline-variant bg-surface-container-lowest p-5 sm:p-10">
           <div class="mb-7">
             <h2 class="text-[26px] font-bold leading-tight text-primary">Masuk ke {{ store.name }}</h2>
             <p class="mt-1.5 text-body-md text-on-surface-variant">Masukkan email atau username terdaftar, lalu kata sandi Anda.</p>
@@ -75,7 +82,7 @@ function submit() {
                 id="username"
                 v-model="username"
                 type="text"
-                placeholder="Contoh: kasir01 atau nama@wartin.pos"
+                placeholder="admin, kasir, atau staf-gudang"
                 class="h-11 w-full rounded-xl border border-surface-container-high bg-surface-container-lowest px-4 text-body-md text-on-surface shadow-sm placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary/30"
               />
             </div>
@@ -110,14 +117,14 @@ function submit() {
               <button type="button" class="rounded px-1 py-0.5 text-label-sm font-semibold text-secondary hover:underline" @click="navigate('lupa-password')">Lupa password?</button>
             </div>
 
-            <button type="submit" class="flex h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-secondary-container text-base font-semibold text-on-secondary-fixed shadow-md transition-all hover:brightness-105 focus:outline-none focus:ring-2 focus:ring-secondary-container focus:ring-offset-2">
+            <button type="submit" class="flex h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-secondary-container text-base font-semibold text-on-secondary-fixed transition-all hover:brightness-105 focus:outline-none focus:ring-2 focus:ring-secondary-container focus:ring-offset-2">
               Masuk
               <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
             </button>
           </form>
 
           <p class="mt-8 border-t border-surface-container-high pt-6 text-body-sm text-on-surface-variant">
-            Kasir, admin, gudang, dan pemilik memakai akun yang sama, dibedakan oleh role. Hubungi admin toko bila kredensial Anda bermasalah.
+            Demo akses: admin, kasir, atau staf-gudang. Setiap username membuka menu sesuai hak aksesnya.
           </p>
         </div>
       </div>

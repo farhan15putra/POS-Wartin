@@ -66,13 +66,13 @@ function removeCat() {
 </script>
 
 <template>
-  <div class="flex flex-col gap-4">
+  <div class="surface-panel flex flex-col gap-4 rounded-2xl p-4 sm:p-6">
     <header>
       <h1 class="text-headline-xl text-primary">Kategori Menu</h1>
       <p class="text-body-md text-on-surface-variant">Kelompokkan menu agar pencarian di kasir lebih cepat.</p>
     </header>
 
-    <form class="flex flex-col gap-3 rounded-2xl bg-surface-container-lowest p-4 shadow-sm sm:flex-row sm:items-end" @submit.prevent="save">
+    <form class="flex flex-col gap-3 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 sm:flex-row sm:items-end" @submit.prevent="save">
       <div class="flex-1">
         <label class="mb-1.5 block text-label-md text-primary" for="cat-name">{{ editing ? 'Ubah Nama Kategori' : 'Nama Kategori Baru' }}</label>
         <input id="cat-name" v-model="name" type="text" required placeholder="Contoh: Paket Hemat" class="h-11 w-full rounded-xl bg-surface-container-low px-4 text-body-md focus:outline-none focus:ring-2 focus:ring-primary/20" />
@@ -81,7 +81,7 @@ function removeCat() {
         <label class="mb-1.5 block text-label-md text-primary" for="cat-icon">Ikon</label>
         <SelectField id="cat-icon" v-model="icon" :options="iconOptions" aria-label="Ikon kategori" />
       </div>
-      <button type="submit" class="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-secondary-container px-5 text-label-md text-on-secondary-fixed shadow-md hover:brightness-105">
+      <button type="submit" class="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-secondary-container px-5 text-label-md text-on-secondary-fixed hover:brightness-105">
         <span class="material-symbols-outlined text-[20px]">{{ editing ? 'save' : 'add' }}</span>{{ editing ? 'Perbarui' : 'Tambah' }}
       </button>
       <button v-if="editing" type="button" class="inline-flex h-11 items-center justify-center rounded-xl border border-surface-container-high px-5 text-label-md text-primary hover:bg-surface-container-low" @click="reset">Batal</button>
@@ -93,7 +93,7 @@ function removeCat() {
     </div>
 
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-      <article v-for="cat in filtered" :key="cat.id" class="flex items-center gap-3 rounded-2xl bg-surface-container-lowest p-4 shadow-sm">
+      <article v-for="cat in filtered" :key="cat.id" class="flex items-center gap-3 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4">
         <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-secondary-fixed text-on-secondary-fixed"><span class="material-symbols-outlined">{{ cat.icon }}</span></span>
         <div class="min-w-0 flex-1">
           <p class="truncate text-headline-sm text-primary">{{ cat.label }}</p>

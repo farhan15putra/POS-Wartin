@@ -2,7 +2,7 @@
 import { computed, reactive, ref } from 'vue'
 import { discounts } from '../mocks/data'
 import { formatCurrency } from '../lib/format'
-import { showToast } from '../lib/store'
+import { canEdit, showToast, user as sessionUser } from '../lib/store'
 import ConfirmDialog from '../components/ui/ConfirmDialog.vue'
 import SelectField from '../components/ui/SelectField.vue'
 
@@ -18,6 +18,7 @@ const editing = ref(null)
 const showForm = ref(false)
 const blankDraft = () => ({ code: '', name: '', type: 'percent', value: 10, scope: 'Semua Menu', min: 0 })
 const draft = reactive(blankDraft())
+const canManageDiscounts = computed(() => canEdit(sessionUser.value?.role, 'discounts'))
 
 const activeCount = computed(() => rows.value.filter((d) => d.active).length)
 const filtered = computed(() => rows.value.filter((d) => `${d.name} ${d.code}`.toLowerCase().includes(search.value.toLowerCase())))
@@ -48,7 +49,7 @@ function editRow(d) {
 }
 
 function save() {
-  if (!draft.code || !draft.name) return
+  if (!canManageDiscounts.value || !draft.code || !draft.name) return
   const payload = { ...draft, value: Number(draft.value), min: Number(draft.min) }
   if (editing.value) {
     Object.assign(editing.value, payload)
@@ -64,18 +65,19 @@ function save() {
 </script>
 
 <template>
-  <div class="flex flex-col gap-4">
+  <div class="surface-panel flex flex-col gap-4 rounded-2xl p-4 sm:p-6">
     <header class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <h1 class="text-headline-xl text-primary">Diskon &amp; Promo</h1>
         <p class="text-body-md text-on-surface-variant">{{ activeCount }} promo aktif dari {{ rows.length }} total.</p>
+         <p v-if="!canManageDiscounts" class="mt-1 text-label-sm font-medium text-secondary">Mode lihat. Perubahan promo hanya bisa dilakukan admin.</p>
       </div>
-      <button type="button" class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-secondary-container px-5 text-label-md text-on-secondary-fixed shadow-md transition-colors hover:brightness-105" @click="toggleForm">
+      <button v-if="canManageDiscounts" type="button" class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-secondary-container px-5 text-label-md text-on-secondary-fixed transition-colors hover:brightness-105" @click="toggleForm">
         <span class="material-symbols-outlined text-[20px]">{{ showForm ? 'close' : 'add' }}</span>{{ showForm ? 'Tutup' : 'Buat Promo' }}
       </button>
     </header>
 
-    <form v-if="showForm" class="grid grid-cols-1 gap-3 rounded-2xl bg-surface-container-lowest p-4 shadow-sm sm:grid-cols-2 xl:grid-cols-4" @submit.prevent="save">
+    <form v-if="showForm" class="grid grid-cols-1 gap-3 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 sm:grid-cols-2 xl:grid-cols-4" @submit.prevent="save">
       <div><label class="mb-1.5 block text-label-sm text-primary" for="d-code">Kode</label><input id="d-code" v-model="draft.code" type="text" placeholder="PROMO20" class="h-11 w-full rounded-xl bg-surface-container-low px-4 text-body-md uppercase focus:outline-none focus:ring-2 focus:ring-primary/20" /></div>
       <div><label class="mb-1.5 block text-label-sm text-primary" for="d-name">Nama Promo</label><input id="d-name" v-model="draft.name" type="text" class="h-11 w-full rounded-xl bg-surface-container-low px-4 text-body-md focus:outline-none focus:ring-2 focus:ring-primary/20" /></div>
       <div><label class="mb-1.5 block text-label-sm text-primary" for="d-type">Tipe</label>
@@ -91,29 +93,30 @@ function save() {
     </div>
 
     <TransitionGroup name="list" tag="div" class="grid grid-cols-1 gap-3 xl:grid-cols-2">
-      <article v-for="(d, index) in filtered" :key="d.id" :style="{ '--stagger-index': index }" class="flex flex-col gap-3 rounded-2xl bg-surface-container-lowest p-4 shadow-sm transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-md">
+      <article v-for="(d, index) in filtered" :key="d.id" :style="{ '--stagger-index': index }" class="flex flex-col gap-3 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 transition-transform duration-200 hover:-translate-y-0.5">
         <div class="flex items-start justify-between gap-3">
           <div class="min-w-0">
             <p class="truncate text-headline-sm text-primary">{{ d.name }}</p>
             <p class="truncate text-label-sm uppercase tracking-wider text-on-surface-variant">{{ d.code }} · {{ d.scope }}</p>
           </div>
           <div class="flex shrink-0 items-center gap-1">
-            <button type="button" class="flex h-11 w-11 items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-surface-container" aria-label="Ubah promo" @click="editRow(d)"><span class="material-symbols-outlined text-[18px]">edit</span></button>
+            <button v-if="canManageDiscounts" type="button" class="flex h-11 w-11 items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-surface-container" aria-label="Ubah promo" @click="editRow(d)"><span class="material-symbols-outlined text-[18px]">edit</span></button>
             <button
+              v-if="canManageDiscounts"
               type="button"
               role="switch"
               :aria-checked="d.active"
               :aria-label="d.active ? 'Nonaktifkan promo' : 'Aktifkan promo'"
               class="relative mx-1 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-200 before:absolute before:-inset-2.5 before:content-[''] motion-reduce:transition-none"
               :class="d.active ? 'bg-secondary-container' : 'bg-surface-container-highest'"
-              @click="d.active = !d.active"
+              @click="canManageDiscounts && (d.active = !d.active)"
             >
               <span
                 class="inline-block h-5 w-5 rounded-full bg-white shadow transition-transform duration-200 ease-out motion-reduce:transition-none"
                 :class="d.active ? 'translate-x-[22px]' : 'translate-x-0.5'"
               ></span>
             </button>
-            <button type="button" class="flex h-11 w-11 items-center justify-center rounded-lg text-error transition-colors hover:bg-error-container" aria-label="Hapus promo" @click="pendingDelete = d"><span class="material-symbols-outlined text-[18px]">delete</span></button>
+            <button v-if="canManageDiscounts" type="button" class="flex h-11 w-11 items-center justify-center rounded-lg text-error transition-colors hover:bg-error-container" aria-label="Hapus promo" @click="pendingDelete = d"><span class="material-symbols-outlined text-[18px]">delete</span></button>
           </div>
         </div>
 
