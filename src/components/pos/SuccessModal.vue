@@ -2,14 +2,16 @@
 import { ref } from 'vue'
 import { formatCurrency } from '../../lib/format'
 import { store } from '../../mocks/data'
+import { backendOnline } from '../../lib/api'
 
-defineProps({ receipt: { type: Object, required: true } })
-const emit = defineEmits(['print', 'new'])
+const props = defineProps({ receipt: { type: Object, required: true } })
+const emit = defineEmits(['new'])
 const kitchenOpen = ref(typeof window !== 'undefined' && window.innerWidth >= 1024)
 
 function printReceipt() {
-  emit('print')
-  window.print()
+  const id = String(props.receipt.code || '').replace('#', '')
+  if (backendOnline.value && id) window.open(`/receipt/${encodeURIComponent(id)}`, '_blank', 'noopener')
+  else window.print()
 }
 </script>
 
@@ -122,7 +124,7 @@ function printReceipt() {
 
       <footer class="dt-safe-bottom grid grid-cols-2 gap-2 border-t border-line px-3 pt-3 print-hide sm:grid-cols-2 sm:px-5 sm:pb-4">
         <button type="button" class="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-line px-4 text-[13px] font-semibold text-ink" @click="printReceipt">
-          <span class="material-symbols-outlined text-[20px]">print</span>Cetak
+          <span class="material-symbols-outlined text-[20px]">print</span>Cetak di halaman baru
         </button>
         <button type="button" class="dt-primary-btn sm:rounded-xl" @click="emit('new')">
           <span class="material-symbols-outlined text-[20px]">add</span>Pesanan baru

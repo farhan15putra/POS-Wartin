@@ -119,10 +119,16 @@ export function seedDatabase(db) {
   db.run('INSERT INTO opname_meta (id,code,officer,started) VALUES (1,?,?,?)', ['OPN-2026-11-05', 'Budi Santoso', '05 Nov 2026, 08:00'])
   for (const r of opnameRows) db.run('INSERT INTO opname_rows (id,code,name,unit,system,physical,note) VALUES (?,?,?,?,?,?,?)', r)
 
+  const productNames = products.map((p) => p[2])
   for (const t of transactions) {
+    const perItem = Math.floor(t[7] / Math.max(1, t[6]))
+    const items = Array.from({ length: t[6] }, (_, index) => {
+      const total = index === t[6] - 1 ? t[7] - perItem * (t[6] - 1) : perItem
+      return { name: productNames[index % productNames.length], qty: 1, unit: total, total, summary: '', note: '' }
+    })
     const receipt = {
       code: `#${t[0]}`, orderLabel: t[3], cashier: t[4], date: t[1], time: t[2],
-      items: [], subtotal: t[7], discount: 0, total: t[7], method: t[5],
+      items, subtotal: t[7], discount: 0, total: t[7], method: t[5],
       methodLabel: t[5], cash: 0, change: 0,
     }
     db.run('INSERT INTO transactions (id,date,time,customer,cashier,method,items,total,status,receipt_json,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)',

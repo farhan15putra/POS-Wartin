@@ -80,6 +80,9 @@ matikan server lalu hapus folder `data/`.
 - `POST /api/transactions/:id/status`, `PUT /api/opname`,
   `POST /api/products/:id/availability` untuk aksi kasir/gudang.
 - `GET /api/summary` untuk ringkasan shift (admin + kasir).
+- `GET /api/transactions/:id/receipt` dan `GET /receipt/:id` untuk popup resi di
+  Riwayat dan halaman cetak terpisah (hanya Admin/Owner & Kasir). Tombol **Lihat**
+  membuka struk, tombol **Cetak di halaman baru** membuka tab berisi struk saja.
 - `GET/POST /api/users`, `POST /api/users/:id`, `POST /api/users/:id/toggle`,
   serta `GET/PUT /api/settings` untuk Admin/Owner.
 - `POST /api/change-password` untuk semua peran (sesi otomatis berakhir).

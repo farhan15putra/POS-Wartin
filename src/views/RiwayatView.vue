@@ -4,12 +4,24 @@ import { transactions } from '../mocks/data'
 import { formatCurrency } from '../lib/format'
 import { showToast } from '../lib/store'
 import { syncStatus } from '../lib/sync'
+import { api } from '../lib/api'
+import ReceiptModal from '../components/pos/ReceiptModal.vue'
 
 const rows = ref(transactions.map((t) => ({ ...t })))
 const search = ref('')
 const statusFilter = ref('semua')
 const detail = ref(null)
+const receipt = ref(null)
 const voidReason = ref('')
+
+async function openReceipt(id) {
+  try {
+    const result = await api.transactionReceipt(id)
+    receipt.value = result.receipt
+  } catch {
+    showToast('Struk tidak ditemukan')
+  }
+}
 
 const statusMeta = {
   'Lunas': { label: 'Lunas', text: 'text-secondary' },
@@ -110,7 +122,7 @@ function markPaid() {
         <table class="w-full min-w-[760px] border-collapse text-left">
           <thead>
             <tr class="border-b border-surface-container-high text-label-sm uppercase tracking-wider text-on-surface-variant">
-              <th class="py-3 pr-3 font-semibold">ID</th><th class="px-3 py-3 font-semibold">Waktu</th><th class="px-3 py-3 font-semibold">Pelanggan</th><th class="px-3 py-3 font-semibold">Kasir</th><th class="px-3 py-3 font-semibold">Metode</th><th class="px-3 py-3 text-right font-semibold">Total</th><th class="px-3 py-3 font-semibold">Status</th>
+              <th class="py-3 pr-3 font-semibold">ID</th><th class="px-3 py-3 font-semibold">Waktu</th><th class="px-3 py-3 font-semibold">Pelanggan</th><th class="px-3 py-3 font-semibold">Kasir</th><th class="px-3 py-3 font-semibold">Metode</th><th class="px-3 py-3 text-right font-semibold">Total</th><th class="px-3 py-3 font-semibold">Status</th><th class="py-3 pl-3 text-right font-semibold">Resi</th>
             </tr>
           </thead>
           <tbody>
@@ -125,6 +137,11 @@ function markPaid() {
                 <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-label-sm font-semibold" :class="statusKey(t.status) === 'lunas' ? 'bg-secondary-container text-on-secondary-fixed' : statusKey(t.status) === 'belum' ? 'bg-primary-container text-on-primary-container' : 'bg-error-container text-on-error-container'">
                   <span class="material-symbols-outlined text-[16px]">{{ statusIcon(t.status) }}</span>{{ meta(t.status).label }}
                 </span>
+              </td>
+              <td class="py-3 pl-3 text-right">
+                <button type="button" class="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-outline-variant px-3 text-label-sm font-semibold text-primary hover:bg-surface-container-low" @click.stop="openReceipt(t.id)">
+                  <span class="material-symbols-outlined text-[18px]">receipt_long</span>Lihat
+                </button>
               </td>
             </tr>
           </tbody>
@@ -174,9 +191,14 @@ function markPaid() {
           </div>
           <p class="dt-num shrink-0 text-[18px] font-extrabold text-leaf">{{ formatCurrency(t.total) }}</p>
         </div>
-        <button type="button" class="mt-2 flex min-h-[44px] w-full items-center justify-center gap-1 rounded-xl bg-paper text-[12px] font-bold text-ink" @click="detail = t">
-          Lihat detail<span class="material-symbols-outlined text-[18px]">chevron_right</span>
-        </button>
+        <div class="mt-2 flex gap-2">
+          <button type="button" class="flex min-h-[44px] flex-1 items-center justify-center gap-1 rounded-xl bg-leaf text-[12px] font-bold text-on-leaf" @click="openReceipt(t.id)">
+            <span class="material-symbols-outlined text-[18px]">receipt_long</span>Lihat
+          </button>
+          <button type="button" class="flex min-h-[44px] flex-1 items-center justify-center gap-1 rounded-xl bg-paper text-[12px] font-bold text-ink" @click="detail = t">
+            Detail<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+          </button>
+        </div>
       </li>
     </ul>
   </div>
@@ -292,4 +314,6 @@ function markPaid() {
     </aside>
     </div>
   </Transition>
+
+  <ReceiptModal v-if="receipt" :receipt="receipt" @close="receipt = null" />
 </template>

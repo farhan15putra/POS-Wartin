@@ -37,4 +37,5 @@ export const api = {
   toggleUser: (id) => request(`/users/${id}/toggle`, { method: 'POST' }),
   saveSettings: (settings) => request('/settings', { method: 'PUT', body: JSON.stringify({ settings }) }),
   summary: () => request('/summary'),
+  transactionReceipt: (id) => request(`/transactions/${encodeURIComponent(id)}/receipt`),
 }

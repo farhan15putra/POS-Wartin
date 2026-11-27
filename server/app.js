@@ -133,6 +133,76 @@ const collections = {
   },
 }
 
+function receiptOf(id) {
+  const row = one('SELECT * FROM transactions WHERE id = ?', [id])
+  if (!row) return null
+  try {
+    return JSON.parse(row.receipt_json)
+  } catch {
+    return {
+      code: `#${row.id}`, orderLabel: row.customer, cashier: row.cashier,
+      date: row.date, time: row.time, items: [], subtotal: row.total,
+      discount: 0, total: row.total, method: row.method, methodLabel: row.method,
+      cash: 0, change: 0,
+    }
+  }
+}
+
+function esc(value) {
+  return String(value ?? '')
+    .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;').replaceAll("'", '&#39;')
+}
+
+function receiptHtml(receipt) {
+  const rows = (receipt.items || []).map((line) => `
+    <div class="row"><span>${esc(line.qty)}x ${esc(line.name)}</span><span>${esc(formatRupiah(line.total))}</span></div>
+    ${line.summary ? `<div class="note">(${esc(line.summary)})</div>` : ''}
+    ${line.note ? `<div class="note">* ${esc(line.note)}</div>` : ''}`).join('')
+  const settings = readSettings()
+  return `<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Struk ${esc(receipt.code)} — POS Wartin</title>
+<style>
+  body{margin:0;background:#f3f4ec;color:#17332c;font-family:'Plus Jakarta Sans',system-ui,sans-serif;padding:24px}
+  .toolbar{max-width:300px;margin:0 auto 16px;display:flex;gap:8px}
+  button{flex:1;min-height:44px;border:0;border-radius:10px;background:#1e6b4f;color:#fff;font:600 14px inherit;cursor:pointer}
+  .receipt{max-width:300px;margin:0 auto;background:#fff;padding:20px;font:12px/1.6 ui-monospace,monospace;color:#111;box-shadow:0 2px 8px rgb(0 0 0 / 12%)}
+  .center{text-align:center}.bold{font-weight:700}.line{border-top:1px dashed #111;margin:10px 0}
+  .row{display:flex;justify-content:space-between;gap:8px}.note{font-size:10px;padding-left:12px;font-style:italic}
+  @media print{body{background:#fff;padding:0}.toolbar{display:none}.receipt{box-shadow:none;max-width:none}}
+</style></head><body>
+<div class="toolbar"><button onclick="window.print()">Cetak struk</button><button onclick="window.close()">Tutup</button></div>
+<section class="receipt">
+  <p class="center bold">*** ${esc(settings.store_name)} ${esc(settings.store_badge)} ***</p>
+  <p class="center">${esc(settings.store_address)}</p>
+  <p class="center">Telp: ${esc(settings.store_phone)}</p>
+  <div class="line"></div>
+  <div class="row"><span>No: ${esc(receipt.code)}</span><span>${esc(receipt.time)}</span></div>
+  <div class="row"><span>Kasir: ${esc(receipt.cashier)}</span><span>${esc(receipt.date)}</span></div>
+  <div class="row"><span>Pesanan</span><span>${esc(receipt.orderLabel)}</span></div>
+  <div class="line"></div>
+  ${rows}
+  <div class="line"></div>
+  <div class="row"><span>Subtotal</span><span>${esc(formatRupiah(receipt.subtotal))}</span></div>
+  <div class="row"><span>Diskon</span><span>${esc(formatRupiah(receipt.discount))}</span></div>
+  <div class="line"></div>
+  <div class="row bold"><span>TOTAL</span><span>${esc(formatRupiah(receipt.total))}</span></div>
+  <div class="line"></div>
+  <div class="row"><span>Bayar (${esc(receipt.methodLabel)})</span><span>${esc(formatRupiah(receipt.cash || receipt.total))}</span></div>
+  ${receipt.cash ? `<div class="row"><span>Kembali</span><span>${esc(formatRupiah(receipt.change))}</span></div>` : ''}
+  <div class="line"></div>
+  <p class="center">${esc(settings.store_footer)}</p>
+  <p class="center">-- WARTIN POS v1.0 --</p>
+</section>
+</body></html>`
+}
+
+function formatRupiah(value) {
+  return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 })
+    .format(Number(value) || 0).replace(/\u00a0/g, ' ')
+}
+
 function readSettings() {
   const rows = all('SELECT key, value FROM settings')
   return { ...defaultSettings, ...Object.fromEntries(rows.map((row) => [row.key, row.value])) }
@@ -391,6 +461,28 @@ async function route(req, res) {
       }
     })
     return json(res, 200, { ok: true, users: listUsers() })
+  }
+
+  const receiptMatch = pathname.match(/^\/api\/transactions\/([^/]+)\/receipt$/)
+  if (receiptMatch && method === 'GET') {
+    if (!requireAuth(req, res, ['admin', 'kasir'])) return
+    const receipt = receiptOf(decodeURIComponent(receiptMatch[1]))
+    if (!receipt) return json(res, 404, { error: 'Transaksi tidak ditemukan.' })
+    return json(res, 200, { receipt })
+  }
+
+  const printMatch = pathname.match(/^\/receipt\/([^/]+)$/)
+  if (printMatch && method === 'GET') {
+    if (!requireAuth(req, res, ['admin', 'kasir'])) return
+    const receipt = receiptOf(decodeURIComponent(printMatch[1]))
+    if (!receipt) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' })
+      res.end('Struk tidak ditemukan.')
+      return
+    }
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' })
+    res.end(receiptHtml(receipt))
+    return
   }
 
   if (pathname.startsWith('/api/')) return json(res, 404, { error: 'Endpoint tidak ditemukan.' })
