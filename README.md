@@ -27,11 +27,26 @@ Lalu buka **http://127.0.0.1:5173**.
 
 ## Akun demo
 
-| Username | Password | Role |
-|---|---|---|
-| `admin` | `wartin123` | Admin (semua menu) |
-| `kasir` | `wartin123` | Kasir (kasir, menu, diskon, riwayat) |
-| `staf-gudang` | `wartin123` | Gudang (stok, barang masuk, opname) |
+Halaman login menampilkan **kartu pilih peran**. Memilih kartu mengisi username
+dan password demo; keduanya masih bisa diubah sebelum masuk.
+
+| Peran | Username | Password | Akses |
+|---|---|---|---|
+| Admin/Owner | `admin` | `wartin123` | Semua, termasuk kelola akun & pengaturan toko |
+| Kasir | `kasir` | `wartin123` | Kasir, Menu, Promo, Riwayat, Profil |
+| Staf Gudang | `staf-gudang` | `wartin123` | Stok, Barang masuk, Opname, Profil |
+
+Fitur tambahan per peran:
+
+- **Admin/Owner:** `#/pengguna` (tambah/ubah akun, atur peran, aktifkan/nonaktifkan,
+  reset kata sandi) dan `#/pengaturan` (identitas toko yang dipakai di struk).
+- **Kasir:** ringkasan pendapatan hari ini dan transaksi terbaru di layar kasir.
+- **Staf Gudang:** panel "Perlu perhatian" di Stok & Bahan plus akses cepat opname.
+- **Semua peran:** `#/profil` untuk melihat identitas, akses, dan ganti kata sandi.
+
+Halaman terlarang tetap ditolak: frontend mengalihkan sesuai role, dan API
+mengembalikan 403 untuk endpoint yang tidak diizinkan. Akun nonaktif tidak bisa masuk.
+Minimal satu Admin/Owner aktif harus selalu ada.
 
 **Ganti kata sandi default sebelum dipakai nyata.** Endpoint:
 `POST /api/change-password` dengan body `{ "current": "wartin123", "next": "..." }`
@@ -60,6 +75,10 @@ matikan server lalu hapus folder `data/`.
 - `POST /api/transactions` menyimpan struk; server menentukan nomor transaksi.
 - `POST /api/transactions/:id/status`, `PUT /api/opname`,
   `POST /api/products/:id/availability` untuk aksi kasir/gudang.
+- `GET /api/summary` untuk ringkasan shift (admin + kasir).
+- `GET/POST /api/users`, `POST /api/users/:id`, `POST /api/users/:id/toggle`,
+  serta `GET/PUT /api/settings` untuk Admin/Owner.
+- `POST /api/change-password` untuk semua peran (sesi otomatis berakhir).
 - Frontend tetap bisa dipakai tanpa server (mode "Lokal") memakai data mock.
 
 ## Dokumen lain
