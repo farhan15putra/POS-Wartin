@@ -3,6 +3,7 @@ import { computed, reactive, ref } from 'vue'
 import { ingredients } from '../mocks/data'
 import { showToast } from '../lib/store'
 import { syncCollection } from '../lib/sync'
+import { navigate } from '../lib/router'
 import ConfirmDialog from '../components/ui/ConfirmDialog.vue'
 import SelectField from '../components/ui/SelectField.vue'
 
@@ -36,6 +37,7 @@ const stats = computed(() => ({
   habis: ingredients.filter((i) => i.status === 'habis').length,
   aman: ingredients.filter((i) => i.status === 'aman').length,
 }))
+const critical = computed(() => ingredients.filter((i) => i.status !== 'aman').slice(0, 3))
 
 // Isi bar = stok terhadap minimum. 100% berarti sudah aman.
 const fill = (i) => (i.min > 0 ? Math.min(100, Math.round((i.stock / i.min) * 100)) : i.stock > 0 ? 100 : 0)
@@ -126,6 +128,24 @@ function removeItem() {
       </div>
     </dl>
 
+    <section v-if="critical.length" class="rounded-2xl border border-outline-variant bg-surface-container-lowest p-4">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-headline-sm text-primary">Perlu perhatian</h2>
+          <p class="text-label-sm text-on-surface-variant">{{ stats.menipis }} menipis, {{ stats.habis }} habis.</p>
+        </div>
+        <button type="button" class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-secondary-container px-4 text-label-md text-on-secondary-fixed" @click="navigate('stok-opname')">
+          <span class="material-symbols-outlined text-[18px]">fact_check</span>Catat opname
+        </button>
+      </div>
+      <ul class="mt-3 divide-y divide-surface-container-high">
+        <li v-for="i in critical" :key="i.id" class="flex items-center justify-between gap-3 py-2">
+          <span class="min-w-0"><span class="block truncate text-label-md font-semibold text-primary">{{ i.name }}</span><span class="block text-label-sm text-on-surface-variant">{{ i.stock }} {{ i.unit }}, min {{ i.min }}</span></span>
+          <button type="button" class="rounded-lg px-3 py-2 text-label-sm font-semibold text-secondary hover:bg-surface-container-low" @click="openDrawer(i)">Tambah stok</button>
+        </li>
+      </ul>
+    </section>
+
     <div class="flex flex-col gap-3 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div class="relative flex-1 sm:max-w-xs">
@@ -200,6 +220,27 @@ function removeItem() {
         <dd class="dt-num text-[22px] font-extrabold leading-tight" :class="s[2]">{{ s[1] }}</dd>
       </div>
     </dl>
+
+    <section v-if="critical.length" class="dt-card mt-3 p-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-[14px] font-bold text-ink">Perlu perhatian</h2>
+          <p class="text-[11px] text-muted">{{ stats.menipis }} menipis, {{ stats.habis }} habis.</p>
+        </div>
+        <button type="button" class="flex min-h-[44px] items-center gap-1.5 rounded-xl bg-leaf-soft px-3 text-[12px] font-bold text-leaf" @click="navigate('stok-opname')">
+          <span class="material-symbols-outlined text-[18px]">fact_check</span>Catat opname
+        </button>
+      </div>
+      <ul class="mt-2 divide-y divide-line">
+        <li v-for="i in critical" :key="i.id" class="flex items-center justify-between gap-2 py-2">
+          <span class="min-w-0">
+            <span class="block truncate text-[13px] font-semibold text-ink">{{ i.name }}</span>
+            <span class="block text-[11px] text-muted">{{ i.stock }} {{ i.unit }}, min {{ i.min }}</span>
+          </span>
+          <button type="button" class="min-h-[44px] shrink-0 rounded-lg px-2 text-[12px] font-bold text-leaf" @click="openDrawer(i)">Tambah stok</button>
+        </li>
+      </ul>
+    </section>
 
     <div class="relative mt-3">
       <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[20px] text-muted">search</span>
