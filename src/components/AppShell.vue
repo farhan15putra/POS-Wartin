@@ -104,7 +104,7 @@ onUnmounted(() => clearInterval(timer))
           <span class="material-symbols-outlined">menu</span>
         </button>
         <span class="min-w-0 flex-1">
-          <span class="block truncate font-display text-[15px] font-extrabold leading-tight tracking-tight text-ink">SOKIN WARTIN</span>
+          <span class="block truncate font-display text-[15px] font-extrabold leading-tight tracking-tight text-ink">{{ store.name }}</span>
           <span class="flex items-center gap-1.5 text-[11px] text-muted">
             <span class="h-2 w-2 shrink-0 rounded-full bg-leaf"></span>
             <span class="truncate">Online · {{ user?.terminal || currentUser.terminal }}</span>

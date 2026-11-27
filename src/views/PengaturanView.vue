@@ -1,5 +1,5 @@
 <script setup>
-import { reactive, ref } from 'vue'
+import { reactive, ref, watch } from 'vue'
 import { api, backendOnline } from '../lib/api'
 import { store } from '../mocks/data'
 import { showToast } from '../lib/store'
@@ -14,6 +14,13 @@ const form = reactive({
 })
 const error = ref('')
 const saving = ref(false)
+
+watch(() => store.name, (name) => {
+  if (name) form.store_name = name
+})
+watch(() => store.footerNote, (note) => {
+  if (note) form.store_footer = note
+})
 
 const fields = [
   { key: 'store_name', label: 'Nama toko' },
