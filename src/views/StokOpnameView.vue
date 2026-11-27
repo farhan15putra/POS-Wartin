@@ -21,6 +21,8 @@ function saveSession() {
 </script>
 
 <template>
+  <!-- Desktop stok opname (dipertahankan) -->
+  <div class="hidden md:block">
   <div class="surface-panel flex flex-col gap-4 rounded-2xl p-4 sm:p-6">
     <header class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div>
@@ -83,5 +85,56 @@ function saveSession() {
         <p v-if="!filtered.length" class="py-10 text-center text-body-md text-on-surface-variant">Bahan tidak ditemukan.</p>
       </div>
     </div>
+  </div>
+  </div>
+
+  <!-- Mobile stok opname -->
+  <div class="px-3 pb-[calc(88px+env(safe-area-inset-bottom,0px))] pt-3 md:hidden">
+    <header>
+      <h1 class="font-display text-[26px] font-extrabold leading-tight tracking-tight text-ink">Stok opname</h1>
+      <p class="mt-0.5 text-[12px] text-muted">Sesuaikan stok sistem dengan hasil hitung fisik.</p>
+    </header>
+
+    <dl class="dt-card mt-3 grid grid-cols-3 gap-2 p-3">
+      <div><dt class="text-[11px] text-muted">Kode sesi</dt><dd class="dt-num truncate text-[12px] font-bold text-ink">{{ opnameSession.code }}</dd></div>
+      <div><dt class="text-[11px] text-muted">Petugas</dt><dd class="truncate text-[12px] font-bold text-ink">{{ opnameSession.officer }}</dd></div>
+      <div><dt class="text-[11px] text-muted">Mulai</dt><dd class="truncate text-[11px] font-bold text-ink">{{ opnameSession.started }}</dd></div>
+    </dl>
+
+    <div class="relative mt-3">
+      <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[20px] text-muted">search</span>
+      <input v-model="search" type="search" placeholder="Cari bahan" class="h-12 w-full rounded-xl border border-line bg-sheet pl-10 pr-4 text-[14px] text-ink focus:outline-none" aria-label="Cari bahan" />
+    </div>
+    <p class="mt-2 text-[12px] font-semibold" :class="changed ? 'text-leaf' : 'text-muted'">{{ changed }} selisih ditemukan</p>
+
+    <p v-if="!filtered.length" class="dt-card mt-3 px-4 py-10 text-center text-[13px] text-muted">Bahan tidak ditemukan.</p>
+    <ul v-else class="mt-3 space-y-2 pb-4">
+      <li v-for="r in filtered" :key="r.id" class="dt-card p-3">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <p class="truncate text-[14px] font-bold text-ink">{{ r.name }}</p>
+            <p class="text-[11px] text-muted">{{ r.code }}, {{ r.unit }}</p>
+          </div>
+          <span class="dt-num shrink-0 rounded-lg px-2 py-1 text-[12px] font-bold" :class="diff(r) === 0 ? 'bg-paper text-muted' : diff(r) < 0 ? 'bg-chili-soft text-chili' : 'bg-leaf-soft text-leaf'">{{ diff(r) > 0 ? `+${diff(r)}` : diff(r) }}</span>
+        </div>
+        <div class="mt-2 grid grid-cols-2 gap-2">
+          <label class="block">
+            <span class="mb-1 block text-[11px] text-muted">Stok sistem</span>
+            <span class="dt-num flex h-12 items-center rounded-xl bg-paper px-3 text-[14px] font-bold text-muted">{{ r.system }}</span>
+          </label>
+          <label class="block">
+            <span class="mb-1 block text-[11px] text-muted">Hitungan fisik</span>
+            <input v-model.number="r.physical" type="number" step="0.1" min="0" class="dt-num h-12 w-full rounded-xl border border-line bg-sheet px-3 text-[14px] font-bold text-ink focus:outline-none" aria-label="Hitungan fisik" />
+          </label>
+        </div>
+        <input v-model="r.note" type="text" placeholder="Catatan (opsional)" class="mt-2 h-12 w-full rounded-xl border border-line bg-paper px-3 text-[13px] text-ink focus:outline-none" aria-label="Catatan" />
+      </li>
+    </ul>
+  </div>
+
+  <div class="fixed inset-x-0 bottom-[calc(68px+env(safe-area-inset-bottom,0px))] z-30 px-3 md:hidden">
+    <button type="button" class="dt-primary-btn w-full" @click="saveSession">
+      <span class="material-symbols-outlined text-[20px]">fact_check</span>Simpan sesi{{ changed ? ` (${changed} selisih)` : '' }}
+    </button>
   </div>
 </template>

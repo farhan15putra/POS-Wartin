@@ -66,6 +66,8 @@ function removeCat() {
 </script>
 
 <template>
+  <!-- Desktop kategori (dipertahankan) -->
+  <div class="hidden md:block">
   <div class="surface-panel flex flex-col gap-4 rounded-2xl p-4 sm:p-6">
     <header>
       <h1 class="text-headline-xl text-primary">Kategori Menu</h1>
@@ -104,6 +106,48 @@ function removeCat() {
       </article>
       <p v-if="!filtered.length" class="rounded-xl bg-surface-container-low p-10 text-center text-body-md text-on-surface-variant sm:col-span-2 xl:col-span-3">Kategori tidak ditemukan.</p>
     </div>
+  </div>
+  </div>
+
+  <!-- Mobile kategori -->
+  <div class="px-3 pt-3 md:hidden">
+    <header>
+      <h1 class="font-display text-[26px] font-extrabold leading-tight tracking-tight text-ink">Kategori menu</h1>
+      <p class="mt-0.5 text-[12px] text-muted">Kelompokkan menu agar pencarian di kasir lebih cepat.</p>
+    </header>
+
+    <form class="dt-card mt-3 space-y-2 p-3" @submit.prevent="save">
+      <label class="block">
+        <span class="mb-1 block text-[12px] font-semibold text-ink">{{ editing ? 'Ubah nama kategori' : 'Nama kategori baru' }}</span>
+        <input v-model="name" type="text" required placeholder="Contoh: Paket Hemat" class="h-12 w-full rounded-xl border border-line bg-paper px-3 text-[14px] text-ink focus:outline-none" />
+      </label>
+      <label class="block">
+        <span class="mb-1 block text-[12px] font-semibold text-ink">Ikon</span>
+        <SelectField id="cat-icon-mobile" v-model="icon" :options="iconOptions" aria-label="Ikon kategori" />
+      </label>
+      <div class="flex gap-2 pt-1">
+        <button type="submit" class="dt-primary-btn flex-1"><span class="material-symbols-outlined text-[20px]">{{ editing ? 'save' : 'add' }}</span>{{ editing ? 'Perbarui' : 'Tambah' }}</button>
+        <button v-if="editing" type="button" class="min-h-[48px] rounded-xl border border-line px-4 text-[13px] font-semibold text-ink" @click="reset">Batal</button>
+      </div>
+    </form>
+
+    <div class="relative mt-3">
+      <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[20px] text-muted">search</span>
+      <input v-model="search" type="search" placeholder="Cari kategori" class="h-12 w-full rounded-xl border border-line bg-sheet pl-10 pr-4 text-[14px] text-ink focus:outline-none" aria-label="Cari kategori" />
+    </div>
+
+    <p v-if="!filtered.length" class="dt-card mt-3 px-4 py-10 text-center text-[13px] text-muted">Kategori tidak ditemukan.</p>
+    <ul v-else class="mt-3 space-y-2 pb-6">
+      <li v-for="cat in filtered" :key="cat.id" class="dt-card flex items-center gap-2.5 p-2.5">
+        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-saffron-soft text-saffron"><span class="material-symbols-outlined">{{ cat.icon }}</span></span>
+        <span class="min-w-0 flex-1">
+          <span class="block truncate text-[14px] font-bold text-ink">{{ cat.label }}</span>
+          <span class="block text-[11px] text-muted">{{ count(cat.id) }} menu terdaftar</span>
+        </span>
+        <button type="button" class="dt-icon-btn" :aria-label="`Ubah ${cat.label}`" @click="edit(cat)"><span class="material-symbols-outlined text-[19px]">edit</span></button>
+        <button type="button" class="dt-icon-btn text-chili" :aria-label="`Hapus ${cat.label}`" @click="pendingDelete = cat"><span class="material-symbols-outlined text-[19px]">delete</span></button>
+      </li>
+    </ul>
   </div>
 
   <ConfirmDialog v-if="pendingDelete" :title="`Hapus ${pendingDelete.label}?`" message="Kategori akan dihapus. Menu pada kategori ini tetap ada namun tanpa kategori." confirm-label="Ya, hapus" @confirm="removeCat" @cancel="pendingDelete = null" />

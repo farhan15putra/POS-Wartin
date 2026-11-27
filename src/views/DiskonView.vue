@@ -65,6 +65,8 @@ function save() {
 </script>
 
 <template>
+  <!-- Desktop diskon (dipertahankan) -->
+  <div class="hidden md:block">
   <div class="surface-panel flex flex-col gap-4 rounded-2xl p-4 sm:p-6">
     <header class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div>
@@ -140,6 +142,58 @@ function save() {
       </article>
       <p v-if="!filtered.length" key="empty-promo" class="rounded-xl bg-surface-container-low p-10 text-center text-body-md text-on-surface-variant">Promo tidak ditemukan.</p>
     </TransitionGroup>
+  </div>
+  </div>
+
+  <!-- Mobile diskon -->
+  <div class="px-3 pt-3 md:hidden">
+    <header class="flex items-start gap-2">
+      <div class="min-w-0 flex-1">
+        <h1 class="font-display text-[26px] font-extrabold leading-tight tracking-tight text-ink">Diskon &amp; promo</h1>
+        <p class="mt-0.5 text-[12px] text-muted">{{ activeCount }} promo aktif dari {{ rows.length }} total.</p>
+        <p v-if="!canManageDiscounts" class="mt-1 text-[11px] font-semibold text-leaf">Mode lihat. Perubahan promo hanya bisa dilakukan admin.</p>
+      </div>
+      <button v-if="canManageDiscounts" type="button" class="dt-primary-btn shrink-0 px-4" @click="toggleForm">
+        <span class="material-symbols-outlined text-[20px]">{{ showForm ? 'close' : 'add' }}</span>{{ showForm ? 'Tutup' : 'Buat' }}
+      </button>
+    </header>
+
+    <form v-if="showForm" class="dt-card mt-3 space-y-2 p-3" @submit.prevent="save">
+      <label class="block"><span class="mb-1 block text-[12px] font-semibold text-ink">Kode</span><input v-model="draft.code" type="text" placeholder="PROMO20" class="h-12 w-full rounded-xl border border-line bg-paper px-3 text-[14px] text-ink focus:outline-none" /></label>
+      <label class="block"><span class="mb-1 block text-[12px] font-semibold text-ink">Nama promo</span><input v-model="draft.name" type="text" class="h-12 w-full rounded-xl border border-line bg-paper px-3 text-[14px] text-ink focus:outline-none" /></label>
+      <div class="grid grid-cols-2 gap-2">
+        <label class="block"><span class="mb-1 block text-[12px] font-semibold text-ink">Tipe</span><SelectField id="d-type-mobile" v-model="draft.type" :options="typeOptions" aria-label="Tipe promo" /></label>
+        <label class="block"><span class="mb-1 block text-[12px] font-semibold text-ink">Nilai</span><input v-model.number="draft.value" type="number" min="0" class="dt-num h-12 w-full rounded-xl border border-line bg-paper px-3 text-[14px] text-ink focus:outline-none" /></label>
+      </div>
+      <button type="submit" class="dt-primary-btn w-full"><span class="material-symbols-outlined text-[20px]">save</span>{{ editing ? 'Perbarui promo' : 'Simpan promo' }}</button>
+    </form>
+
+    <div class="relative mt-3">
+      <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[20px] text-muted">search</span>
+      <input v-model="search" type="search" placeholder="Cari promo atau kode" class="h-12 w-full rounded-xl border border-line bg-sheet pl-10 pr-4 text-[14px] text-ink focus:outline-none" aria-label="Cari promo" />
+    </div>
+
+    <p v-if="!filtered.length" class="dt-card mt-3 px-4 py-10 text-center text-[13px] text-muted">Promo tidak ditemukan.</p>
+    <ul v-else class="mt-3 space-y-2 pb-6">
+      <li v-for="d in filtered" :key="d.id" class="dt-coupon bg-saffron-soft p-3">
+        <div class="flex items-start gap-2.5">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sheet text-saffron"><span class="material-symbols-outlined text-[22px]">confirmation_number</span></span>
+          <span class="min-w-0 flex-1">
+            <span class="block truncate text-[14px] font-bold text-ink">{{ d.name }}</span>
+            <span class="block truncate text-[11px] text-muted">{{ d.code }} untuk {{ d.scope }}</span>
+            <span class="block text-[11px] text-muted">Min. {{ d.min ? formatCurrency(d.min) : 'tanpa minimum' }}, terpakai {{ d.usage }}×</span>
+          </span>
+        </div>
+        <div class="mt-2 flex items-center justify-between gap-2 border-t border-dashed border-line pt-2">
+          <span class="dt-num text-[19px] font-extrabold text-leaf">{{ valueLabel(d) }}</span>
+          <span class="flex items-center gap-1">
+            <button v-if="canManageDiscounts" type="button" role="switch" :aria-checked="d.active" :aria-label="d.active ? 'Nonaktifkan promo' : 'Aktifkan promo'" class="min-h-[44px] rounded-xl px-3 text-[12px] font-bold" :class="d.active ? 'bg-leaf text-on-leaf' : 'bg-sheet text-muted'" @click="d.active = !d.active">{{ d.active ? 'Aktif' : 'Nonaktif' }}</button>
+            <button v-if="canManageDiscounts" type="button" class="dt-icon-btn" :aria-label="`Ubah ${d.name}`" @click="editRow(d)"><span class="material-symbols-outlined text-[19px]">edit</span></button>
+            <button v-if="canManageDiscounts" type="button" class="dt-icon-btn text-chili" :aria-label="`Hapus ${d.name}`" @click="pendingDelete = d"><span class="material-symbols-outlined text-[19px]">delete</span></button>
+          </span>
+        </div>
+      </li>
+    </ul>
   </div>
 
   <ConfirmDialog v-if="pendingDelete" :title="`Hapus ${pendingDelete.name}?`" message="Promo akan dihapus dan tidak bisa dipakai lagi di kasir." confirm-label="Ya, hapus" @confirm="rows = rows.filter((r) => r.id !== pendingDelete.id); showToast('Promo dihapus'); pendingDelete = null" @cancel="pendingDelete = null" />

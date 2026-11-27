@@ -141,6 +141,8 @@ function removeItem() {
 </script>
 
 <template>
+  <!-- Desktop manajemen menu (dipertahankan) -->
+  <div class="hidden md:block">
   <div class="flex flex-col gap-4">
     <header class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       <div>
@@ -228,19 +230,79 @@ function removeItem() {
       </div>
     </div>
   </div>
+  </div>
+
+  <!-- Mobile manajemen menu -->
+  <div class="px-3 pt-3 md:hidden">
+    <header class="flex items-start gap-2">
+      <div class="min-w-0 flex-1">
+        <h1 class="font-display text-[26px] font-extrabold leading-tight tracking-tight text-ink">Manajemen menu</h1>
+        <p class="mt-0.5 text-[12px] text-muted">Kelola menu, harga, dan ketersediaan.</p>
+        <p v-if="!canManageMenu" class="mt-1 text-[11px] font-semibold text-leaf">Mode lihat. Anda hanya bisa menandai menu habis atau tersedia.</p>
+      </div>
+      <button v-if="canManageMenu" type="button" class="dt-primary-btn shrink-0 px-4" @click="openDrawer()">
+        <span class="material-symbols-outlined text-[20px]">add</span>Tambah
+      </button>
+    </header>
+
+    <dl class="mt-3 grid grid-cols-3 gap-2">
+      <div v-for="s in [['Total', stats.total], ['Tersedia', stats.available], ['Promo', stats.promo]]" :key="s[0]" class="dt-card px-2.5 py-2.5">
+        <dt class="text-[11px] text-muted">{{ s[0] }}</dt>
+        <dd class="dt-num text-[22px] font-extrabold leading-tight text-ink">{{ s[1] }}</dd>
+      </div>
+    </dl>
+
+    <div class="relative mt-3">
+      <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[20px] text-muted">search</span>
+      <input v-model="search" type="search" placeholder="Cari nama atau SKU" class="h-12 w-full rounded-xl border border-line bg-sheet pl-10 pr-4 text-[14px] text-ink focus:outline-none" aria-label="Cari menu" />
+    </div>
+    <nav class="mt-2 flex gap-2 overflow-x-auto pb-1 scrollbar-none" aria-label="Kategori menu">
+      <button v-for="cat in categories" :key="cat.id" type="button" class="dt-chip shrink-0" :class="activeCategory === cat.id ? 'is-active' : ''" :aria-pressed="activeCategory === cat.id" @click="activeCategory = cat.id">{{ cat.label }}</button>
+    </nav>
+
+    <p v-if="!filtered.length" class="dt-card mt-3 px-4 py-10 text-center text-[13px] text-muted">Menu tidak ditemukan. Coba kata kunci lain.</p>
+    <ul v-else class="mt-3 space-y-2 pb-6">
+      <li v-for="item in filtered" :key="item.id" class="dt-card flex items-center gap-2.5 p-2.5">
+        <img :src="item.image" :alt="item.name" class="h-14 w-14 shrink-0 rounded-xl object-cover" />
+        <div class="min-w-0 flex-1">
+          <p class="truncate text-[14px] font-bold text-ink">{{ item.name }}</p>
+          <p class="truncate text-[11px] text-muted">{{ item.sku }}, {{ catLabel(item.category) }}</p>
+          <p class="dt-num text-[13px] font-extrabold text-leaf">{{ formatCurrency(item.promo ? Math.round(item.price * (1 - item.promo / 100)) : item.price) }}</p>
+        </div>
+        <div class="flex shrink-0 flex-col items-end gap-1">
+          <button
+            v-if="canToggleAvailability"
+            type="button"
+            role="switch"
+            :aria-checked="item.available"
+            :aria-label="item.available ? 'Nonaktifkan' : 'Aktifkan'"
+            class="min-h-[44px] rounded-xl px-2.5 text-[11px] font-bold"
+            :class="item.available ? 'bg-leaf-soft text-leaf' : 'bg-chili-soft text-chili'"
+            @click="toggle(item)"
+          >{{ item.available ? 'Tersedia' : 'Habis' }}</button>
+          <span v-else class="rounded-lg px-2 py-1 text-[10px] font-bold" :class="item.available ? 'bg-leaf-soft text-leaf' : 'bg-chili-soft text-chili'">{{ item.available ? 'Tersedia' : 'Habis' }}</span>
+          <span class="flex gap-1">
+            <button v-if="canManageMenu" type="button" class="dt-icon-btn" :aria-label="`Ubah ${item.name}`" @click="openDrawer(item)"><span class="material-symbols-outlined text-[19px]">edit</span></button>
+            <button v-if="canManageMenu" type="button" class="dt-icon-btn text-chili" :aria-label="`Hapus ${item.name}`" @click="pendingDelete = item"><span class="material-symbols-outlined text-[19px]">delete</span></button>
+          </span>
+        </div>
+      </li>
+    </ul>
+  </div>
 
   <!-- Drawer -->
   <Transition name="drawer">
-    <div v-if="drawer" class="fixed inset-0 z-50 flex justify-end bg-primary/40 backdrop-blur-sm" @click.self="drawer = false">
-    <aside class="flex h-full w-full max-w-md flex-col bg-surface-container-lowest shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
-      <header class="flex items-center justify-between border-b border-surface-container-high px-4 py-4 sm:px-6 sm:py-5">
+    <div v-if="drawer" class="dt-sheet z-[60] md:items-center md:p-4" @click.self="drawer = false">
+    <aside class="dt-sheet-panel md:max-w-md md:rounded-2xl" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <div class="dt-handle md:hidden"></div>
+      <header class="flex items-center justify-between border-b border-line px-3 pb-3 pt-1 md:border-surface-container-high md:px-6 md:pb-5 md:pt-5">
         <div>
-          <h2 id="drawer-title" class="text-headline-md text-primary">{{ editing ? 'Ubah Menu' : 'Tambah Menu Baru' }}</h2>
-          <p class="text-label-sm text-on-surface-variant">Lengkapi detail produk lalu simpan.</p>
+          <h2 id="drawer-title" class="font-display text-[19px] font-extrabold tracking-tight text-ink">{{ editing ? 'Ubah menu' : 'Tambah menu baru' }}</h2>
+          <p class="text-[12px] text-muted">Lengkapi detail produk lalu simpan.</p>
         </div>
-        <button type="button" class="rounded-lg p-2 text-on-surface-variant hover:bg-surface-container" aria-label="Tutup" @click="drawer = false"><span class="material-symbols-outlined">close</span></button>
+        <button type="button" class="dt-icon-btn" aria-label="Tutup" @click="drawer = false"><span class="material-symbols-outlined">close</span></button>
       </header>
-      <form class="flex-1 space-y-4 overflow-y-auto px-4 py-4 scrollbar-none sm:px-6 sm:py-5" @submit.prevent="save">
+      <form class="min-h-0 flex-1 space-y-4 overflow-y-auto px-3 py-4 scrollbar-none md:px-6 md:py-5" @submit.prevent="save">
         <div>
           <label class="mb-1.5 block text-label-md text-primary" for="m-image">URL Gambar</label>
           <input id="m-image" v-model="draft.image" type="url" placeholder="https://..." class="h-11 w-full rounded-xl bg-surface-container-low px-4 text-body-md focus:outline-none focus:ring-2 focus:ring-primary/20" />
@@ -328,9 +390,9 @@ function removeItem() {
           <input v-model="draft.available" type="checkbox" class="h-5 w-5 rounded accent-primary" />
         </label>
       </form>
-      <footer class="flex gap-3 border-t border-surface-container-high px-4 py-4 sm:px-6">
-        <button type="button" class="flex-1 rounded-xl border border-surface-container-high px-4 py-3 text-label-md text-primary hover:bg-surface-container-low" @click="drawer = false">Batal</button>
-        <button type="button" class="flex flex-1 items-center justify-center gap-2 rounded-xl bg-secondary-container px-4 py-3 text-label-md text-on-secondary-fixed shadow-md hover:brightness-105" @click="save"><span class="material-symbols-outlined text-[20px]">save</span>Simpan Menu</button>
+      <footer class="dt-safe-bottom flex gap-3 border-t border-line px-3 pt-3 md:border-surface-container-high md:px-6 md:pb-4">
+        <button type="button" class="min-h-[48px] flex-1 rounded-xl border border-line px-4 text-[13px] font-semibold text-ink" @click="drawer = false">Batal</button>
+        <button type="button" class="dt-primary-btn flex-1 md:rounded-xl" @click="save"><span class="material-symbols-outlined text-[20px]">save</span>Simpan menu</button>
       </footer>
     </aside>
     </div>
