@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { all, one, run, tx, backup, paths } from './db.js'
 import { currentUser, login, logout, me, changePassword, requireAuth, publicUser, listUsers, invalidateSessions, ROLES } from './auth.js'
 import { hashPassword } from './crypto.js'
+import { defaultSettings } from './seed.js'
 
 const PORT = Number(process.env.PORT || 3001)
 const HOST = process.env.WARTIN_HOST || '127.0.0.1'
@@ -132,9 +133,23 @@ const collections = {
   },
 }
 
+function readSettings() {
+  const rows = all('SELECT key, value FROM settings')
+  return { ...defaultSettings, ...Object.fromEntries(rows.map((row) => [row.key, row.value])) }
+}
+
+function writeSettings(values) {
+  tx(() => {
+    for (const [key, value] of Object.entries(values)) {
+      run('INSERT INTO settings (key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', [key, String(value ?? '')])
+    }
+  })
+}
+
 function bootstrap() {
   const meta = one('SELECT * FROM opname_meta WHERE id = 1')
   return {
+    settings: readSettings(),
     products: collections.products.read(),
     categories: collections.categories.read(),
     discounts: collections.discounts.read(),
@@ -277,6 +292,18 @@ async function route(req, res) {
     }
     run('UPDATE transactions SET status = ? WHERE id = ?', [payload.status, decodeURIComponent(statusMatch[1])])
     return json(res, 200, { ok: true })
+  }
+
+  if (pathname === '/api/settings' && method === 'GET') {
+    if (!requireAuth(req, res, ['admin'])) return
+    return json(res, 200, { settings: readSettings() })
+  }
+
+  if (pathname === '/api/settings' && method === 'PUT') {
+    if (!requireAuth(req, res, ['admin'])) return
+    const payload = await body(req)
+    writeSettings(payload.settings || payload)
+    return json(res, 200, { ok: true, settings: readSettings() })
   }
 
   if (pathname === '/api/users' && method === 'GET') {

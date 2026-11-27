@@ -17,6 +17,7 @@ import StokOpnameView from './views/StokOpnameView.vue'
 import BarangMasukView from './views/BarangMasukView.vue'
 import PlaceholderView from './views/PlaceholderView.vue'
 import PenggunaView from './views/PenggunaView.vue'
+import PengaturanView from './views/PengaturanView.vue'
 
 const views = {
   kasir: KasirView,
@@ -28,6 +29,7 @@ const views = {
   'barang-masuk': BarangMasukView,
   'stok-opname': StokOpnameView,
   pengguna: PenggunaView,
+  pengaturan: PengaturanView,
 }
 
 const currentView = computed(() => views[route.value] || PlaceholderView)

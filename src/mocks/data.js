@@ -7,14 +7,14 @@ export { tables }
 export const products = reactive(productData)
 export const menuItems = products
 
-export const store = {
+export const store = reactive({
   name: 'SOKIN WARTIN',
   badge: 'F&B POS',
   tagline: 'Point of Sale System',
   address: 'Jl. Melati No. 12, Bandung',
   phone: '0812-3456-7890',
   footerNote: 'Terima kasih atas kunjungan Anda',
-}
+})
 
 export const currentUser = {
   name: 'Siti Rahma',
@@ -95,6 +95,14 @@ export function hydrate(payload) {
   replace(ingredients, payload.ingredients)
   replace(incomingGoods, payload.incoming)
   replace(transactions, payload.transactions)
+  if (payload.settings) {
+    store.name = payload.settings.store_name || store.name
+    store.badge = payload.settings.store_badge || store.badge
+    store.tagline = payload.settings.store_tagline || store.tagline
+    store.address = payload.settings.store_address || store.address
+    store.phone = payload.settings.store_phone || store.phone
+    store.footerNote = payload.settings.store_footer || store.footerNote
+  }
   if (payload.opname) {
     opnameSession.code = payload.opname.code
     opnameSession.officer = payload.opname.officer

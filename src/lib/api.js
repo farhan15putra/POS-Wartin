@@ -35,4 +35,5 @@ export const api = {
   createUser: (payload) => request('/users', { method: 'POST', body: JSON.stringify(payload) }),
   updateUser: (id, payload) => request(`/users/${id}`, { method: 'POST', body: JSON.stringify(payload) }),
   toggleUser: (id) => request(`/users/${id}/toggle`, { method: 'POST' }),
+  saveSettings: (settings) => request('/settings', { method: 'PUT', body: JSON.stringify({ settings }) }),
 }

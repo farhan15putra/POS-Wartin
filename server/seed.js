@@ -137,8 +137,19 @@ export function seedDatabase(db) {
       [username, name, role, roleLabel, initials, terminal, salt, hash, 1, now])
   }
 
+  for (const [key, value] of Object.entries(defaultSettings)) db.run('INSERT INTO settings (key,value) VALUES (?,?)', [key, value])
+
   db.run('INSERT INTO meta (key,value) VALUES (?,?)', ['seeded_at', now])
   db.run('COMMIT')
 }
 
 export const defaultPassword = 'wartin123'
+
+export const defaultSettings = {
+  store_name: 'SOKIN WARTIN',
+  store_badge: 'F&B POS',
+  store_tagline: 'Point of Sale System',
+  store_address: 'Jl. Melati No. 12, Bandung',
+  store_phone: '0812-3456-7890',
+  store_footer: 'Terima kasih atas kunjungan Anda',
+}
