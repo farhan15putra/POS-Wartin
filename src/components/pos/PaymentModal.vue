@@ -32,45 +32,46 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 </script>
 
 <template>
-  <div class="fixed inset-0 z-50 flex items-end justify-center bg-primary/40 backdrop-blur-sm sm:items-center sm:p-4" @click.self="$emit('close')">
-    <section class="flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-3xl bg-surface-container-lowest shadow-2xl sm:max-w-[480px] sm:rounded-2xl" role="dialog" aria-modal="true" aria-labelledby="pay-title">
-      <header class="flex items-start gap-3 border-b border-surface-container-high px-4 py-4 sm:px-5">
-        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-on-primary">
+  <div class="dt-sheet z-[60] sm:items-center sm:p-4" @click.self="$emit('close')">
+    <section class="dt-sheet-panel sm:max-w-[480px] sm:rounded-2xl" role="dialog" aria-modal="true" aria-labelledby="pay-title">
+      <div class="dt-handle sm:hidden"></div>
+      <header class="flex items-start gap-3 border-b border-line px-3 pb-3 pt-1 sm:border-surface-container-high sm:px-5 sm:pb-5 sm:pt-5">
+        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-leaf text-on-leaf">
           <span class="material-symbols-outlined text-[22px]">{{ icons[method] }}</span>
         </span>
         <div class="min-w-0 flex-1">
-          <h2 id="pay-title" class="text-headline-sm text-primary">{{ titles[method] }}</h2>
-          <p class="truncate text-label-sm text-on-surface-variant">{{ orderCode }} · {{ table }}</p>
+          <h2 id="pay-title" class="font-display text-[19px] font-extrabold tracking-tight text-ink sm:text-headline-sm sm:text-primary">{{ titles[method] }}</h2>
+          <p class="truncate text-[12px] text-muted sm:text-label-sm sm:text-on-surface-variant">{{ orderCode }}, {{ table }}</p>
         </div>
-        <button type="button" class="flex h-11 w-11 items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-surface-container" aria-label="Tutup" @click="$emit('close')">
+        <button type="button" class="dt-icon-btn" aria-label="Tutup" @click="$emit('close')">
           <span class="material-symbols-outlined">close</span>
         </button>
       </header>
 
-      <div class="flex flex-col gap-5 overflow-y-auto px-4 py-4 scrollbar-none sm:px-5 sm:py-5">
+      <div class="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-3 py-4 scrollbar-none sm:px-5 sm:py-5">
         <!-- The number leads -->
-        <div class="rounded-2xl bg-surface-container-low px-5 py-4 text-center">
-          <p class="text-label-sm uppercase tracking-wider text-on-surface-variant">Total tagihan · {{ itemCount }} item</p>
-          <p class="numeric mt-1 text-headline-xl text-primary">{{ formatCurrency(total) }}</p>
+        <div class="rounded-2xl bg-leaf-soft px-5 py-4 text-center">
+          <p class="text-[12px] text-muted sm:text-label-sm sm:text-on-surface-variant">Total tagihan untuk {{ itemCount }} item</p>
+          <p class="dt-num mt-1 text-[34px] font-extrabold leading-none text-leaf sm:text-headline-xl sm:text-primary">{{ formatCurrency(total) }}</p>
         </div>
 
         <!-- CASH -->
         <template v-if="method === 'cash'">
           <div class="flex flex-col gap-2">
-            <div class="flex items-center justify-between">
-              <label class="text-label-md text-on-surface" for="cash-input">Uang diterima</label>
-              <span v-if="received > 0 && !enough" class="numeric text-label-sm font-semibold text-error">Kurang {{ formatCurrency(shortfall) }}</span>
-              <span v-else-if="received > 0" class="numeric text-label-sm font-semibold text-tertiary">Kembalian {{ formatCurrency(change) }}</span>
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-[13px] font-semibold text-ink sm:text-label-md sm:text-on-surface" for="cash-input">Uang diterima</label>
+              <span v-if="received > 0 && !enough" class="dt-num text-[12px] font-bold text-chili sm:text-label-sm sm:text-error">Kurang {{ formatCurrency(shortfall) }}</span>
+              <span v-else-if="received > 0" class="dt-num text-[12px] font-bold text-leaf sm:text-label-sm sm:text-tertiary">Kembalian {{ formatCurrency(change) }}</span>
             </div>
-            <div class="flex items-center gap-2 rounded-xl border-2 bg-surface-container-lowest px-4 transition-colors" :class="received > 0 && !enough ? 'border-error' : 'border-outline-variant focus-within:border-primary'">
-              <span class="text-headline-md font-bold text-outline">Rp</span>
+            <div class="flex items-center gap-2 rounded-xl border-2 bg-sheet px-4" :class="received > 0 && !enough ? 'border-chili' : 'border-line focus-within:border-leaf'">
+              <span class="dt-num text-[18px] font-extrabold text-muted">Rp</span>
               <input
                 id="cash-input"
-                type="number"
-                min="0"
+                type="text"
                 inputmode="numeric"
+                pattern="[0-9]*"
                 placeholder="0"
-                class="numeric h-12 w-full bg-transparent text-right text-headline-lg font-bold text-primary focus:outline-none"
+                class="dt-num h-14 w-full bg-transparent text-right text-[26px] font-extrabold text-ink focus:outline-none sm:h-12 sm:text-headline-lg sm:text-primary"
                 :value="cashReceived"
                 @input="$emit('update:cash', $event.target.value)"
               />
@@ -78,18 +79,18 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
           </div>
 
           <div class="flex flex-col gap-2">
-            <p class="text-label-sm uppercase tracking-wider text-on-surface-variant">Nominal cepat</p>
-            <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <p class="text-[12px] font-semibold text-muted">Nominal cepat</p>
+            <div class="grid grid-cols-3 gap-2">
               <button
                 v-for="amount in quick"
                 :key="amount"
                 type="button"
-                class="flex min-h-[44px] flex-1 flex-col items-center justify-center rounded-xl border px-1 py-1.5 text-label-sm font-semibold leading-tight transition-colors"
-                :class="received === amount ? 'border-primary bg-primary text-on-primary' : 'border-surface-container-high text-on-surface-variant hover:bg-surface-container-low'"
+                class="flex min-h-[52px] flex-col items-center justify-center rounded-xl border px-1 py-1.5 text-[12px] font-semibold leading-tight"
+                :class="received === amount ? 'border-leaf bg-leaf text-on-leaf' : 'border-line bg-sheet text-ink'"
                 @click="$emit('update:cash', amount)"
               >
-                <span class="text-[10px] font-bold uppercase tracking-wider opacity-80">{{ amount === total ? 'Uang pas' : 'Nominal' }}</span>
-                <span class="numeric">{{ formatCurrency(amount) }}</span>
+                <span class="text-[10px] opacity-80">{{ amount === total ? 'Uang pas' : 'Nominal' }}</span>
+                <span class="dt-num">{{ formatCurrency(amount) }}</span>
               </button>
             </div>
           </div>
@@ -98,14 +99,14 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
         <!-- QRIS -->
         <template v-else-if="method === 'qris'">
           <div class="flex flex-col items-center gap-3">
-            <div class="grid h-52 w-52 grid-cols-7 grid-rows-7 gap-0.5 rounded-xl bg-white p-3 shadow-inner ring-1 ring-surface-container-high" aria-label="Kode QRIS placeholder">
-              <span v-for="n in 49" :key="n" class="rounded-[1px]" :class="(n * 7) % 3 === 0 || n % 5 === 0 ? 'bg-primary' : 'bg-transparent'"></span>
+            <div class="grid h-52 w-52 grid-cols-7 grid-rows-7 gap-0.5 rounded-xl bg-white p-3 ring-1 ring-line" aria-label="Kode QRIS placeholder">
+              <span v-for="n in 49" :key="n" class="rounded-[1px]" :class="(n * 7) % 3 === 0 || n % 5 === 0 ? 'bg-ink' : 'bg-transparent'"></span>
             </div>
-            <p class="text-label-md text-on-surface-variant">Pindai dengan aplikasi bank atau e-wallet</p>
-            <div class="flex w-full items-center justify-between rounded-xl bg-surface-container-low px-4 py-2.5 text-label-sm">
-              <span class="text-on-surface-variant">Status</span>
-              <span class="flex items-center gap-1.5 font-semibold text-secondary">
-                <span class="h-2 w-2 rounded-full bg-secondary"></span>Menunggu pembayaran
+            <p class="text-center text-[13px] text-muted">Pindai dengan aplikasi bank atau e-wallet</p>
+            <div class="flex w-full items-center justify-between rounded-xl bg-paper px-4 py-3 text-[12px]">
+              <span class="text-muted">Status</span>
+              <span class="flex items-center gap-1.5 font-semibold text-leaf">
+                <span class="h-2 w-2 rounded-full bg-leaf"></span>Menunggu pembayaran
               </span>
             </div>
           </div>
@@ -113,21 +114,21 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 
         <!-- TRANSFER -->
         <template v-else>
-          <div class="rounded-xl border border-surface-container-high bg-surface-container-low p-4">
-            <p class="text-label-sm text-on-surface-variant">Transfer ke rekening</p>
-            <p class="mt-1 text-body-lg font-bold text-primary">[BANK TUJUAN TOKO]</p>
-            <p class="numeric text-headline-md font-bold tracking-wide text-primary">[NOMOR REKENING]</p>
-            <p class="mt-1 text-label-md text-on-surface-variant">a.n. [NAMA PEMILIK REKENING]</p>
+          <div class="rounded-xl border border-line bg-paper p-4">
+            <p class="text-[12px] text-muted">Transfer ke rekening</p>
+            <p class="mt-1 font-display text-[18px] font-extrabold text-ink">[BANK TUJUAN TOKO]</p>
+            <p class="dt-num text-[22px] font-extrabold text-leaf">[NOMOR REKENING]</p>
+            <p class="mt-1 text-[13px] text-muted">a.n. [NAMA PEMILIK REKENING]</p>
           </div>
-          <p class="text-body-md text-on-surface-variant">Pastikan nominal transfer sesuai total tagihan sebelum konfirmasi.</p>
+          <p class="text-[13px] text-muted">Pastikan nominal transfer sesuai total tagihan sebelum konfirmasi.</p>
         </template>
       </div>
 
-      <footer class="grid grid-cols-1 gap-2 border-t border-surface-container-high px-5 py-4 sm:grid-cols-[auto_1fr]">
-        <button type="button" class="min-h-[44px] rounded-xl border border-surface-container-high px-5 text-label-md text-primary transition-colors hover:bg-surface-container-low active:scale-[0.98]" @click="$emit('close')">Batal</button>
+      <footer class="dt-safe-bottom grid grid-cols-1 gap-2 border-t border-line px-3 pt-3 sm:grid-cols-[auto_1fr] sm:border-surface-container-high sm:px-5 sm:pb-4 sm:py-4">
+        <button type="button" class="min-h-[48px] rounded-xl border border-line px-5 text-[13px] font-semibold text-ink sm:border-surface-container-high sm:text-label-md sm:text-primary" @click="$emit('close')">Batal</button>
         <button
           type="button"
-          class="flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-secondary-container px-5 text-label-md text-on-secondary-fixed transition-all hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+          class="dt-primary-btn w-full sm:rounded-xl sm:bg-secondary-container sm:text-label-md sm:text-on-secondary-fixed"
           :disabled="method === 'cash' && !enough"
           @click="$emit('finish')"
         >
