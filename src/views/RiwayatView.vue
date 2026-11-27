@@ -74,6 +74,8 @@ function markPaid() {
 </script>
 
 <template>
+  <!-- Desktop riwayat (tabel dipertahankan) -->
+  <div class="hidden md:block">
   <div class="flex flex-col gap-4">
     <header>
       <h1 class="text-headline-xl text-primary">Riwayat Transaksi</h1>
@@ -149,10 +151,107 @@ function markPaid() {
       </div>
     </div>
   </div>
+  </div>
+
+  <!-- Mobile riwayat: kartu transaksi, bukan tabel lebar -->
+  <div class="px-3 pt-3 md:hidden">
+    <header>
+      <h1 class="font-display text-[26px] font-extrabold leading-tight tracking-tight text-ink">Riwayat transaksi</h1>
+      <p class="mt-0.5 text-[12px] text-muted">Pantau penjualan harian dan proses pembatalan bila perlu.</p>
+    </header>
+
+    <dl class="mt-3 grid grid-cols-2 gap-2">
+      <div class="dt-card px-3 py-2.5"><dt class="text-[11px] text-muted">Pendapatan</dt><dd class="dt-num text-[18px] font-extrabold leading-tight text-leaf">{{ formatCurrency(summary.revenue) }}</dd><p class="text-[10px] text-muted">dari transaksi lunas</p></div>
+      <div class="dt-card px-3 py-2.5"><dt class="text-[11px] text-muted">Lunas</dt><dd class="dt-num text-[22px] font-extrabold leading-tight text-ink">{{ summary.lunas }}</dd><p class="text-[10px] text-muted">sudah dibayar</p></div>
+      <div class="dt-card px-3 py-2.5"><dt class="text-[11px] text-muted">Belum lunas</dt><dd class="dt-num text-[22px] font-extrabold leading-tight text-saffron">{{ summary.unpaid }}</dd><p class="text-[10px] text-muted">menunggu pembayaran</p></div>
+      <div class="dt-card px-3 py-2.5"><dt class="text-[11px] text-muted">Dibatalkan</dt><dd class="dt-num text-[22px] font-extrabold leading-tight text-chili">{{ summary.canceled }}</dd><p class="text-[10px] text-muted">tidak dihitung</p></div>
+    </dl>
+
+    <div class="relative mt-3">
+      <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[20px] text-muted">search</span>
+      <input v-model="search" type="search" placeholder="Cari ID transaksi" class="h-12 w-full rounded-xl border border-line bg-sheet pl-10 pr-4 text-[14px] text-ink focus:outline-none" aria-label="Cari transaksi" />
+    </div>
+    <nav class="mt-2 flex gap-2 overflow-x-auto pb-1 scrollbar-none" aria-label="Filter status">
+      <button v-for="f in filters" :key="f.id" type="button" class="dt-chip shrink-0" :class="statusFilter === f.id ? 'is-active' : ''" :aria-pressed="statusFilter === f.id" @click="statusFilter = f.id">{{ f.label }}</button>
+    </nav>
+
+    <p v-if="!filtered.length" class="dt-card mt-3 px-4 py-10 text-center text-[13px] text-muted">Transaksi tidak ditemukan. Coba kata kunci atau filter lain.</p>
+    <ul v-else class="mt-3 space-y-2 pb-6">
+      <li v-for="t in filtered" :key="t.id" class="dt-card p-3">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <p class="dt-num truncate text-[14px] font-extrabold text-ink">{{ t.id }}</p>
+            <p class="text-[11px] text-muted">{{ t.date }}, {{ t.time }}</p>
+          </div>
+          <span class="shrink-0 rounded-lg px-2 py-1 text-[10px] font-bold" :class="statusKey(t.status) === 'lunas' ? 'bg-leaf-soft text-leaf' : statusKey(t.status) === 'belum' ? 'bg-saffron-soft text-ink' : 'bg-chili-soft text-chili'">{{ meta(t.status).label }}</span>
+        </div>
+        <div class="mt-2 flex items-end justify-between gap-2">
+          <div class="min-w-0">
+            <p class="truncate text-[13px] font-semibold text-ink">{{ t.customer }}</p>
+            <p class="truncate text-[11px] text-muted">{{ t.method }}, {{ t.items }} item, kasir {{ t.cashier }}</p>
+          </div>
+          <p class="dt-num shrink-0 text-[18px] font-extrabold text-leaf">{{ formatCurrency(t.total) }}</p>
+        </div>
+        <button type="button" class="mt-2 flex min-h-[44px] w-full items-center justify-center gap-1 rounded-xl bg-paper text-[12px] font-bold text-ink" @click="detail = t">
+          Lihat detail<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+        </button>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Detail transaksi mobile -->
+  <div v-if="detail" class="dt-sheet z-[60] md:hidden" @click.self="detail = null">
+    <section class="dt-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="trx-mobile-title">
+      <div class="dt-handle"></div>
+      <header class="flex items-center gap-2 px-3 pb-2 pt-1">
+        <div class="min-w-0 flex-1">
+          <h2 id="trx-mobile-title" class="font-display text-[20px] font-extrabold tracking-tight text-ink">{{ detail.id }}</h2>
+          <p class="truncate text-[12px] text-muted">{{ detail.date }}, {{ detail.time }}</p>
+        </div>
+        <button type="button" class="dt-icon-btn" aria-label="Tutup detail" @click="detail = null"><span class="material-symbols-outlined">close</span></button>
+      </header>
+
+      <div class="min-h-0 flex-1 space-y-3 overflow-y-auto px-3 pb-3 scrollbar-none">
+        <div class="rounded-2xl bg-paper px-4 py-4">
+          <p class="text-[13px] font-bold text-ink">{{ meta(detail.status).label }}</p>
+          <p class="text-[12px] text-muted">{{ statusDesc[detail.status] }}</p>
+          <div class="mt-3 flex items-center">
+            <template v-for="(step, i) in stepIcons" :key="step">
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full" :class="i < reached(detail.status) ? 'bg-leaf text-on-leaf' : 'bg-paper text-muted'">
+                <span class="material-symbols-outlined text-[18px]">{{ stepIcon(detail.status, i) }}</span>
+              </span>
+              <span v-if="i < 2" class="h-1 flex-1 rounded-full" :class="i < reached(detail.status) - 1 ? 'bg-leaf' : 'bg-line'"></span>
+            </template>
+          </div>
+          <p class="mt-3 text-[12px] text-muted">Total transaksi</p>
+          <p class="dt-num text-[30px] font-extrabold leading-none text-leaf">{{ formatCurrency(detail.total) }}</p>
+        </div>
+
+        <dl class="dt-card divide-y divide-line px-3 text-[13px]">
+          <div v-for="row in [['Pelanggan', detail.customer], ['Metode', detail.method], ['Jumlah item', detail.items], ['Kasir', detail.cashier]]" :key="row[0]" class="flex items-center justify-between gap-3 py-2.5">
+            <dt class="text-muted">{{ row[0] }}</dt><dd class="text-right font-semibold text-ink">{{ row[1] }}</dd>
+          </div>
+        </dl>
+
+        <div v-if="detail.status === 'Belum Lunas'" class="dt-card border-leaf/20 bg-leaf-soft p-3">
+          <p class="mb-2 flex items-center gap-1.5 text-[13px] font-bold text-ink"><span class="material-symbols-outlined text-[18px] text-leaf">schedule</span>Menunggu pembayaran</p>
+          <button type="button" class="dt-primary-btn w-full" @click="markPaid"><span class="material-symbols-outlined text-[20px]">check_circle</span>Tandai lunas</button>
+        </div>
+
+        <div v-if="detail.status !== 'Dibatalkan'" class="dt-card border-chili/20 bg-chili-soft p-3">
+          <p class="mb-2 flex items-center gap-1.5 text-[13px] font-bold text-ink"><span class="material-symbols-outlined text-[18px] text-chili">warning</span>Batalkan transaksi</p>
+          <label class="mb-1.5 block text-[11px] text-muted" for="void-reason-mobile">Alasan pembatalan</label>
+          <textarea id="void-reason-mobile" v-model="voidReason" rows="2" placeholder="mis. salah input pesanan" class="w-full resize-none rounded-xl border border-line bg-sheet p-3 text-[14px] text-ink focus:outline-none"></textarea>
+          <button type="button" class="mt-2 flex min-h-[48px] w-full items-center justify-center rounded-xl bg-chili px-4 text-[13px] font-bold text-white" @click="doVoid">Batalkan transaksi</button>
+        </div>
+        <p v-else class="dt-card px-3 py-4 text-[12px] text-muted">Transaksi ini dibatalkan dan tidak dihitung dalam pendapatan.</p>
+      </div>
+    </section>
+  </div>
 
   <!-- Detail transaksi + pembatalan -->
   <Transition name="drawer">
-    <div v-if="detail" class="fixed inset-0 z-50 flex justify-end bg-primary/40 backdrop-blur-sm" @click.self="detail = null">
+    <div v-if="detail" class="fixed inset-0 z-50 hidden justify-end bg-primary/40 backdrop-blur-sm md:flex" @click.self="detail = null">
     <aside class="flex h-full w-full max-w-md flex-col bg-surface-container-lowest shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="trx-title">
       <header class="flex items-start justify-between gap-3 border-b border-surface-container-high px-4 py-4 sm:px-6 sm:py-5">
         <div class="min-w-0">
