@@ -28,6 +28,8 @@ function submit() {
 </script>
 
 <template>
+  <!-- Desktop login (dipertahankan) -->
+  <div class="hidden md:block">
   <main class="flex min-h-screen flex-col bg-surface lg:flex-row">
     <!-- Brand panel -->
     <section class="relative flex flex-col justify-between overflow-hidden bg-primary p-5 text-on-primary sm:p-12 lg:w-1/2 lg:p-16">
@@ -129,5 +131,54 @@ function submit() {
         </div>
       </div>
     </section>
+  </main>
+  </div>
+
+  <!-- Mobile login: satu kolom, tanpa hero split desktop -->
+  <main class="flex min-h-[100dvh] flex-col justify-center bg-paper px-4 pb-[calc(24px+env(safe-area-inset-bottom,0px))] pt-[calc(24px+env(safe-area-inset-top,0px))] md:hidden">
+    <div class="mx-auto w-full max-w-[460px]">
+      <section class="dt-card overflow-hidden">
+        <div class="bg-leaf px-4 py-5 text-on-leaf">
+          <img :src="logoWithBg" :alt="store.name" class="h-12 w-auto rounded-lg bg-sheet p-1" />
+          <p class="mt-5 font-display text-[29px] font-extrabold leading-[1.05] tracking-tight">Kasir cepat.<br />Stok akurat.</p>
+          <p class="mt-2 max-w-[34ch] text-[12px] opacity-90">Satu aplikasi untuk kasir, staf gudang, dan admin warung.</p>
+        </div>
+
+        <div class="p-4">
+          <h1 class="font-display text-[20px] font-extrabold tracking-tight text-ink">Masuk ke {{ store.name }}</h1>
+          <p class="mt-1 text-[12px] text-muted">Masukkan username dan kata sandi Anda.</p>
+
+          <form class="mt-4 space-y-3" @submit.prevent="submit">
+            <label class="block">
+              <span class="mb-1 block text-[12px] font-semibold text-ink">Username</span>
+              <input id="username-mobile" v-model="username" type="text" placeholder="admin, kasir, atau staf-gudang" class="h-12 w-full rounded-xl border border-line bg-paper px-3 text-[14px] text-ink placeholder:text-muted focus:outline-none" />
+            </label>
+            <label class="block">
+              <span class="mb-1 block text-[12px] font-semibold text-ink">Password</span>
+              <span class="relative flex items-center">
+                <input id="password-mobile" v-model="password" :type="showPass ? 'text' : 'password'" placeholder="Masukkan kata sandi" class="h-12 w-full rounded-xl border bg-paper pl-3 pr-12 text-[14px] text-ink placeholder:text-muted focus:outline-none" :class="error ? 'border-chili' : 'border-line'" />
+                <button type="button" class="absolute right-0 flex h-12 w-12 items-center justify-center text-muted" aria-label="Tampilkan atau sembunyikan kata sandi" @click="showPass = !showPass">
+                  <span class="material-symbols-outlined text-[20px]">{{ showPass ? 'visibility_off' : 'visibility' }}</span>
+                </button>
+              </span>
+            </label>
+            <p v-if="error" class="rounded-xl border border-chili/20 bg-chili-soft px-3 py-2 text-[12px] font-semibold text-chili" role="alert">{{ error }}</p>
+
+            <div class="flex items-center justify-between gap-2">
+              <label class="flex min-h-[44px] cursor-pointer items-center gap-2">
+                <input v-model="remember" type="checkbox" class="h-5 w-5 accent-leaf" />
+                <span class="text-[12px] text-muted">Ingat perangkat ini</span>
+              </label>
+              <button type="button" class="min-h-[44px] px-1 text-[12px] font-bold text-leaf" @click="navigate('lupa-password')">Lupa password?</button>
+            </div>
+
+            <button type="submit" class="dt-primary-btn mt-1 h-[52px] w-full text-[15px]">Masuk</button>
+          </form>
+
+          <p class="mt-4 border-t border-line pt-4 text-[11px] text-muted">Demo akses: admin, kasir, atau staf-gudang. Setiap username membuka menu sesuai hak aksesnya.</p>
+        </div>
+      </section>
+      <p class="mt-4 text-center text-[11px] text-muted">© 2026 {{ store.name }}</p>
+    </div>
   </main>
 </template>

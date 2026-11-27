@@ -20,6 +20,8 @@ const matched = computed(() => password.value.length > 0 && password.value === c
 </script>
 
 <template>
+  <!-- Desktop lupa password (dipertahankan) -->
+  <div class="hidden md:block">
   <main class="mx-auto flex min-h-screen w-full max-w-[1280px] flex-col bg-surface px-4 py-10 sm:px-6">
     <header class="mb-8 flex w-full max-w-2xl flex-col items-start">
       <img :src="logo" alt="SOKIN WARTIN" class="mb-3 h-auto w-48" />
@@ -115,5 +117,66 @@ const matched = computed(() => password.value.length > 0 && password.value === c
     <footer class="mt-8 w-full max-w-[720px] border-t border-surface-container-highest pt-4 text-body-sm text-on-surface-variant">
       © 2026 SOKIN WARTIN F&amp;B POS
     </footer>
+  </main>
+  </div>
+
+  <!-- Mobile lupa password -->
+  <main class="min-h-[100dvh] bg-paper px-4 pb-[calc(24px+env(safe-area-inset-bottom,0px))] pt-[calc(24px+env(safe-area-inset-top,0px))] md:hidden">
+    <div class="mx-auto w-full max-w-[460px]">
+      <img src="../assets/without-bg.webp" alt="SOKIN WARTIN" class="h-12 w-auto" />
+      <p class="mt-2 text-[12px] text-muted">Point of sale &amp; manajemen usaha F&amp;B</p>
+
+      <div class="mt-4 flex gap-2">
+        <span class="dt-chip flex-1" :class="step === 1 ? 'is-active' : ''">1. Kirim tautan</span>
+        <span class="dt-chip flex-1" :class="step === 2 ? 'is-active' : ''">2. Password baru</span>
+      </div>
+
+      <section v-if="step === 1" class="dt-card mt-3 p-4">
+        <h1 class="font-display text-[22px] font-extrabold tracking-tight text-ink">Lupa password?</h1>
+        <p class="mt-1 text-[12px] text-muted">Masukkan email terdaftar. Kami akan mengirim tautan verifikasi untuk mengatur ulang kata sandi.</p>
+        <form class="mt-4 space-y-3" @submit.prevent="step = 2">
+          <label class="block">
+            <span class="mb-1 block text-[12px] font-semibold text-ink">Email akun</span>
+            <input id="email-mobile" v-model="email" type="email" placeholder="kasir@wartin.pos" class="h-12 w-full rounded-xl border border-line bg-paper px-3 text-[14px] text-ink focus:outline-none" />
+          </label>
+          <p class="rounded-xl bg-leaf-soft px-3 py-2.5 text-[12px] text-ink">Tautan reset berlaku selama <strong class="font-bold">15 menit</strong> demi keamanan akun kasir.</p>
+          <button type="submit" class="dt-primary-btn h-[52px] w-full text-[15px]">Kirim tautan reset</button>
+        </form>
+        <button type="button" class="mt-4 flex min-h-[44px] w-full items-center justify-center gap-1.5 text-[12px] font-bold text-leaf" @click="navigate('login')">
+          <span class="material-symbols-outlined text-[18px]">arrow_back</span>Kembali ke halaman login
+        </button>
+      </section>
+
+      <section v-else class="dt-card mt-3 p-4">
+        <h2 class="font-display text-[22px] font-extrabold tracking-tight text-ink">Password baru</h2>
+        <p class="mt-1 text-[12px] text-muted">Token verifikasi berlaku untuk {{ email }}. Buat password baru yang kuat.</p>
+        <form class="mt-4 space-y-3" @submit.prevent="navigate('login')">
+          <label class="block">
+            <span class="mb-1 block text-[12px] font-semibold text-ink">Password baru</span>
+            <span class="relative flex items-center">
+              <input id="new-password-mobile" v-model="password" :type="show1 ? 'text' : 'password'" class="h-12 w-full rounded-xl border border-line bg-paper pl-3 pr-12 text-[14px] text-ink focus:outline-none" />
+              <button type="button" class="absolute right-0 flex h-12 w-12 items-center justify-center text-muted" aria-label="Tampilkan kata sandi" @click="show1 = !show1"><span class="material-symbols-outlined text-[20px]">{{ show1 ? 'visibility_off' : 'visibility' }}</span></button>
+            </span>
+          </label>
+          <div class="flex gap-1.5">
+            <span v-for="n in 3" :key="n" class="h-1.5 flex-1 rounded-full" :class="checks[n - 1].ok ? 'bg-leaf' : 'bg-line'"></span>
+          </div>
+          <ul class="space-y-1 rounded-xl bg-paper p-3">
+            <li v-for="check in checks" :key="check.label" class="flex items-center gap-2 text-[11px]" :class="check.ok ? 'text-leaf' : 'text-muted'">
+              <span class="material-symbols-outlined text-[16px]">{{ check.ok ? 'check_circle' : 'radio_button_unchecked' }}</span>{{ check.label }}
+            </li>
+          </ul>
+          <label class="block">
+            <span class="mb-1 block text-[12px] font-semibold text-ink">Konfirmasi password</span>
+            <span class="relative flex items-center">
+              <input id="confirm-password-mobile" v-model="confirm" :type="show2 ? 'text' : 'password'" class="h-12 w-full rounded-xl border border-line bg-paper pl-3 pr-12 text-[14px] text-ink focus:outline-none" />
+              <button type="button" class="absolute right-0 flex h-12 w-12 items-center justify-center text-muted" aria-label="Tampilkan konfirmasi kata sandi" @click="show2 = !show2"><span class="material-symbols-outlined text-[20px]">{{ show2 ? 'visibility_off' : 'visibility' }}</span></button>
+            </span>
+          </label>
+          <p v-if="matched" class="text-[11px] font-semibold text-leaf">Password cocok.</p>
+          <button type="submit" class="dt-primary-btn h-[52px] w-full text-[15px]">Simpan password</button>
+        </form>
+      </section>
+    </div>
   </main>
 </template>
