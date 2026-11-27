@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { categories, currentUser, discounts, menuItems, store, tables, transactions } from '../mocks/data'
 import { formatCurrency } from '../lib/format'
 import {
@@ -13,6 +13,7 @@ import TablePicker from '../components/pos/TablePicker.vue'
 import SuccessModal from '../components/pos/SuccessModal.vue'
 import ConfirmDialog from '../components/ui/ConfirmDialog.vue'
 import { syncTransaction } from '../lib/sync'
+import { api, backendOnline } from '../lib/api'
 import CartSheet from '../components/mobile/CartSheet.vue'
 import CouponSheet from '../components/mobile/CouponSheet.vue'
 import rakunLogo from '../assets/rakun1.webp'
@@ -33,6 +34,13 @@ const justAdded = ref(null)
 const promoInput = ref(promoCode.value)
 const showCart = ref(false)
 const showCoupon = ref(false)
+const shift = ref(null)
+const showShift = ref(false)
+
+onMounted(async () => {
+  if (!backendOnline.value) return
+  shift.value = await api.summary().catch(() => null)
+})
 
 const inStock = (item) => item.available !== false && (item.stock ?? 1) > 0
 const hasGroups = (item) => Array.isArray(item.groups) && item.groups.length > 0
@@ -219,6 +227,7 @@ async function finishPayment() {
 
   const saved = await syncTransaction(receipt.value)
   if (saved?.code) receipt.value.code = saved.code
+  if (backendOnline.value) shift.value = await api.summary().catch(() => null)
   transactions.unshift({
     id: String(receipt.value.code).replace('#', ''),
     time: receipt.value.time.replace(' WIB', ''),
@@ -244,6 +253,12 @@ function newTransaction() {
 <template>
   <!-- Desktop kasir (dipertahankan apa adanya) -->
   <div class="hidden md:block">
+  <div v-if="shift" class="mb-4 flex items-center gap-6 rounded-2xl border border-outline-variant bg-surface-container-lowest px-5 py-3">
+    <span><span class="block text-label-sm text-on-surface-variant">Pendapatan {{ shift.date }}</span><strong class="numeric text-headline-sm text-primary">{{ formatCurrency(shift.revenue) }}</strong></span>
+    <span><span class="block text-label-sm text-on-surface-variant">Transaksi hari ini</span><strong class="numeric text-headline-sm text-primary">{{ shift.count }}</strong></span>
+    <span><span class="block text-label-sm text-on-surface-variant">Belum lunas</span><strong class="numeric text-headline-sm text-secondary">{{ shift.unpaid }}</strong></span>
+    <span class="min-w-0 flex-1 truncate text-label-sm text-on-surface-variant">Terbaru: {{ shift.recent.length ? shift.recent[0].id : 'belum ada' }}</span>
+  </div>
   <div class="surface-panel grid grid-cols-1 items-start gap-4 rounded-2xl p-4 sm:p-6 xl:grid-cols-[380px_minmax(0,1fr)]">
     <!-- Katalog menu -->
     <section class="order-1 flex min-w-0 flex-col gap-4 xl:order-2">
@@ -450,6 +465,31 @@ function newTransaction() {
         <span class="material-symbols-outlined text-[18px]">takeout_dining</span>
         Take away
       </span>
+    </div>
+
+    <div v-if="shift" class="mt-2">
+      <button type="button" class="dt-card flex min-h-[48px] w-full items-center gap-2 px-3 text-left" :aria-expanded="showShift" @click="showShift = !showShift">
+        <span class="material-symbols-outlined text-[20px] text-leaf">trending_up</span>
+        <span class="min-w-0 flex-1">
+          <span class="block text-[11px] text-muted">Ringkasan {{ shift.date }}</span>
+          <span class="dt-num block text-[14px] font-extrabold text-ink">{{ formatCurrency(shift.revenue) }}, {{ shift.count }} transaksi</span>
+        </span>
+        <span class="material-symbols-outlined text-[20px] text-muted transition-transform" :class="showShift ? 'rotate-180' : ''">expand_more</span>
+      </button>
+      <div v-if="showShift" class="dt-card mt-2 p-3">
+        <div class="grid grid-cols-2 gap-2">
+          <div class="rounded-xl bg-paper p-2.5"><p class="text-[11px] text-muted">Pendapatan</p><p class="dt-num text-[16px] font-extrabold text-leaf">{{ formatCurrency(shift.revenue) }}</p></div>
+          <div class="rounded-xl bg-paper p-2.5"><p class="text-[11px] text-muted">Belum lunas</p><p class="dt-num text-[16px] font-extrabold text-saffron">{{ shift.unpaid }}</p></div>
+        </div>
+        <p class="mt-3 text-[11px] font-bold text-ink">Transaksi terbaru</p>
+        <ul v-if="shift.recent.length" class="mt-1 divide-y divide-line">
+          <li v-for="row in shift.recent" :key="row.id" class="flex items-center justify-between gap-2 py-2">
+            <span class="min-w-0"><span class="block truncate text-[12px] font-semibold text-ink">{{ row.id }}, {{ row.customer }}</span><span class="block text-[10px] text-muted">{{ row.time }}</span></span>
+            <span class="dt-num shrink-0 text-[13px] font-bold text-leaf">{{ formatCurrency(row.total) }}</span>
+          </li>
+        </ul>
+        <p v-else class="mt-1 text-[12px] text-muted">Belum ada transaksi hari ini.</p>
+      </div>
     </div>
 
     <p v-if="!filteredMenu.length" class="dt-card mt-3 flex flex-col items-center gap-2 px-4 py-10 text-center">

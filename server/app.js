@@ -183,6 +183,21 @@ function guardLastAdmin(userId, nextRole, active) {
   }
 }
 
+function summary() {
+  const today = new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date())
+  const rows = all('SELECT id,date,time,customer,total,status FROM transactions ORDER BY id DESC')
+  const todayRows = rows.filter((row) => row.date === today)
+  return {
+    date: today,
+    revenue: todayRows.filter((row) => row.status === 'Lunas').reduce((sum, row) => sum + row.total, 0),
+    count: todayRows.length,
+    unpaid: rows.filter((row) => row.status === 'Belum Lunas').length,
+    recent: rows.slice(0, 3).map((row) => ({
+      id: row.id, customer: row.customer, total: row.total, status: row.status, time: row.time,
+    })),
+  }
+}
+
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8',
@@ -292,6 +307,11 @@ async function route(req, res) {
     }
     run('UPDATE transactions SET status = ? WHERE id = ?', [payload.status, decodeURIComponent(statusMatch[1])])
     return json(res, 200, { ok: true })
+  }
+
+  if (pathname === '/api/summary' && method === 'GET') {
+    if (!requireAuth(req, res, ['admin', 'kasir'])) return
+    return json(res, 200, summary())
   }
 
   if (pathname === '/api/settings' && method === 'GET') {
