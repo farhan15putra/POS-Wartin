@@ -432,7 +432,7 @@
   }
   .dt-sheet-panel {
     display: flex;
-    max-height: 92dvh;
+    max-height: min(78dvh, 720px);
     width: 100%;
     flex-direction: column;
     overflow: hidden;
