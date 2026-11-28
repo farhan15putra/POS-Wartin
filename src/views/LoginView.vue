@@ -6,6 +6,7 @@ import { store } from '../mocks/data'
 import { api, backendOnline } from '../lib/api'
 import { loadRemoteData } from '../lib/sync'
 import { ROLE_INFO, ROLE_LABELS } from '../lib/roles'
+import { theme, toggleTheme } from '../lib/theme'
 import logoWithBg from '../assets/with-bg.webp'
 
 const accounts = {
@@ -66,6 +67,9 @@ async function submit() {
             <p class="text-[11px] text-muted">Terminal kasir</p>
             <h1 class="truncate text-[16px] font-bold text-ink">Masuk ke {{ store.name }}</h1>
           </div>
+          <button type="button" class="dt-icon-btn shrink-0" :aria-label="theme === 'dark' ? 'Gunakan tema terang' : 'Gunakan tema gelap'" @click="toggleTheme">
+            <span class="material-symbols-outlined text-[20px]">{{ theme === 'dark' ? 'light_mode' : 'dark_mode' }}</span>
+          </button>
           <span class="h-9 w-1 shrink-0 rounded-full bg-leaf" aria-hidden="true"></span>
         </header>
 

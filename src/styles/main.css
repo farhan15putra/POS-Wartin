@@ -125,8 +125,7 @@
   --dt-shadow: 0 1px 0 rgb(23 51 44 / 6%);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
+:root[data-theme='dark'] {
     color-scheme: dark;
     --color-paper: #111d19;
     --color-sheet: #1a2a23;
@@ -168,7 +167,6 @@
     --color-inverse-surface: #eaf1e7;
     --color-inverse-on-surface: #10231b;
     --dt-shadow: 0 1px 0 rgb(0 0 0 / 20%);
-  }
 }
 
 @layer base {

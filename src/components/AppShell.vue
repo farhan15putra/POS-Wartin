@@ -5,6 +5,7 @@ import { currentUser, navSections, store } from '../mocks/data'
 import { canAccess, logout, user } from '../lib/store'
 import { api, backendOnline } from '../lib/api'
 import { ROLE_LABELS } from '../lib/roles'
+import { theme, toggleTheme } from '../lib/theme'
 import logo from '../assets/without-bg.webp'
 
 const open = ref(false)
@@ -106,12 +107,11 @@ onUnmounted(() => clearInterval(timer))
         </button>
         <span class="min-w-0 flex-1">
           <span class="block truncate font-display text-[15px] font-extrabold leading-tight tracking-tight text-ink">{{ store.name }}</span>
-          <span class="flex items-center gap-1.5 text-[11px] text-muted">
-            <span class="h-2 w-2 shrink-0 rounded-full bg-leaf"></span>
-            <span class="truncate">Online · {{ user?.terminal || currentUser.terminal }}</span>
-          </span>
         </span>
         <span v-if="!backendOnline" class="shrink-0 rounded-lg bg-saffron-soft px-2 py-1 text-[10px] font-bold text-ink">Lokal</span>
+        <button type="button" class="dt-icon-btn shrink-0" :aria-label="theme === 'dark' ? 'Gunakan tema terang' : 'Gunakan tema gelap'" @click="toggleTheme">
+          <span class="material-symbols-outlined text-[20px]">{{ theme === 'dark' ? 'light_mode' : 'dark_mode' }}</span>
+        </button>
         <button type="button" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-leaf-soft text-label-md font-bold text-leaf" aria-label="Buka profil" @click="go('profil')">{{ user?.initials || currentUser.initials }}</button>
       </header>
 
@@ -120,12 +120,12 @@ onUnmounted(() => clearInterval(timer))
           <button type="button" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container lg:hidden" aria-label="Buka navigasi" @click="open = true">
             <span class="material-symbols-outlined">menu</span>
           </button>
-          <span class="flex min-w-0 items-center gap-2 truncate text-label-sm font-medium text-on-surface-variant">
-            <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-tertiary-fixed-dim"></span>
-            <span class="truncate">Online · {{ user?.terminal || currentUser.terminal }}</span>
-          </span>
+          <span class="truncate text-label-md font-semibold text-on-surface">{{ store.name }}</span>
         </div>
         <div class="flex shrink-0 items-center gap-3">
+          <button type="button" class="flex h-11 w-11 items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container" :aria-label="theme === 'dark' ? 'Gunakan tema terang' : 'Gunakan tema gelap'" @click="toggleTheme">
+            <span class="material-symbols-outlined text-[20px]">{{ theme === 'dark' ? 'light_mode' : 'dark_mode' }}</span>
+          </button>
           <span class="hidden items-center gap-1.5 rounded-xl bg-surface-container-low px-3 py-2 text-label-md font-semibold text-on-surface sm:flex">
             <span class="material-symbols-outlined text-[18px] text-outline">schedule</span>
             <span class="numeric">{{ clock }}</span>
