@@ -337,7 +337,6 @@ function newTransaction() {
 
     <!-- Pesanan berjalan -->
     <aside class="order-2 flex flex-col gap-3 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 scrollbar-none xl:order-1 xl:sticky xl:top-20 xl:h-[calc(100vh-13rem)] xl:overflow-hidden">
-      <div class="xl:min-h-0 xl:flex-1 xl:overflow-y-auto xl:scrollbar-none">
       <div class="flex items-center gap-2.5 border-b border-surface-container-high pb-3">
         <img :src="rakunLogo" alt="Logo Wartin" class="h-9 w-9 shrink-0 object-contain" />
         <div class="min-w-0 flex-1">
@@ -347,6 +346,22 @@ function newTransaction() {
         <button v-if="cart.length" type="button" class="flex h-11 w-11 items-center justify-center rounded-lg text-error transition-colors hover:bg-error-container" aria-label="Kosongkan keranjang" title="Kosongkan" @click="pendingClear = true"><span class="material-symbols-outlined text-[20px]">remove_shopping_cart</span></button>
       </div>
 
+      <div class="flex gap-2">
+        <div class="relative min-w-0 flex-1">
+          <span class="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-secondary">confirmation_number</span>
+          <input v-model="promoInput" type="text" placeholder="Kode promo" class="h-10 w-full rounded-lg bg-surface-container-low pl-9 pr-3 text-label-md focus:outline-none focus:ring-2 focus:ring-primary/20" aria-label="Kode promo" @keyup.enter="applyPromo" />
+        </div>
+        <button type="button" class="min-h-[40px] shrink-0 rounded-lg bg-primary px-3 text-label-sm font-semibold text-on-primary" @click="applyPromo">Pakai</button>
+        <button type="button" class="flex min-h-[40px] shrink-0 items-center gap-1 rounded-lg border border-outline-variant px-3 text-label-sm font-semibold text-primary" @click="showCoupon = true">
+          Kupon<span v-if="activePromos.length" class="rounded-full bg-secondary-container px-1.5 text-[10px] text-on-secondary-fixed">{{ activePromos.length }}</span>
+        </button>
+      </div>
+      <p v-if="appliedPromo" class="-mt-1 flex items-center gap-2 text-label-sm text-secondary">
+        <span class="min-w-0 truncate">{{ appliedPromo.code }} diterapkan</span>
+        <button type="button" class="shrink-0 font-semibold text-error hover:underline" @click="removePromo">Lepas</button>
+      </p>
+
+      <div class="xl:min-h-0 xl:flex-1 xl:overflow-y-auto xl:scrollbar-none">
       <div class="grid grid-cols-2 gap-1 rounded-xl bg-surface-container-low p-1">
         <button type="button" class="flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg text-label-md transition-colors" :class="orderType === 'dine-in' ? 'bg-surface-container-lowest font-semibold text-primary shadow-sm' : 'text-on-surface-variant'" @click="setOrderType('dine-in')"><span class="material-symbols-outlined text-[18px]">restaurant</span>Dine In</button>
         <button type="button" class="flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg text-label-md transition-colors" :class="orderType === 'take-away' ? 'bg-surface-container-lowest font-semibold text-primary shadow-sm' : 'text-on-surface-variant'" @click="setOrderType('take-away')"><span class="material-symbols-outlined text-[18px]">takeout_dining</span>Take Away</button>
@@ -396,31 +411,7 @@ function newTransaction() {
       </div>
 
       <div class="xl:shrink-0 xl:border-t xl:border-surface-container-high xl:pt-2">
-        <div class="flex flex-col gap-2 rounded-xl bg-surface-container-low p-3">
-          <div v-if="appliedPromo" class="flex items-center justify-between gap-2 text-label-sm">
-            <span class="flex min-w-0 items-center gap-1.5 text-secondary"><span class="material-symbols-outlined text-[18px]">sell</span><span class="truncate">{{ appliedPromo.code }} diterapkan</span></span>
-            <button type="button" class="shrink-0 font-semibold text-error hover:underline" @click="removePromo">Lepas</button>
-          </div>
-          <div v-else class="flex gap-2">
-            <input v-model="promoInput" type="text" placeholder="Kode promo" class="h-10 min-w-0 flex-1 rounded-lg bg-surface-container-lowest px-3 text-label-md focus:outline-none focus:ring-2 focus:ring-primary/20" aria-label="Kode promo" @keyup.enter="applyPromo" />
-            <button type="button" class="min-h-[44px] rounded-lg bg-primary px-3 text-label-sm font-semibold text-on-primary hover:brightness-110" @click="applyPromo">Pakai</button>
-          </div>
-          <div v-if="activePromos.length" class="flex flex-wrap gap-1.5">
-            <button
-              v-for="d in activePromos"
-              :key="d.id"
-              type="button"
-              class="flex min-h-[44px] items-center gap-1 rounded-lg border px-2.5 text-label-sm font-semibold"
-              :class="appliedPromo?.id === d.id ? 'border-primary bg-secondary-container text-on-secondary-fixed' : 'border-surface-container-high text-on-surface-variant hover:bg-surface-container'"
-              :title="`${d.code}, berlaku untuk ${d.scope}`"
-              @click="chooseCoupon(d)"
-            >
-              <span class="material-symbols-outlined text-[16px]">confirmation_number</span>{{ d.code }}, {{ promoValue(d) }}
-            </button>
-          </div>
-        </div>
-
-        <div class="mt-2 border-t border-surface-container-high pt-2 text-body-md">
+        <div class="border-b border-surface-container-high pb-2 text-body-md">
           <div class="flex justify-between text-on-surface-variant"><span>Subtotal</span><span class="numeric">{{ formatCurrency(subtotal) }}</span></div>
           <div class="flex justify-between text-on-surface-variant"><span>Diskon menu</span><span class="numeric">− {{ formatCurrency(subtotal - menuTotal) }}</span></div>
           <div class="flex justify-between text-tertiary"><span>Diskon kupon</span><span class="numeric">− {{ formatCurrency(promoDiscount) }}</span></div>

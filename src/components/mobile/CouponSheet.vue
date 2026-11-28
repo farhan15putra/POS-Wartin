@@ -25,8 +25,8 @@ const scopeReady = (item) => {
 </script>
 
 <template>
-  <div class="dt-sheet z-[60] md:hidden" @click.self="emit('close')">
-    <section class="dt-sheet-panel" role="dialog" aria-modal="true" aria-label="Pilih kupon promo">
+  <div class="dt-sheet z-[60] md:items-center md:p-4" @click.self="emit('close')">
+    <section class="dt-sheet-panel md:max-w-md md:rounded-2xl" role="dialog" aria-modal="true" aria-label="Pilih kupon promo">
       <div class="dt-handle"></div>
       <header class="flex items-center gap-2 px-3 pb-2 pt-1">
         <div class="min-w-0 flex-1">
