@@ -95,7 +95,7 @@ onUnmounted(() => clearInterval(timer))
     </Transition>
 
     <!-- Main column -->
-    <div class="flex min-w-0 flex-1 flex-col overflow-x-hidden">
+    <div class="flex min-w-0 flex-1 flex-col overflow-x-clip">
       <!-- Mobile top bar: compact, safe-area aware, one-hand reachable -->
       <header
         class="sticky top-0 z-20 flex items-center gap-2 border-b border-line bg-paper px-3 md:hidden"

@@ -446,9 +446,21 @@ function newTransaction() {
 
   <!-- Mobile kasir: grid produk dua kolom + bottom bar, dibuat ulang dari nol -->
   <div class="px-3 pb-[calc(88px+env(safe-area-inset-bottom,0px))] pt-3 md:hidden">
+    <div class="sticky z-10 bg-paper pb-2" style="top: calc(env(safe-area-inset-top, 0px) + 2.9rem)">
     <div class="relative">
       <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[20px] text-muted">search</span>
       <input v-model="search" type="search" placeholder="Cari menu atau SKU" class="h-12 w-full rounded-xl border border-line bg-sheet pl-10 pr-4 text-[14px] text-ink focus:outline-none" aria-label="Cari menu" />
+    </div>
+
+    <div class="mt-2 flex gap-2">
+      <div class="relative min-w-0 flex-1">
+        <span class="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[19px] text-saffron">confirmation_number</span>
+        <input v-model="promoInput" type="text" placeholder="Kode promo" class="h-12 w-full rounded-xl border border-line bg-sheet pl-10 pr-3 text-[14px] text-ink placeholder:text-muted focus:border-leaf focus:outline-none" aria-label="Kode promo cepat" @keyup.enter="applyPromo" />
+      </div>
+      <button type="button" class="min-h-[48px] shrink-0 rounded-xl bg-leaf-soft px-4 text-[13px] font-bold text-leaf" @click="applyPromo">Pakai</button>
+      <button v-if="appliedPromo" type="button" class="min-h-[48px] shrink-0 rounded-xl border border-line px-3 text-[12px] font-bold text-chili" @click="removePromo">Lepas</button>
+    </div>
+    <p v-if="appliedPromo" class="mt-1 text-[11px] font-semibold text-leaf">{{ appliedPromo.code }} diterapkan, potongan hanya untuk menu yang sesuai.</p>
     </div>
 
     <div class="mt-2 flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
