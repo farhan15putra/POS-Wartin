@@ -336,7 +336,8 @@ function newTransaction() {
     </section>
 
     <!-- Pesanan berjalan -->
-    <aside class="order-2 flex flex-col gap-3 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 xl:order-1 xl:sticky xl:top-20 xl:max-h-[calc(100vh-6rem)] xl:overflow-hidden">
+    <aside class="order-2 flex flex-col gap-3 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 scrollbar-none xl:order-1 xl:sticky xl:top-20 xl:h-[calc(100vh-13rem)] xl:overflow-hidden">
+      <div class="xl:min-h-0 xl:flex-1 xl:overflow-y-auto xl:scrollbar-none">
       <div class="flex items-center gap-2.5 border-b border-surface-container-high pb-3">
         <img :src="rakunLogo" alt="Logo Wartin" class="h-9 w-9 shrink-0 object-contain" />
         <div class="min-w-0 flex-1">
@@ -360,7 +361,7 @@ function newTransaction() {
         <span class="font-semibold uppercase tracking-wider">Item ({{ cartCount }})</span>
       </div>
 
-      <div class="min-h-0 flex-1 overflow-y-auto scrollbar-none">
+      <div class="min-h-0 flex-1 overflow-y-auto scrollbar-none xl:max-h-[240px]">
         <p v-if="!cart.length" class="rounded-xl bg-surface-container-low p-6 text-center text-body-md text-on-surface-variant">Keranjang kosong. Pilih menu untuk mulai pesanan.</p>
         <ul v-else class="divide-y divide-surface-container-high">
           <li v-for="line in cart" :key="line.key" class="flex flex-col gap-1 py-2.5">
@@ -416,26 +417,29 @@ function newTransaction() {
         </div>
       </div>
 
-      <div class="border-t border-surface-container-high pt-2 text-body-md">
-        <div class="flex justify-between text-on-surface-variant"><span>Subtotal</span><span class="numeric">{{ formatCurrency(subtotal) }}</span></div>
-        <div class="flex justify-between text-on-surface-variant"><span>Diskon menu</span><span class="numeric">− {{ formatCurrency(subtotal - menuTotal) }}</span></div>
-        <div class="flex justify-between text-tertiary"><span>Diskon kupon</span><span class="numeric">− {{ formatCurrency(promoDiscount) }}</span></div>
-        <div class="mt-1.5 flex items-baseline justify-between">
-          <span class="text-label-md font-semibold text-primary">Total</span>
-          <strong class="numeric text-headline-lg text-primary">{{ formatCurrency(total) }}</strong>
-        </div>
       </div>
 
-      <div class="grid grid-cols-3 gap-2">
-        <button v-for="m in [['cash', 'Tunai', 'payments'], ['qris', 'QRIS', 'qr_code_scanner'], ['transfer', 'Transfer', 'account_balance']]" :key="m[0]" type="button" class="flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg text-label-md font-semibold transition-colors" :class="paymentMethod === m[0] ? 'border border-white bg-secondary-container text-on-secondary-fixed' : 'border border-transparent bg-surface-container-low text-on-surface-variant hover:bg-surface-container'" @click="paymentMethod = m[0]">
-          <span class="material-symbols-outlined text-[20px]">{{ m[2] }}</span>{{ m[1] }}
+      <div class="xl:shrink-0 xl:border-t xl:border-surface-container-high xl:pt-2">
+        <div class="border-b border-surface-container-high pb-2 text-body-md">
+          <div class="flex justify-between text-on-surface-variant"><span>Subtotal</span><span class="numeric">{{ formatCurrency(subtotal) }}</span></div>
+          <div class="flex justify-between text-on-surface-variant"><span>Diskon menu</span><span class="numeric">− {{ formatCurrency(subtotal - menuTotal) }}</span></div>
+          <div class="flex justify-between text-tertiary"><span>Diskon kupon</span><span class="numeric">− {{ formatCurrency(promoDiscount) }}</span></div>
+          <div class="mt-1.5 flex items-baseline justify-between">
+            <span class="text-label-md font-semibold text-primary">Total</span>
+            <strong class="numeric text-headline-lg text-primary">{{ formatCurrency(total) }}</strong>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 pt-2">
+          <button v-for="m in [['cash', 'Tunai', 'payments'], ['qris', 'QRIS', 'qr_code_scanner'], ['transfer', 'Transfer', 'account_balance']]" :key="m[0]" type="button" class="flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg text-label-md font-semibold transition-colors" :class="paymentMethod === m[0] ? 'border border-white bg-secondary-container text-on-secondary-fixed' : 'border border-transparent bg-surface-container-low text-on-surface-variant hover:bg-surface-container'" @click="paymentMethod = m[0]">
+            <span class="material-symbols-outlined text-[20px]">{{ m[2] }}</span>{{ m[1] }}
+          </button>
+        </div>
+
+        <p v-if="needsTable && cart.length" class="mt-1 text-label-sm font-medium text-error">Pilih meja dulu sebelum membayar.</p>
+        <button type="button" class="mt-2 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-secondary-container text-label-md font-semibold text-on-secondary-fixed transition-colors hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50 xl:mt-1" :disabled="!cart.length || needsTable" @click="openPayment">
+          <span class="material-symbols-outlined text-[20px]">shopping_cart_checkout</span>Bayar {{ formatCurrency(total) }}
         </button>
       </div>
-
-      <p v-if="needsTable && cart.length" class="text-label-sm font-medium text-error">Pilih meja dulu sebelum membayar.</p>
-      <button type="button" class="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-secondary-container text-label-md font-semibold text-on-secondary-fixed transition-colors hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50" :disabled="!cart.length || needsTable" @click="openPayment">
-        <span class="material-symbols-outlined text-[20px]">shopping_cart_checkout</span>Bayar {{ formatCurrency(total) }}
-      </button>
     </aside>
   </div>
   </div>
