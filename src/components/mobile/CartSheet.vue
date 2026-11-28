@@ -1,8 +1,8 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { formatCurrency } from '../../lib/format'
 import {
-  appliedPromo, cart, cartCount, customerName, lineTotal, menuTotal, orderNote, orderType,
+  cart, cartCount, customerName, lineTotal, menuTotal, orderNote, orderType,
   paymentMethod, persist, promoDiscount, setOrderNote, setQty, subtotal, table, total,
 } from '../../lib/store'
 
@@ -10,21 +10,8 @@ const props = defineProps({
   orderCode: { type: String, default: '' },
   tableLabel: { type: String, default: '' },
   needsTable: { type: Boolean, default: false },
-  discounts: { type: Array, default: () => [] },
-  appliedPromo: { type: Object, default: null },
-  menuTotal: { type: Number, default: 0 },
 })
-const emit = defineEmits(['close', 'pay', 'pick-table', 'edit', 'delete', 'coupon', 'remove'])
-
-const promoCode = ref('')
-const activePromos = computed(() => props.discounts.filter((item) => item.active && (!item.min || props.menuTotal >= item.min)))
-const promoValue = (item) => item.type === 'percent' ? `${item.value}%` : formatCurrency(item.value)
-const scopeLabel = (item) => String(item.scope || '').toLowerCase() === 'semua menu' ? 'Semua menu' : `Khusus ${item.scope}`
-const scopeReady = (item) => {
-  const scope = String(item.scope || '').toLowerCase()
-  if (scope === 'semua menu') return true
-  return cart.value.some((line) => line.name.toLowerCase() === scope || String(line.category || '').toLowerCase() === scope)
-}
+const emit = defineEmits(['close', 'pay', 'pick-table', 'edit', 'delete'])
 
 const methods = [
   { id: 'cash', label: 'Tunai', icon: 'payments' },
@@ -137,12 +124,6 @@ const note = computed({
           >
             <span class="material-symbols-outlined text-[18px]">{{ method.icon }}</span>{{ method.label }}
           </button>
-        </div>
-        <div class="dt-card mb-2 flex min-h-[48px] items-center gap-2 px-3">
-          <span class="material-symbols-outlined shrink-0 text-[20px] text-saffron">confirmation_number</span>
-          <span class="min-w-0 flex-1 truncate text-[12px] font-semibold text-ink">{{ appliedPromo ? `${appliedPromo.code} diterapkan` : 'Belum ada kupon' }}</span>
-          <button v-if="appliedPromo" type="button" class="min-h-[44px] px-1 text-[11px] font-bold text-chili" @click="emit('remove')">Lepas</button>
-          <button type="button" class="min-h-[44px] shrink-0 rounded-lg bg-leaf-soft px-3 text-[11px] font-bold text-leaf" @click="emit('coupon')">Pilih kupon</button>
         </div>
         <div class="flex items-center justify-between py-0.5 text-[12px] text-muted">
           <span>Subtotal</span><span class="dt-num">{{ formatCurrency(subtotal) }}</span>

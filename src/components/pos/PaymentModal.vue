@@ -1,6 +1,7 @@
 <script setup>
-import { computed, onMounted, onUnmounted } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { formatCurrency } from '../../lib/format'
+import { cart } from '../../lib/store'
 
 const props = defineProps({
   method: { type: String, required: true },
@@ -11,8 +12,20 @@ const props = defineProps({
   itemCount: { type: Number, default: 0 },
   cashReceived: { type: [String, Number], default: '' },
   change: { type: Number, default: 0 },
+  discounts: { type: Array, default: () => [] },
+  appliedPromo: { type: Object, default: null },
+  menuTotal: { type: Number, default: 0 },
 })
-const emit = defineEmits(['close', 'finish', 'update:cash'])
+const emit = defineEmits(['close', 'finish', 'update:cash', 'apply-code', 'select-promo', 'remove-promo', 'coupon'])
+
+const promoCode = ref('')
+const activePromos = computed(() => props.discounts.filter((item) => item.active && (!item.min || props.menuTotal >= item.min)))
+const promoValue = (item) => item.type === 'percent' ? `${item.value}%` : formatCurrency(item.value)
+const scopeReady = (item) => {
+  const scope = String(item.scope || '').toLowerCase()
+  if (scope === 'semua menu') return true
+  return cart.value.some((line) => line.name.toLowerCase() === scope || String(line.category || '').toLowerCase() === scope)
+}
 
 const titles = { cash: 'Pembayaran Tunai', qris: 'Pembayaran QRIS', transfer: 'Pembayaran Transfer' }
 const icons = { cash: 'payments', qris: 'qr_code_scanner', transfer: 'account_balance' }
@@ -53,6 +66,35 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
         <div class="rounded-2xl bg-leaf-soft px-5 py-4 text-center">
           <p class="text-[12px] text-muted sm:text-label-sm sm:text-on-surface-variant">Total tagihan untuk {{ itemCount }} item</p>
           <p class="dt-num mt-1 text-[34px] font-extrabold leading-none text-leaf sm:text-headline-xl sm:text-primary">{{ formatCurrency(total) }}</p>
+        </div>
+
+        <!-- PROMO -->
+        <div class="rounded-xl border border-line p-3">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-[12px] font-bold text-ink">Kode promo</p>
+            <button type="button" class="min-h-[44px] px-1 text-[11px] font-semibold text-leaf" @click="emit('coupon')">Lihat promo aktif</button>
+          </div>
+          <div class="mt-1 flex gap-2">
+            <input v-model="promoCode" type="text" placeholder="Masukkan kode promo" class="h-12 min-w-0 flex-1 rounded-lg border border-line bg-paper px-3 text-[14px] text-ink focus:border-leaf focus:outline-none" aria-label="Kode promo pembayaran" @keyup.enter="emit('apply-code', promoCode)" />
+            <button type="button" class="min-h-[48px] shrink-0 rounded-lg bg-leaf px-3 text-[12px] font-bold text-on-leaf" @click="emit('apply-code', promoCode)">Pakai</button>
+          </div>
+          <p v-if="appliedPromo" class="mt-2 text-[11px] font-semibold text-leaf">
+            {{ appliedPromo.code }} diterapkan
+            <button type="button" class="ml-1 font-bold text-chili" @click="emit('remove-promo')">Lepas</button>
+          </p>
+          <div v-if="activePromos.length" class="mt-2 flex gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+            <button
+              v-for="item in activePromos"
+              :key="item.id"
+              type="button"
+              class="flex min-h-[44px] shrink-0 items-center gap-1 rounded-lg border px-2.5 text-[11px] font-semibold"
+              :class="appliedPromo?.id === item.id ? 'border-leaf bg-leaf text-on-leaf' : 'border-line bg-paper text-ink'"
+              @click="emit('select-promo', item)"
+            >
+              <span class="material-symbols-outlined text-[16px]">confirmation_number</span>
+              {{ item.code }}, {{ promoValue(item) }}<span v-if="!scopeReady(item)" class="text-chili">, khusus {{ item.scope }}</span>
+            </button>
+          </div>
         </div>
 
         <!-- CASH -->
