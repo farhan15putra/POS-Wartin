@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { formatCurrency } from '../../lib/format'
 import { cart } from '../../lib/store'
+import qrImage from '../../assets/websiteQRCode_noFrame.png'
 
 const props = defineProps({
   method: { type: String, required: true },
@@ -141,9 +142,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
         <!-- QRIS -->
         <template v-else-if="method === 'qris'">
           <div class="flex flex-col items-center gap-3">
-            <div class="grid h-52 w-52 grid-cols-7 grid-rows-7 gap-0.5 rounded-xl bg-white p-3 ring-1 ring-line" aria-label="Kode QRIS placeholder">
-              <span v-for="n in 49" :key="n" class="rounded-[1px]" :class="(n * 7) % 3 === 0 || n % 5 === 0 ? 'bg-ink' : 'bg-transparent'"></span>
-            </div>
+            <img :src="qrImage" alt="QRIS dummy, bukan kode pembayaran asli" class="h-52 w-52 rounded-xl bg-white p-3 object-contain ring-1 ring-line" />
             <p class="text-center text-[13px] text-muted">Pindai dengan aplikasi bank atau e-wallet</p>
             <div class="flex w-full items-center justify-between rounded-xl bg-paper px-4 py-3 text-[12px]">
               <span class="text-muted">Status</span>

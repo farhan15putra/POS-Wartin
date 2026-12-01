@@ -2,16 +2,12 @@
 import { ref } from 'vue'
 import { formatCurrency } from '../../lib/format'
 import { store } from '../../mocks/data'
-import { backendOnline } from '../../lib/api'
-
 const props = defineProps({ receipt: { type: Object, required: true } })
 const emit = defineEmits(['new'])
 const kitchenOpen = ref(typeof window !== 'undefined' && window.innerWidth >= 1024)
 
 function printReceipt() {
-  const id = String(props.receipt.code || '').replace('#', '')
-  if (backendOnline.value && id) window.open(`/receipt/${encodeURIComponent(id)}`, '_blank', 'noopener')
-  else window.print()
+  window.print()
 }
 </script>
 
@@ -124,7 +120,7 @@ function printReceipt() {
 
       <footer class="dt-safe-bottom grid grid-cols-2 gap-2 border-t border-line px-3 pt-3 print-hide sm:grid-cols-2 sm:px-5 sm:pb-4">
         <button type="button" class="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-line px-4 text-[13px] font-semibold text-ink" @click="printReceipt">
-          <span class="material-symbols-outlined text-[20px]">print</span>Cetak di halaman baru
+          <span class="material-symbols-outlined text-[20px]">print</span>Cetak struk
         </button>
         <button type="button" class="dt-primary-btn sm:rounded-xl" @click="emit('new')">
           <span class="material-symbols-outlined text-[20px]">add</span>Pesanan baru
@@ -140,19 +136,31 @@ function printReceipt() {
 }
 
 @media print {
-  .dt-sheet,
-  .dt-sheet-panel {
-    position: static !important;
-    display: block !important;
-    max-height: none !important;
-    overflow: visible !important;
-    background: #fff !important;
-    box-shadow: none !important;
+  @page {
+    size: 58mm auto;
+    margin: 0;
   }
-  .print-hide {
-    display: none !important;
+
+  :global(body) {
+    margin: 0 !important;
   }
+
+  :global(body) * {
+    visibility: hidden !important;
+  }
+
+  .receipt,
+  .receipt * {
+    visibility: visible !important;
+  }
+
   .receipt {
+    position: absolute !important;
+    top: 0;
+    left: 0;
+    width: 58mm !important;
+    max-width: 58mm !important;
+    margin: 0 !important;
     box-shadow: none !important;
   }
 }

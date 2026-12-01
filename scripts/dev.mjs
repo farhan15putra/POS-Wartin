@@ -1,12 +1,11 @@
 import { spawn } from 'node:child_process'
 
-const isWindows = process.platform === 'win32'
 const children = []
 
 function start(name, command, args) {
   const child = spawn(command, args, {
     stdio: 'inherit',
-    shell: isWindows,
+    shell: false,
     cwd: process.cwd(),
   })
   child.on('exit', (code) => {
@@ -17,7 +16,7 @@ function start(name, command, args) {
 }
 
 start('api', process.execPath, ['server/index.js'])
-start('web', isWindows ? 'npx.cmd' : 'npx', ['vite'])
+start('web', process.execPath, ['node_modules/vite/bin/vite.js'])
 
 function shutdown() {
   for (const child of children) child.kill()
