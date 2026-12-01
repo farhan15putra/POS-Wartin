@@ -7,7 +7,8 @@ import { api, backendOnline } from '../lib/api'
 import { loadRemoteData } from '../lib/sync'
 import { ROLE_INFO, ROLE_LABELS } from '../lib/roles'
 import { theme, toggleTheme } from '../lib/theme'
-import logoWithBg from '../assets/with-bg.webp'
+import logo from '../assets/without-bg.webp'
+import loginSplash from '../assets/login-splash.png'
 
 const accounts = {
   admin: { name: 'Admin', role: 'admin', roleLabel: 'Admin', initials: 'AD', terminal: 'Terminal Admin' },
@@ -58,66 +59,67 @@ async function submit() {
 </script>
 
 <template>
-  <main class="flex min-h-[100dvh] items-center justify-center bg-paper px-4 py-[calc(24px+env(safe-area-inset-top,0px))] pb-[calc(24px+env(safe-area-inset-bottom,0px))]">
-    <div class="w-full max-w-[420px]">
-      <section class="dt-card overflow-hidden">
-        <header class="flex items-center gap-3 border-b border-line px-4 py-3">
-          <img :src="logoWithBg" :alt="store.name" class="h-10 w-auto rounded-lg bg-sheet p-1" />
-          <div class="min-w-0 flex-1">
-            <p class="text-[11px] text-muted">Terminal kasir</p>
-            <h1 class="truncate text-[16px] font-bold text-ink">Masuk ke {{ store.name }}</h1>
-          </div>
-          <button type="button" class="dt-icon-btn shrink-0" :aria-label="theme === 'dark' ? 'Gunakan tema terang' : 'Gunakan tema gelap'" @click="toggleTheme">
+  <main class="flex min-h-[100dvh] items-center justify-center bg-canvas p-3 sm:p-4 md:p-6">
+    <div class="grid w-full max-w-[1400px] overflow-hidden rounded-2xl border border-line bg-sheet shadow-xl md:min-h-[calc(100dvh-3rem)] md:grid-cols-[0.92fr_1.08fr] md:rounded-[28px]">
+      <aside class="relative hidden min-h-full overflow-hidden bg-sidebar md:block">
+        <img :src="loginSplash" alt="Maskot SOKIN WARTIN di kedai kopi" class="absolute inset-0 h-full w-full object-cover object-center" />
+        <div class="absolute inset-0 bg-black/10" aria-hidden="true"></div>
+      </aside>
+
+      <section class="flex min-w-0 flex-col bg-sheet px-5 py-5 sm:px-10 sm:py-8 md:px-16 md:py-12 lg:px-24">
+        <header class="flex items-center justify-between gap-4">
+          <img :src="logo" alt="SOKIN WARTIN" class="h-auto w-32 md:hidden" />
+          <span class="hidden md:block"></span>
+          <button type="button" class="dt-icon-btn" :aria-label="theme === 'dark' ? 'Gunakan tema terang' : 'Gunakan tema gelap'" @click="toggleTheme">
             <span class="material-symbols-outlined text-[20px]">{{ theme === 'dark' ? 'light_mode' : 'dark_mode' }}</span>
           </button>
-          <span class="h-9 w-1 shrink-0 rounded-full bg-leaf" aria-hidden="true"></span>
         </header>
 
-        <div class="p-4">
-          <p class="text-[12px] text-muted">Pilih peran untuk mengisi akun demo.</p>
-          <div role="group" aria-label="Pilih peran" class="mt-3 grid grid-cols-3 gap-2">
+        <div class="mx-auto flex w-full max-w-[420px] flex-1 flex-col justify-center py-8 md:py-12">
+          <div>
+            <p class="text-[12px] font-semibold text-leaf">Terminal kasir</p>
+            <h1 class="mt-2 font-display text-[28px] font-extrabold leading-tight tracking-[-0.03em] text-ink">Masuk ke akun</h1>
+            <p class="mt-2 text-[13px] leading-relaxed text-muted">Gunakan akun operasional untuk membuka WARTIN POS.</p>
+          </div>
+
+          <div role="group" aria-label="Pilih peran" class="mt-7 grid grid-cols-3 gap-2">
             <button
               v-for="card in roleCards"
               :key="card.role"
               type="button"
-              class="flex min-h-[62px] flex-col items-center justify-center gap-1 rounded-xl border px-1 transition-colors"
-              :class="selectedRole === card.role ? 'border-leaf bg-leaf-soft text-leaf' : 'border-line bg-paper text-muted'"
+              class="flex min-h-11 items-center justify-center gap-1.5 rounded-lg border px-2 text-[11px] font-bold transition-colors"
+              :class="selectedRole === card.role ? 'border-leaf bg-leaf-soft text-leaf' : 'border-line bg-sheet text-muted'"
               :aria-pressed="selectedRole === card.role"
               @click="selectRole(card.role)"
             >
-              <span class="material-symbols-outlined text-[20px]">{{ card.icon }}</span>
-              <span class="truncate text-[11px] font-bold">{{ card.label }}</span>
+              <span class="material-symbols-outlined text-[17px]">{{ card.icon }}</span>
+              <span class="truncate">{{ card.label }}</span>
             </button>
           </div>
-          <p class="mt-2 text-[11px] text-muted">{{ ROLE_INFO[selectedRole].description }}</p>
 
-          <form class="mt-4 space-y-3" @submit.prevent="submit">
+          <form class="mt-6 space-y-4" @submit.prevent="submit">
             <label class="block">
-              <span class="mb-1 block text-[12px] font-semibold text-ink">Username</span>
-              <span class="relative flex items-center">
-                <span class="material-symbols-outlined pointer-events-none absolute left-3 text-[20px] text-muted">person</span>
-                <input
-                  id="username-mobile"
-                  v-model="username"
-                  type="text"
-                  autocomplete="username"
-                  placeholder="admin, kasir, atau staf-gudang"
-                  class="h-12 w-full rounded-xl border border-line bg-paper pl-10 pr-3 text-[14px] text-ink placeholder:text-muted focus:border-leaf focus:outline-none"
-                />
-              </span>
+              <span class="mb-1.5 block text-[12px] font-semibold text-ink">Username</span>
+              <input
+                id="username-mobile"
+                v-model="username"
+                type="text"
+                autocomplete="username"
+                placeholder="Masukkan username"
+                class="h-12 w-full rounded-lg border border-line bg-sheet px-3 text-[14px] text-ink placeholder:text-muted focus:border-leaf focus:outline-none"
+              />
             </label>
 
             <label class="block">
-              <span class="mb-1 block text-[12px] font-semibold text-ink">Password</span>
+              <span class="mb-1.5 block text-[12px] font-semibold text-ink">Password</span>
               <span class="relative flex items-center">
-                <span class="material-symbols-outlined pointer-events-none absolute left-3 text-[20px] text-muted">lock</span>
                 <input
                   id="password-mobile"
                   v-model="password"
                   :type="showPass ? 'text' : 'password'"
                   autocomplete="current-password"
                   placeholder="Masukkan kata sandi"
-                  class="h-12 w-full rounded-xl border bg-paper pl-10 pr-12 text-[14px] text-ink placeholder:text-muted focus:outline-none"
+                  class="h-12 w-full rounded-lg border bg-sheet px-3 pr-12 text-[14px] text-ink placeholder:text-muted focus:outline-none"
                   :class="error ? 'border-chili' : 'border-line focus:border-leaf'"
                 />
                 <button type="button" class="absolute right-0 flex h-12 w-12 items-center justify-center text-muted" aria-label="Tampilkan atau sembunyikan kata sandi" @click="showPass = !showPass">
@@ -126,23 +128,24 @@ async function submit() {
               </span>
             </label>
 
-            <p v-if="error" class="rounded-xl border border-chili/20 bg-chili-soft px-3 py-2 text-[12px] font-semibold text-chili" role="alert">{{ error }}</p>
+            <p v-if="error" class="rounded-lg border border-chili/20 bg-chili-soft px-3 py-2.5 text-[12px] font-semibold text-chili" role="alert">{{ error }}</p>
 
-            <div class="flex items-center justify-between gap-2">
-              <label class="flex min-h-[44px] cursor-pointer items-center gap-2">
-                <input v-model="remember" type="checkbox" class="h-5 w-5 accent-leaf" />
+            <div class="flex items-center justify-between gap-3">
+              <label class="flex min-h-11 cursor-pointer items-center gap-2">
+                <input v-model="remember" type="checkbox" class="h-4 w-4 accent-leaf" />
                 <span class="text-[12px] text-muted">Ingat perangkat ini</span>
               </label>
-              <button type="button" class="min-h-[44px] px-1 text-[12px] font-bold text-leaf" @click="navigate('lupa-password')">Lupa password?</button>
+              <button type="button" class="min-h-11 px-1 text-[12px] font-bold text-leaf" @click="navigate('lupa-password')">Lupa password?</button>
             </div>
 
-            <button type="submit" class="dt-primary-btn h-[50px] w-full text-[15px]">Masuk</button>
+            <button type="submit" class="dt-primary-btn h-12 w-full rounded-lg text-[14px]">Masuk ke WARTIN POS</button>
           </form>
 
-          <p class="mt-4 border-t border-line pt-3 text-[11px] text-muted">Kata sandi demo: <span class="font-semibold text-ink">wartin123</span>. Ganti setelah masuk.</p>
+          <p class="mt-7 border-t border-line pt-4 text-[11px] leading-relaxed text-muted">Akun demo memakai password <span class="font-bold text-ink">wartin123</span>. Ganti setelah masuk.</p>
         </div>
+
+        <p class="text-center text-[11px] text-muted md:text-left">© 2026 {{ store.name }}, {{ store.address }}</p>
       </section>
-      <p class="mt-3 text-center text-[11px] text-muted">© 2026 {{ store.name }}, {{ store.address }}</p>
     </div>
   </main>
 </template>

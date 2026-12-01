@@ -43,15 +43,16 @@ menang atas definisi `@theme`.
 
 | Token | Light | Dark | Peran |
 |---|---|---|---|
-| `--color-paper` | `#F3F4EC` | `#111D19` | Latar utama, kertas nota |
-| `--color-sheet` | `#FFFFFF` | `#1A2A23` | Kartu, sheet, input |
-| `--color-ink` | `#17332C` | `#EAF1E7` | Teks dan garis |
-| `--color-leaf` | `#1E6B4F` | `#4FAE82` | Aksi utama, konfirmasi, sukses |
-| `--color-saffron` | `#E8A722` | `#F0B94A` | Kupon, promo, sorotan |
-| `--color-chili` | `#C43B24` | `#F07A63` | Error, batal, stok habis |
+| `--color-canvas` | `#F1F2F0` | `#181614` | Latar paling belakang |
+| `--color-paper` | `#FAF7F5` | `#21150F` | Latar utama, kertas nota |
+| `--color-sheet` | `#FFFFFF` | `#2C1B13` | Kartu, sheet, input |
+| `--color-ink` | `#32160B` | `#FFFAF3` | Teks dan garis |
+| `--color-leaf` | `#F26A13` | `#F6A45F` | Aksi utama, konfirmasi, sukses |
+| `--color-saffron` | `#F5A623` | `#F5BD52` | Kupon, promo, sorotan |
+| `--color-chili` | `#B42318` | `#F07A63` | Error, batal, stok habis |
 
-Turunan: `--color-line` = tinta 12%, `--color-muted` = tinta 62%,
-`--color-leaf-soft` = daun 10%, `--color-saffron-soft` = kunyit 14%,
+Turunan: `--color-line` = tinta 14%, `--color-muted` = tinta 66%,
+`--color-leaf-soft` = orange 10%, `--color-saffron-soft` = amber 16%,
 `--color-chili-soft` = cabe 10%. Kontras teks terhadap latar minimum 4.5:1.
 
 Semua token turunan **harus** didefinisikan di dalam `@theme`, bukan hanya di

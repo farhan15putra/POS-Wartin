@@ -44,7 +44,7 @@ async function save() {
       <p class="mt-0.5 text-[12px] text-muted md:text-body-md">Identitas akun dan kata sandi.</p>
     </header>
 
-    <section class="dt-card mt-3 max-w-2xl p-3 md:p-6">
+    <section class="dt-card mt-3 p-3 md:p-6">
       <div class="flex items-center gap-3">
         <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-leaf-soft text-[16px] font-extrabold text-leaf">{{ user?.initials }}</span>
         <span class="min-w-0">
@@ -60,7 +60,7 @@ async function save() {
       </div>
     </section>
 
-    <form class="dt-card mt-3 max-w-2xl p-3 md:p-6" @submit.prevent="save">
+    <form class="dt-card mt-3 p-3 md:p-6" @submit.prevent="save">
       <h2 class="text-[14px] font-bold text-ink">Ganti kata sandi</h2>
       <p class="mt-0.5 text-[11px] text-muted">Setelah berhasil, sesi ini berakhir dan Anda diminta masuk lagi.</p>
       <label class="mt-3 block">

@@ -56,7 +56,7 @@ async function save() {
       <p class="mt-0.5 text-[12px] text-muted md:text-body-md">Identitas toko yang tampil di kasir, login, dan struk.</p>
     </header>
 
-    <form class="dt-card mt-3 max-w-2xl p-3 md:p-6" @submit.prevent="save">
+    <form class="dt-card mt-3 p-3 md:p-6" @submit.prevent="save">
       <label v-for="field in fields" :key="field.key" class="mb-3 block last:mb-0">
         <span class="mb-1 block text-[12px] font-semibold text-ink">{{ field.label }}</span>
         <input v-model="form[field.key]" type="text" class="h-12 w-full rounded-xl border border-line bg-paper px-3 text-[14px] text-ink focus:outline-none" />
@@ -70,7 +70,7 @@ async function save() {
       </button>
     </form>
 
-    <section class="dt-card mt-3 max-w-2xl p-3 md:p-6">
+    <section class="dt-card mt-3 p-3 md:p-6">
       <h2 class="text-[13px] font-bold text-ink">Pratinjau struk</h2>
       <p class="mt-1 font-mono text-[11px] text-muted">*** {{ form.store_name }} {{ form.store_badge }} ***</p>
       <p class="font-mono text-[11px] text-muted">{{ form.store_address }}</p>

@@ -6,7 +6,8 @@
 @theme {
   /* Toast Club reference: espresso brown, toast orange, cream, restrained yellow. */
   /* Neutral surfaces keep app clean; brand color stays in actions and emphasis. */
-  --color-surface: #ffffff;
+  --color-surface: #faf7f5;
+  --color-canvas: #f1f2f0;
   --color-surface-dim: #e7e7e7;
   --color-surface-bright: #ffffff;
   --color-surface-variant: #f7f7f7;
@@ -54,21 +55,21 @@
   --color-background: #ffffff;
   --color-on-background: #2c160b;
 
-  /* "Nota Warung" — mobile design tokens. Desktop colors above stay untouched. */
-  --color-paper: #f3f4ec;
+  /* "Nota Warung" mobile tokens use shared Toast Club brand colors. */
+  --color-paper: #faf7f5;
   --color-sheet: #ffffff;
-  --color-ink: #17332c;
-  --color-leaf: #1e6b4f;
-  --color-saffron: #e8a722;
-  --color-chili: #c43b24;
-  --color-on-leaf: #ffffff;
-  --color-on-saffron: #17332c;
+  --color-ink: #32160b;
+  --color-leaf: #f26a13;
+  --color-saffron: #f5a623;
+  --color-chili: #b42318;
+  --color-on-leaf: #32160b;
+  --color-on-saffron: #32160b;
   --color-on-chili: #ffffff;
-  --color-line: rgb(23 51 44 / 12%);
-  --color-muted: rgb(23 51 44 / 62%);
-  --color-leaf-soft: rgb(30 107 79 / 10%);
-  --color-saffron-soft: rgb(232 167 34 / 14%);
-  --color-chili-soft: rgb(196 59 36 / 10%);
+  --color-line: rgb(50 22 11 / 14%);
+  --color-muted: rgb(50 22 11 / 66%);
+  --color-leaf-soft: rgb(242 106 19 / 10%);
+  --color-saffron-soft: rgb(245 166 35 / 16%);
+  --color-chili-soft: rgb(180 35 24 / 10%);
 
   /* Sidebar has its own tokens so theme overrides never hide its labels. */
   --color-sidebar: #32160b;
@@ -122,51 +123,52 @@
 /* Unlayered so these win over @theme's layered defaults. */
 :root {
   color-scheme: light;
-  --dt-shadow: 0 1px 0 rgb(23 51 44 / 6%);
+  --dt-shadow: 0 1px 0 rgb(50 22 11 / 6%);
 }
 
 :root[data-theme='dark'] {
     color-scheme: dark;
-    --color-paper: #111d19;
-    --color-sheet: #1a2a23;
-    --color-ink: #eaf1e7;
-    --color-leaf: #4fae82;
-    --color-saffron: #f0b94a;
+    --color-canvas: #181614;
+    --color-paper: #21150f;
+    --color-sheet: #2c1b13;
+    --color-ink: #fffaf3;
+    --color-leaf: #f6a45f;
+    --color-saffron: #f5bd52;
     --color-chili: #f07a63;
-    --color-on-leaf: #10231b;
-    --color-on-saffron: #17332c;
-    --color-on-chili: #1b0d09;
-    --color-line: rgb(234 241 231 / 16%);
-    --color-muted: rgb(234 241 231 / 66%);
-    --color-leaf-soft: rgb(79 174 130 / 14%);
-    --color-saffron-soft: rgb(240 185 74 / 16%);
+    --color-on-leaf: #32160b;
+    --color-on-saffron: #32160b;
+    --color-on-chili: #32160b;
+    --color-line: rgb(255 250 243 / 18%);
+    --color-muted: rgb(255 250 243 / 68%);
+    --color-leaf-soft: rgb(246 164 95 / 14%);
+    --color-saffron-soft: rgb(245 189 82 / 16%);
     --color-chili-soft: rgb(240 122 99 / 14%);
-    --color-sidebar: #16231e;
-    --color-on-sidebar: #eaf1e7;
-    --color-sidebar-muted: #b9c7bd;
-    --color-sidebar-active: #4fae82;
-    --color-on-sidebar-active: #10231b;
+    --color-sidebar: #32160b;
+    --color-on-sidebar: #fffaf3;
+    --color-sidebar-muted: #f9d9ad;
+    --color-sidebar-active: #f26a13;
+    --color-on-sidebar-active: #32160b;
 
-    /* Legacy desktop tokens follow the same dark palette. */
-    --color-surface: #111d19;
-    --color-surface-bright: #16231e;
-    --color-surface-variant: #16231e;
-    --color-surface-container-lowest: #1a2a23;
-    --color-surface-container-low: #16231e;
-    --color-surface-container: #1c2c25;
-    --color-surface-container-high: #26382f;
-    --color-surface-container-highest: #30453a;
-    --color-on-surface: #eaf1e7;
-    --color-on-surface-variant: #b9c7bd;
-    --color-outline: #829287;
-    --color-outline-variant: #36483e;
-    --color-primary: #eaf1e7;
-    --color-on-primary: #10231b;
-    --color-primary-container: #1e6b4f;
-    --color-on-primary-container: #eaf1e7;
-    --color-inverse-surface: #eaf1e7;
-    --color-inverse-on-surface: #10231b;
-    --dt-shadow: 0 1px 0 rgb(0 0 0 / 20%);
+    /* Legacy desktop tokens follow same brand palette. */
+    --color-surface: #21150f;
+    --color-surface-bright: #321f15;
+    --color-surface-variant: #2c1b13;
+    --color-surface-container-lowest: #2c1b13;
+    --color-surface-container-low: #321f15;
+    --color-surface-container: #3a2519;
+    --color-surface-container-high: #4b3021;
+    --color-surface-container-highest: #5a3a27;
+    --color-on-surface: #fffaf3;
+    --color-on-surface-variant: #e5d6c8;
+    --color-outline: #c7ad9a;
+    --color-outline-variant: #684a36;
+    --color-primary: #fffaf3;
+    --color-on-primary: #32160b;
+    --color-primary-container: #f26a13;
+    --color-on-primary-container: #32160b;
+    --color-inverse-surface: #fffaf3;
+    --color-inverse-on-surface: #32160b;
+    --dt-shadow: 0 1px 0 rgb(0 0 0 / 24%);
 }
 
 @layer base {
@@ -415,7 +417,7 @@
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    background: rgb(23 51 44 / 45%);
+    background: rgb(50 22 11 / 45%);
   }
   .dt-flash::after {
     position: absolute;

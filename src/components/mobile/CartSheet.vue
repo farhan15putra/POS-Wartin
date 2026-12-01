@@ -64,8 +64,8 @@ const note = computed({
           <span class="text-[12px] font-semibold text-leaf">Tukar</span>
         </button>
         <label v-else class="dt-card flex flex-col gap-1 px-3 py-2">
-          <span class="text-[11px] text-muted">Nama pelanggan (opsional)</span>
-          <input v-model="customerName" type="text" placeholder="Contoh: Andi" class="h-11 w-full bg-transparent text-[14px] text-ink focus:outline-none" />
+          <span class="text-[11px] text-muted">Nama pelanggan <span class="text-chili">*</span></span>
+          <input v-model="customerName" type="text" required aria-required="true" placeholder="Contoh: Andi" class="h-11 w-full bg-transparent text-[14px] text-ink focus:outline-none" />
         </label>
 
         <p v-if="!cart.length" class="dt-card flex flex-col items-center gap-2 px-4 py-8 text-center">
@@ -139,6 +139,7 @@ const note = computed({
           <strong class="dt-num text-[30px] font-extrabold leading-none text-leaf">{{ formatCurrency(total) }}</strong>
         </div>
         <p v-if="needsTable && cart.length" class="pt-1 text-[12px] font-semibold text-chili">Pilih meja dulu sebelum membayar.</p>
+        <p v-else-if="orderType === 'take-away' && cart.length && !customerName.trim()" class="pt-1 text-[12px] font-semibold text-chili">Isi nama pelanggan sebelum membayar.</p>
         <button type="button" class="dt-primary-btn mt-2 w-full" :disabled="!cart.length || needsTable" @click="emit('pay')">
           <span class="material-symbols-outlined text-[20px]">shopping_cart_checkout</span>
           Bayar {{ formatCurrency(total) }}

@@ -198,6 +198,10 @@ function openPayment() {
     showToast('Pilih meja dulu sebelum membayar')
     return
   }
+  if (orderType.value === 'take-away' && !customerName.value.trim()) {
+    showToast('Isi nama pelanggan untuk Take Away')
+    return
+  }
   cashReceived.value = ''
   showCart.value = false
   showPayment.value = true
@@ -320,10 +324,10 @@ function newTransaction() {
                 <button type="button" class="flex h-11 w-11 items-center justify-center rounded-lg bg-secondary-container text-on-secondary-fixed transition-colors hover:brightness-105" aria-label="Tambah" @click="pick(item)"><span class="material-symbols-outlined text-[18px]">add</span></button>
               </div>
               <div v-else class="mt-1 flex min-h-[44px] items-center justify-between gap-2">
-                <p class="numeric min-w-0 truncate text-label-md font-semibold text-primary">
-                  <span v-if="item.promoPercent" class="mr-1 text-label-sm text-on-surface-variant line-through">{{ formatCurrency(item.price) }}</span>
-                  {{ formatCurrency(basePrice(item)) }}
-                </p>
+                <div class="min-w-0 flex-1 leading-tight">
+                  <span v-if="item.promoPercent" class="numeric block whitespace-nowrap text-label-sm text-on-surface-variant line-through">{{ formatCurrency(item.price) }}</span>
+                  <p class="numeric whitespace-nowrap text-label-md font-semibold text-primary">{{ formatCurrency(basePrice(item)) }}</p>
+                </div>
                 <button type="button" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-secondary-container text-on-secondary-fixed transition-colors hover:brightness-105 active:scale-[0.96]" :aria-label="`Tambah ${item.name}`" @click="pick(item)">
                   <span class="material-symbols-outlined text-[20px]">add</span>
                 </button>
@@ -353,8 +357,8 @@ function newTransaction() {
       </div>
 
       <label v-if="orderType === 'take-away'" class="flex flex-col gap-1.5">
-        <span class="text-label-sm text-on-surface-variant">Nama pelanggan (opsional)</span>
-        <input v-model="customerName" type="text" placeholder="Contoh: Andi" class="h-11 w-full rounded-xl bg-surface-container-low px-4 text-body-md focus:outline-none focus:ring-2 focus:ring-primary/20" />
+        <span class="text-label-sm text-on-surface-variant">Nama pelanggan <span class="text-error">*</span></span>
+        <input v-model="customerName" type="text" required aria-required="true" placeholder="Contoh: Andi" class="h-11 w-full rounded-xl bg-surface-container-low px-4 text-body-md focus:outline-none focus:ring-2 focus:ring-primary/20" />
       </label>
 
       <div v-if="cart.length" class="flex items-center justify-between text-label-sm text-on-surface-variant">
@@ -412,6 +416,7 @@ function newTransaction() {
         </div>
 
         <p v-if="needsTable && cart.length" class="mt-1 text-label-sm font-medium text-error">Pilih meja dulu sebelum membayar.</p>
+        <p v-else-if="orderType === 'take-away' && cart.length && !customerName.trim()" class="mt-1 text-label-sm font-medium text-error">Isi nama pelanggan sebelum membayar.</p>
         <button type="button" class="mt-2 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-secondary-container text-label-md font-semibold text-on-secondary-fixed transition-colors hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50 xl:mt-1" :disabled="!cart.length || needsTable" @click="openPayment">
           <span class="material-symbols-outlined text-[20px]">shopping_cart_checkout</span>Bayar {{ formatCurrency(total) }}
         </button>
@@ -512,9 +517,12 @@ function newTransaction() {
           <span class="block min-h-[40px] px-2.5 pt-2 text-[13px] font-semibold leading-tight text-ink line-clamp-2">{{ item.name }}</span>
         </button>
         <div class="flex min-h-[52px] items-center justify-between gap-1 px-2.5 pb-2.5 pt-1">
-          <p class="dt-num min-w-0 truncate text-[15px] font-extrabold text-leaf">{{ formatCurrency(basePrice(item)) }}</p>
-          <span v-if="!inStock(item)" class="rounded-lg bg-chili-soft px-2 py-1 text-[10px] font-bold uppercase text-chili">Habis</span>
-          <div v-else-if="inCart(item.id)" class="flex items-center rounded-xl bg-leaf-soft p-0.5">
+          <div class="min-w-0 flex-1 leading-tight">
+            <span v-if="item.promoPercent" class="dt-num block whitespace-nowrap text-[11px] text-muted line-through">{{ formatCurrency(item.price) }}</span>
+            <p class="dt-num whitespace-nowrap text-[15px] font-extrabold text-leaf">{{ formatCurrency(basePrice(item)) }}</p>
+          </div>
+          <span v-if="!inStock(item)" class="shrink-0 rounded-lg bg-chili-soft px-2 py-1 text-[10px] font-bold uppercase text-chili">Habis</span>
+          <div v-else-if="inCart(item.id)" class="flex shrink-0 items-center rounded-xl bg-leaf-soft p-0.5">
             <button type="button" class="dt-icon-btn" aria-label="Kurangi" @click="decItem(item)"><span class="material-symbols-outlined text-[18px]">remove</span></button>
             <span class="dt-num w-6 text-center text-[13px] font-extrabold text-ink">{{ inCart(item.id) }}</span>
             <button type="button" class="dt-icon-btn text-leaf" aria-label="Tambah" @click="pick(item)"><span class="material-symbols-outlined text-[18px]">add</span></button>
