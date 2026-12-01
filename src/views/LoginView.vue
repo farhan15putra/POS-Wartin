@@ -59,14 +59,14 @@ async function submit() {
 </script>
 
 <template>
-  <main class="flex min-h-[100dvh] items-center justify-center bg-canvas p-3 sm:p-4 md:p-6">
-    <div class="grid w-full max-w-[1400px] overflow-hidden rounded-2xl border border-line bg-sheet shadow-xl md:min-h-[calc(100dvh-3rem)] md:grid-cols-[0.92fr_1.08fr] md:rounded-[28px]">
+  <main class="flex min-h-[100dvh] items-center justify-center bg-canvas p-3 sm:p-4 md:p-5">
+    <div class="grid w-full max-w-[1280px] overflow-hidden rounded-2xl border border-line bg-sheet shadow-xl md:min-h-[calc(100dvh-2.5rem)] md:grid-cols-[0.92fr_1.08fr] md:rounded-[28px]">
       <aside class="relative hidden min-h-full overflow-hidden bg-sidebar md:block">
         <img :src="loginSplash" alt="Maskot SOKIN WARTIN di kedai kopi" class="absolute inset-0 h-full w-full object-cover object-center" />
         <div class="absolute inset-0 bg-black/10" aria-hidden="true"></div>
       </aside>
 
-      <section class="flex min-w-0 flex-col bg-sheet px-5 py-5 sm:px-10 sm:py-8 md:px-16 md:py-12 lg:px-24">
+      <section class="flex min-w-0 flex-col bg-sheet px-5 py-4 sm:px-10 sm:py-6 md:px-14 md:py-8 lg:px-20">
         <header class="flex items-center justify-between gap-4">
           <img :src="logo" alt="SOKIN WARTIN" class="h-auto w-32 md:hidden" />
           <span class="hidden md:block"></span>
