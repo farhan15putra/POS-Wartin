@@ -2,7 +2,7 @@
 import { computed, reactive, ref } from 'vue'
 import { categories, menuItems } from '../mocks/data'
 import { formatCurrency } from '../lib/format'
-import { canEdit, showToast, user as sessionUser } from '../lib/store'
+import { basePrice, canEdit, showToast, user as sessionUser } from '../lib/store'
 import { syncAvailability, syncCollection } from '../lib/sync'
 import ConfirmDialog from '../components/ui/ConfirmDialog.vue'
 import SelectField from '../components/ui/SelectField.vue'
@@ -198,7 +198,7 @@ function removeItem() {
               </td>
               <td class="px-3 py-3 text-body-md text-on-surface-variant">{{ catLabel(item.category) }}</td>
               <td class="numeric px-3 py-3 text-right text-label-numeric-md text-primary">
-                <span v-if="item.promo" class="mr-1 text-label-sm text-on-surface-variant line-through">{{ formatCurrency(item.price) }}</span>{{ formatCurrency(item.promo ? Math.round(item.price * (1 - item.promo / 100)) : item.price) }}
+                <span v-if="item.promo" class="mr-1 text-label-sm text-on-surface-variant line-through">{{ formatCurrency(item.price) }}</span>{{ formatCurrency(basePrice(item)) }}
               </td>
               <td class="px-3 py-3">
                 <span class="inline-flex items-center gap-1.5 text-label-md font-medium" :class="item.available ? 'text-secondary' : 'text-error'">
@@ -271,7 +271,8 @@ function removeItem() {
         <div class="min-w-0 flex-1">
           <p class="truncate text-[14px] font-bold text-ink">{{ item.name }}</p>
           <p class="truncate text-[11px] text-muted">{{ item.sku }}, {{ catLabel(item.category) }}</p>
-          <p class="dt-num text-[13px] font-extrabold text-leaf">{{ formatCurrency(item.promo ? Math.round(item.price * (1 - item.promo / 100)) : item.price) }}</p>
+          <p v-if="item.promo" class="dt-num text-[12px] text-muted line-through">{{ formatCurrency(item.price) }}</p>
+          <p class="dt-num text-[13px] font-extrabold text-leaf">{{ formatCurrency(basePrice(item)) }}</p>
         </div>
         <div class="flex shrink-0 flex-col items-end gap-1">
           <button

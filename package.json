@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "test": "node scripts/check-pos.mjs && node scripts/check-server.mjs",
     "dev": "vite",
     "api": "node server/index.js",
     "dev:full": "node scripts/dev.mjs",

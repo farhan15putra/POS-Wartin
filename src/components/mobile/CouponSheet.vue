@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { formatCurrency } from '../../lib/format'
 import { cart } from '../../lib/store'
+import { isPromoActive } from '../../lib/pos-rules'
 
 const props = defineProps({
   discounts: { type: Array, required: true },
@@ -11,7 +12,7 @@ const props = defineProps({
 const emit = defineEmits(['close', 'select', 'code', 'remove'])
 
 const code = ref('')
-const active = computed(() => props.discounts.filter((item) => item.active))
+const active = computed(() => props.discounts.filter((item) => isPromoActive(item)))
 
 const valueLabel = (item) => item.type === 'percent' ? `${item.value}%` : formatCurrency(item.value)
 const eligible = (item) => !item.min || props.menuTotal >= item.min

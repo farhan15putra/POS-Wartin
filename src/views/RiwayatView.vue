@@ -3,24 +3,28 @@ import { computed, ref } from 'vue'
 import { transactions } from '../mocks/data'
 import { formatCurrency } from '../lib/format'
 import { showToast } from '../lib/store'
-import { syncStatus } from '../lib/sync'
-import { api } from '../lib/api'
+import { loadReceipt, syncStatus } from '../lib/sync'
+import { dateKey } from '../lib/pos-rules'
 import ReceiptModal from '../components/pos/ReceiptModal.vue'
 
-const rows = ref(transactions.map((t) => ({ ...t })))
+const rows = computed(() => transactions)
 const search = ref('')
 const statusFilter = ref('semua')
 const detail = ref(null)
 const receipt = ref(null)
 const voidReason = ref('')
+const period = ref('today')
+const startDate = ref(dateKey())
+const endDate = ref(dateKey())
+const loadingReceipt = ref(false)
 
 async function openReceipt(id) {
+  if (loadingReceipt.value) return
+  loadingReceipt.value = true
   try {
-    const result = await api.transactionReceipt(id)
-    receipt.value = result.receipt
-  } catch {
-    showToast('Struk tidak ditemukan')
-  }
+    receipt.value = await loadReceipt(id)
+  } catch (error) { showToast(error.message) }
+  finally { loadingReceipt.value = false }
 }
 
 const statusMeta = {
@@ -45,17 +49,27 @@ const filters = [
   { id: 'batal', label: 'Dibatalkan' },
 ]
 
-const filtered = computed(() => rows.value.filter((t) => {
+const periodRows = computed(() => {
+  const today = dateKey()
+  const week = dateKey(new Date(Date.now() - 6 * 86400000))
+  return rows.value.filter((t) => {
+    const date = dateKey(t.date)
+    if (period.value === 'all') return true
+    if (period.value === 'custom') return date && (!startDate.value || date >= startDate.value) && (!endDate.value || date <= endDate.value)
+    return date >= (period.value === 'week' ? week : today) && date <= today
+  })
+})
+const filtered = computed(() => periodRows.value.filter((t) => {
   const okStatus = statusFilter.value === 'semua' || statusKey(t.status) === statusFilter.value
   return okStatus && t.id.toLowerCase().includes(search.value.toLowerCase())
 }))
 const summary = computed(() => {
-  const lunas = rows.value.filter((t) => t.status === 'Lunas')
+  const lunas = periodRows.value.filter((t) => t.status === 'Lunas')
   return {
     lunas: lunas.length,
     revenue: lunas.reduce((s, t) => s + t.total, 0),
-    unpaid: rows.value.filter((t) => t.status === 'Belum Lunas').length,
-    canceled: rows.value.filter((t) => t.status === 'Dibatalkan').length,
+    unpaid: periodRows.value.filter((t) => t.status === 'Belum Lunas').length,
+    canceled: periodRows.value.filter((t) => t.status === 'Dibatalkan').length,
   }
 })
 
@@ -76,6 +90,15 @@ function markPaid() {
 </script>
 
 <template>
+  <div class="mb-3 flex flex-wrap gap-2 px-3 pt-3 md:px-0" role="group" aria-label="Periode transaksi">
+    <button v-for="option in [['today', 'Hari ini'], ['week', '7 hari'], ['custom', 'Rentang tanggal'], ['all', 'Semua tanggal']]" :key="option[0]" type="button" class="dt-chip min-h-11" :class="{ 'is-active': period === option[0] }" :aria-pressed="period === option[0]" @click="period = option[0]">{{ option[1] }}</button>
+    <div v-if="period === 'custom'" class="flex w-full flex-wrap gap-3">
+      <label class="min-w-0 text-label-sm text-on-surface">Dari tanggal<input v-model="startDate" type="date" :max="endDate || undefined" class="block min-h-11 max-w-full rounded-lg border border-line bg-sheet px-3 text-ink" /></label>
+      <label class="min-w-0 text-label-sm text-on-surface">Sampai tanggal<input v-model="endDate" type="date" :min="startDate || undefined" class="block min-h-11 max-w-full rounded-lg border border-line bg-sheet px-3 text-ink" /></label>
+      <p v-if="startDate && endDate && startDate > endDate" class="w-full text-error" role="alert">Tanggal akhir harus sesudah tanggal awal.</p>
+    </div>
+  </div>
+  <p v-if="loadingReceipt" class="px-3 text-body-md text-on-surface-variant" role="status">Memuat struk...</p>
   <!-- Desktop riwayat (tabel dipertahankan) -->
   <div class="hidden md:block">
   <div class="flex flex-col gap-4">

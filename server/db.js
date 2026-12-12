@@ -6,7 +6,7 @@ import initSqlJs from 'sql.js'
 
 const require = createRequire(import.meta.url)
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const dataDir = path.join(root, 'data')
+const dataDir = process.env.WARTIN_DATA_DIR || path.join(root, 'data')
 const dbFile = path.join(dataDir, 'wartin.sqlite')
 const backupDir = path.join(dataDir, 'backups')
 const wasmPath = require.resolve('sql.js/dist/sql-wasm.wasm')

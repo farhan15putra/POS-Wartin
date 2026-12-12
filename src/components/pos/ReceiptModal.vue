@@ -1,8 +1,12 @@
 <script setup>
+import { onMounted, onUnmounted } from 'vue'
 import { formatCurrency } from '../../lib/format'
 import { store } from '../../mocks/data'
 const props = defineProps({ receipt: { type: Object, required: true } })
 const emit = defineEmits(['close'])
+const onKey = (event) => { if (event.key === 'Escape') emit('close') }
+onMounted(() => window.addEventListener('keydown', onKey))
+onUnmounted(() => window.removeEventListener('keydown', onKey))
 
 function print() {
   window.print()
@@ -27,9 +31,11 @@ function print() {
           <p class="text-center">{{ store.address }}</p>
           <p class="text-center">Telp: {{ store.phone }}</p>
           <p class="my-1.5 border-t border-dashed border-black"></p>
-          <div class="flex justify-between"><span>No: {{ receipt.code }}</span><span>{{ receipt.time }}</span></div>
+          <div class="flex justify-between gap-2"><span class="min-w-0 break-all">No: {{ receipt.code }}</span><span class="shrink-0">{{ receipt.time }}</span></div>
           <div class="flex justify-between"><span>Kasir: {{ receipt.cashier }}</span><span>{{ receipt.date }}</span></div>
           <div class="flex justify-between"><span>Pesanan</span><span>{{ receipt.orderLabel }}</span></div>
+          <p v-if="receipt.status">Status: {{ receipt.status }}</p>
+          <p v-if="receipt.summaryOnly" class="my-2">Ringkasan transaksi. Rincian item, diskon, dan uang diterima tidak tersimpan pada data lama.</p>
           <p class="my-1.5 border-t border-dashed border-black"></p>
           <div v-for="(line, i) in receipt.items" :key="i" class="mb-1">
             <div class="flex justify-between"><span>{{ line.qty }}x {{ line.name }}</span><span>{{ formatCurrency(line.total) }}</span></div>
@@ -37,12 +43,19 @@ function print() {
             <p v-if="line.note" class="italic text-[10px]">* {{ line.note }}</p>
           </div>
           <p class="my-1.5 border-t border-dashed border-black"></p>
-          <div class="flex justify-between"><span>Subtotal</span><span>{{ formatCurrency(receipt.subtotal) }}</span></div>
-          <div class="flex justify-between"><span>Diskon</span><span>{{ formatCurrency(receipt.discount) }}</span></div>
+          <template v-if="!receipt.summaryOnly">
+            <div class="flex justify-between"><span>Subtotal</span><span>{{ formatCurrency(receipt.subtotal) }}</span></div>
+            <template v-if="receipt.menuDiscount != null">
+              <div class="flex justify-between"><span>Diskon menu</span><span>{{ formatCurrency(receipt.menuDiscount) }}</span></div>
+              <div class="flex justify-between"><span>Promo {{ receipt.promoCode }}</span><span>{{ formatCurrency(receipt.promoDiscount) }}</span></div>
+              <p class="text-[10px]">Potongan terbesar per item; promo tidak ditumpuk.</p>
+            </template>
+            <div v-else class="flex justify-between"><span>Diskon</span><span>{{ formatCurrency(receipt.discount) }}</span></div>
+          </template>
           <p class="my-1.5 border-t border-dashed border-black"></p>
           <div class="flex justify-between text-[13px] font-bold"><span>TOTAL</span><span>{{ formatCurrency(receipt.total) }}</span></div>
           <p class="my-1.5 border-t border-dashed border-black"></p>
-          <div class="flex justify-between"><span>Bayar ({{ receipt.methodLabel }})</span><span>{{ formatCurrency(receipt.cash || receipt.total) }}</span></div>
+          <div v-if="!receipt.summaryOnly" class="flex justify-between"><span>Bayar ({{ receipt.methodLabel }})</span><span>{{ formatCurrency(receipt.cash || receipt.total) }}</span></div>
           <div v-if="receipt.cash" class="flex justify-between"><span>Kembali</span><span>{{ formatCurrency(receipt.change) }}</span></div>
           <template v-if="receipt.orderNote">
             <p class="my-1.5 border-t border-dashed border-black"></p>

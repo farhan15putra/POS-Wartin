@@ -6,6 +6,7 @@ import { all, one, run, tx, backup, paths } from './db.js'
 import { currentUser, login, logout, me, changePassword, requireAuth, publicUser, listUsers, invalidateSessions, ROLES } from './auth.js'
 import { hashPassword } from './crypto.js'
 import { defaultSettings } from './seed.js'
+import { basePrice, isPromoActive, lineTotal, orderTotals, productAvailable, receiptSummary } from '../src/lib/pos-rules.js'
 
 const PORT = Number(process.env.PORT || 3001)
 const HOST = process.env.WARTIN_HOST || '127.0.0.1'
@@ -137,14 +138,10 @@ function receiptOf(id) {
   const row = one('SELECT * FROM transactions WHERE id = ?', [id])
   if (!row) return null
   try {
-    return JSON.parse(row.receipt_json)
+    const receipt = JSON.parse(row.receipt_json)
+    return Array.isArray(receipt?.items) ? { ...receipt, status: row.status } : receiptSummary(row)
   } catch {
-    return {
-      code: `#${row.id}`, orderLabel: row.customer, cashier: row.cashier,
-      date: row.date, time: row.time, items: [], subtotal: row.total,
-      discount: 0, total: row.total, method: row.method, methodLabel: row.method,
-      cash: 0, change: 0,
-    }
+    return receiptSummary(row)
   }
 }
 
@@ -350,17 +347,44 @@ async function route(req, res) {
     const user = requireAuth(req, res, ['admin', 'kasir'])
     if (!user) return
     const receipt = await body(req)
+    if (!Array.isArray(receipt.items) || !receipt.items.length || !['cash', 'qris', 'transfer'].includes(receipt.method)) return json(res, 400, { error: 'Pesanan atau metode pembayaran tidak valid.' })
+    const products = collections.products.read()
+    const ingredients = collections.ingredients.read()
+    const lines = []
+    for (const item of receipt.items) {
+      const product = products.find((p) => p.id === item.id)
+      if (!productAvailable(product, ingredients)) return json(res, 400, { error: `${product?.name || 'Menu'} tidak tersedia.` })
+      if (!Number.isInteger(item.qty) || item.qty <= 0) return json(res, 400, { error: 'Jumlah item tidak valid.' })
+      let extra = 0
+      for (const group of product.groups) {
+        const selected = item.selections?.[group.id] ?? group.options.filter((o) => o.isDefault).map((o) => o.id)
+        const ids = Array.isArray(selected) ? selected : [selected]
+        if ((group.required && !ids.length) || (group.type === 'single' && ids.length > 1) || new Set(ids).size !== ids.length || ids.some((id) => !group.options.some((o) => o.id === id))) return json(res, 400, { error: 'Pilihan varian tidak valid.' })
+        extra += group.options.filter((o) => ids.includes(o.id)).reduce((sum, o) => sum + num(o.extraPrice), 0)
+      }
+      if (extra !== Number(item.extra || 0)) return json(res, 400, { error: 'Harga tambahan berubah. Pilih ulang varian menu.' })
+      lines.push({ ...product, qty: item.qty, extra })
+    }
+    const promo = receipt.promoCode ? collections.discounts.read().find((p) => p.code === receipt.promoCode) : null
+    if (receipt.promoCode && (!isPromoActive(promo) || orderTotals(lines).menuTotal < promo.min)) return json(res, 400, { error: 'Promo tidak berlaku atau minimum belanja belum terpenuhi.' })
+    const totals = orderTotals(lines, promo)
+    if (totals.total !== receipt.total || totals.subtotal !== receipt.subtotal || totals.discount !== receipt.discount) return json(res, 400, { error: 'Harga berubah. Periksa pesanan sebelum membayar kembali.' })
+    if (receipt.method === 'cash' && (!Number.isFinite(receipt.cash) || receipt.cash < totals.total)) return json(res, 400, { error: 'Uang diterima kurang dari total pembayaran.' })
+    receipt.cashier = user.name
+    receipt.menuDiscount = totals.menuDiscount
+    receipt.promoDiscount = totals.promoDiscount
+    receipt.change = receipt.method === 'cash' ? receipt.cash - totals.total : 0
     const created = tx(() => {
       const numbers = all('SELECT id FROM transactions').map((r) => parseInt(String(r.id).replace(/\D/g, ''), 10) || 0)
       const next = Math.max(0, ...numbers) + 1
       const id = `TRX-${String(next).padStart(4, '0')}`
       const now = new Date()
-      const date = new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }).format(now)
-      const time = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false }).format(now)
-      const stored = { ...receipt, code: `#${id}` }
+      const date = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', day: '2-digit', month: 'short', year: 'numeric' }).format(now)
+      const time = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hour12: false }).format(now)
+      const stored = { ...receipt, code: `#${id}`, date, time: `${time} WIB`, items: receipt.items.map((item, index) => ({ ...item, name: lines[index].name, unit: basePrice(lines[index]) + lines[index].extra, total: lineTotal(lines[index]) })) }
       run('INSERT INTO transactions (id,date,time,customer,cashier,method,items,total,status,receipt_json,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
         [id, date, time, String(stored.orderLabel || ''), String(stored.cashier || ''), String(stored.methodLabel || stored.method || ''),
-          (stored.items || []).length, num(stored.total), 'Lunas', JSON.stringify(stored), now.toISOString()])
+          stored.items.reduce((sum, item) => sum + item.qty, 0), num(stored.total), 'Lunas', JSON.stringify(stored), now.toISOString()])
       run("INSERT INTO meta (key,value) VALUES ('order_number',?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", [String(next + 1)])
       return { id, code: `#${id}` }
     })

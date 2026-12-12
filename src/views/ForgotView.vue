@@ -30,7 +30,7 @@ const matched = computed(() => password.value.length > 0 && password.value === c
 
     <div class="flex w-full max-w-[720px] flex-col gap-6">
       <!-- Step 1 -->
-      <section class="flex flex-col rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 sm:p-8">
+      <section v-if="step === 1" class="flex flex-col rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 sm:p-8">
         <p class="mb-4 text-label-sm text-on-surface-variant">Langkah 1 dari 2</p>
         <h1 class="mb-2 text-headline-lg text-primary-container">Lupa Password?</h1>
         <p class="mb-6 text-body-md leading-relaxed text-on-surface-variant">Masukkan email terdaftar akun WARTIN Anda. Kami akan mengirimkan tautan verifikasi untuk mengatur ulang kata sandi.</p>

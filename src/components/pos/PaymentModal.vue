@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { formatCurrency } from '../../lib/format'
 import { cart } from '../../lib/store'
+import { isPromoActive } from '../../lib/pos-rules'
 import qrImage from '../../assets/websiteQRCode_noFrame.png'
 
 const props = defineProps({
@@ -16,11 +17,12 @@ const props = defineProps({
   discounts: { type: Array, default: () => [] },
   appliedPromo: { type: Object, default: null },
   menuTotal: { type: Number, default: 0 },
+  busy: { type: Boolean, default: false },
 })
 const emit = defineEmits(['close', 'finish', 'update:cash', 'apply-code', 'select-promo', 'remove-promo', 'coupon'])
 
 const promoCode = ref('')
-const activePromos = computed(() => props.discounts.filter((item) => item.active && (!item.min || props.menuTotal >= item.min)))
+const activePromos = computed(() => props.discounts.filter((item) => isPromoActive(item) && (!item.min || props.menuTotal >= item.min)))
 const promoValue = (item) => item.type === 'percent' ? `${item.value}%` : formatCurrency(item.value)
 const scopeReady = (item) => {
   const scope = String(item.scope || '').toLowerCase()
@@ -170,11 +172,11 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
         <button
           type="button"
           class="dt-primary-btn w-full sm:rounded-xl sm:bg-secondary-container sm:text-label-md sm:text-on-secondary-fixed"
-          :disabled="method === 'cash' && !enough"
+          :disabled="busy || (method === 'cash' && !enough)"
           @click="$emit('finish')"
         >
           <span class="material-symbols-outlined text-[20px]">{{ method === 'cash' ? 'check_circle' : method === 'transfer' ? 'account_balance' : 'verified' }}</span>
-          Konfirmasi Pembayaran
+          {{ busy ? 'Menyimpan pembayaran...' : 'Konfirmasi Pembayaran' }}
         </button>
       </footer>
     </section>

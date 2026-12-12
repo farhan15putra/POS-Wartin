@@ -69,7 +69,7 @@ lama otomatis berakhir.
 - Sesi memakai cookie `HttpOnly; SameSite=Strict` berlaku 8 jam dan tersimpan di
   memori server (restart = harus masuk lagi).
 - Login dibatasi 5 percobaan per 15 menit per alamat IP.
-- Tidak ada service worker dan tidak ada cache data transaksi di browser.
+- Tidak ada service worker. Struk dan riwayat juga disimpan di localStorage browser.
 
 Data awal (seed) diambil dari `server/seed.js`. Untuk mengulang dari awal,
 matikan server lalu hapus folder `data/`.
@@ -89,6 +89,39 @@ matikan server lalu hapus folder `data/`.
   serta `GET/PUT /api/settings` untuk Admin/Owner.
 - `POST /api/change-password` untuk semua peran (sesi otomatis berakhir).
 - Frontend tetap bisa dipakai tanpa server (mode "Lokal") memakai data mock.
+
+## Mode lokal dan aturan transaksi
+
+- Hosting statis (termasuk Vercel tanpa API) memakai akun demo. Kelola akun dan
+  ganti password memerlukan server toko; kredensial tidak disimpan di localStorage.
+- Pengaturan toko, perubahan master data, riwayat, dan struk baru disimpan pada
+  browser ini lewat `wartin-pos-data`. Data tidak dibagikan antar perangkat.
+  Menghapus data browser menghapus salinan lokal. Gunakan server SQLite untuk
+  operasional yang memerlukan backup dan pengelolaan akun.
+- Checkout lokal memakai nomor terbesar ditambah satu dan akhiran UUID untuk
+  mencegah bentrok antar perangkat. Checkout server tetap memakai nomor urut unik.
+- Struk lama tanpa rincian hanya menampilkan ringkasan bertanda jelas. Rincian
+  transaksi yang tidak pernah disimpan tidak dapat dipulihkan dari total saja.
+- Promo harus aktif dan berada dalam periode berlaku, termasuk hari terakhir
+  sampai akhir hari WIB. Validasi diulang saat checkout dan pada API.
+- Diskon tidak ditumpuk: setiap item mendapat potongan terbesar antara diskon
+  menu dan promo transaksi. Promo persen memakai harga dasar normal tanpa add-on.
+  Promo nominal menggantikan diskon menu dalam cakupannya jika lebih besar.
+  Struk memisahkan diskon menu dan tambahan potongan promo.
+- Teh Panas dan Es Teh diblokir bila bahan `BHK-019` habis atau tidak ditemukan.
+  Relasi bahan menu lain belum tersedia; `ingredientCodes` menampung relasi resep
+  saat sudah ditentukan. Belum ada pengurangan bahan per porsi tanpa takaran resep.
+- Riwayat mendukung hari ini, 7 hari, rentang tanggal, dan semua tanggal. Ringkasan
+  pendapatan mengikuti periode, bukan seluruh riwayat.
+
+Pemeriksaan regresi tanpa dependency tambahan:
+
+```powershell
+npm test
+npm run build
+```
+
+Tes API memakai SQLite sementara (`WARTIN_DATA_DIR`), bukan database toko.
 
 ## Dokumen lain
 

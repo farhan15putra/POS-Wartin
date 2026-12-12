@@ -6,6 +6,7 @@ import { canEdit, showToast, user as sessionUser } from '../lib/store'
 import { syncCollection } from '../lib/sync'
 import ConfirmDialog from '../components/ui/ConfirmDialog.vue'
 import SelectField from '../components/ui/SelectField.vue'
+import { isPromoActive, promoStatus } from '../lib/pos-rules'
 
 const typeOptions = [
   { value: 'percent', label: 'Persen (%)' },
@@ -21,7 +22,7 @@ const blankDraft = () => ({ code: '', name: '', type: 'percent', value: 10, scop
 const draft = reactive(blankDraft())
 const canManageDiscounts = computed(() => canEdit(sessionUser.value?.role, 'discounts'))
 
-const activeCount = computed(() => rows.value.filter((d) => d.active).length)
+const activeCount = computed(() => rows.value.filter((d) => isPromoActive(d)).length)
 const scopeOptions = computed(() => [
   { value: 'Semua Menu', label: 'Semua Menu' },
   ...categories.filter((c) => c.id !== 'semua').map((c) => ({ value: c.label, label: `Kategori: ${c.label}` })),
@@ -159,8 +160,8 @@ function save() {
 
         <div class="flex items-center justify-between gap-3">
           <span class="flex min-w-0 items-center gap-1.5 text-label-sm text-on-surface-variant"><span class="material-symbols-outlined shrink-0 text-[16px]">event</span><span class="truncate">{{ d.period }}</span></span>
-          <span class="inline-flex shrink-0 items-center gap-1.5 text-label-sm font-medium" :class="d.active ? 'text-secondary' : 'text-on-surface-variant'">
-            <span class="material-symbols-outlined text-[16px]">{{ d.active ? 'check_circle' : 'cancel' }}</span>{{ d.active ? 'Aktif' : 'Nonaktif' }}
+          <span class="inline-flex shrink-0 items-center gap-1.5 text-label-sm font-medium" :class="isPromoActive(d) ? 'text-secondary' : 'text-on-surface-variant'">
+            <span class="material-symbols-outlined text-[16px]">{{ isPromoActive(d) ? 'check_circle' : 'cancel' }}</span>{{ promoStatus(d) }}
           </span>
         </div>
       </article>
@@ -208,12 +209,13 @@ function save() {
             <span class="block truncate text-[14px] font-bold text-ink">{{ d.name }}</span>
             <span class="block truncate text-[11px] text-muted">{{ d.code }} untuk {{ d.scope }}</span>
             <span class="block text-[11px] text-muted">Min. {{ d.min ? formatCurrency(d.min) : 'tanpa minimum' }}, terpakai {{ d.usage }}×</span>
+            <span class="block text-[11px] text-muted">{{ d.period }}, {{ promoStatus(d) }}</span>
           </span>
         </div>
         <div class="mt-2 flex items-center justify-between gap-2 border-t border-dashed border-line pt-2">
           <span class="dt-num text-[19px] font-extrabold text-leaf">{{ valueLabel(d) }}</span>
           <span class="flex items-center gap-1">
-            <button v-if="canManageDiscounts" type="button" role="switch" :aria-checked="d.active" :aria-label="d.active ? 'Nonaktifkan promo' : 'Aktifkan promo'" class="min-h-[44px] rounded-xl px-3 text-[12px] font-bold" :class="d.active ? 'bg-leaf text-on-leaf' : 'bg-sheet text-muted'" @click="togglePromo(d)">{{ d.active ? 'Aktif' : 'Nonaktif' }}</button>
+            <button v-if="canManageDiscounts" type="button" role="switch" :aria-checked="d.active" :aria-label="d.active ? 'Nonaktifkan promo' : 'Aktifkan promo'" class="min-h-[44px] rounded-xl px-3 text-[12px] font-bold" :class="isPromoActive(d) ? 'bg-leaf text-on-leaf' : 'bg-sheet text-muted'" @click="togglePromo(d)">{{ promoStatus(d) }}</button>
             <button v-if="canManageDiscounts" type="button" class="dt-icon-btn" :aria-label="`Ubah ${d.name}`" @click="editRow(d)"><span class="material-symbols-outlined text-[19px]">edit</span></button>
             <button v-if="canManageDiscounts" type="button" class="dt-icon-btn text-chili" :aria-label="`Hapus ${d.name}`" @click="pendingDelete = d"><span class="material-symbols-outlined text-[19px]">delete</span></button>
           </span>

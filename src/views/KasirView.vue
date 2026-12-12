@@ -1,10 +1,10 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-import { categories, currentUser, discounts, menuItems, store, tables, transactions } from '../mocks/data'
+import { categories, currentUser, discounts, ingredients, menuItems, store, tables } from '../mocks/data'
 import { formatCurrency } from '../lib/format'
 import {
   addToCart, basePrice, cart, cartCount, clearCart, customerName, discountTotal, lineTotal, lineUnit,
-  appliedPromo, clearAppliedPromo, orderNote, orderNumber, orderType, paymentMethod, persist, promoCode, promoDiscount, removeFromCart, replaceCartLine, resetOrder,
+  appliedPromo, currentPromo, clearAppliedPromo, orderNote, orderNumber, orderType, paymentMethod, persist, promoCode, promoDiscount, removeFromCart, replaceCartLine, resetOrder,
   menuTotal, setAppliedPromo, setOrderNote, setQty, showToast, subtotal, table, total, user as sessionUser,
 } from '../lib/store'
 import PaymentModal from '../components/pos/PaymentModal.vue'
@@ -17,6 +17,7 @@ import { api, backendOnline } from '../lib/api'
 import CartSheet from '../components/mobile/CartSheet.vue'
 import CouponSheet from '../components/mobile/CouponSheet.vue'
 import rakunLogo from '../assets/rakun1.webp'
+import { isPromoActive, promoStatus, productAvailable, orderTotals } from '../lib/pos-rules'
 
 const search = ref('')
 const activeCategory = ref('semua')
@@ -36,13 +37,14 @@ const showCart = ref(false)
 const showCoupon = ref(false)
 const shift = ref(null)
 const showShift = ref(false)
+const paying = ref(false)
 
 onMounted(async () => {
   if (!backendOnline.value) return
   shift.value = await api.summary().catch(() => null)
 })
 
-const inStock = (item) => item.available !== false && (item.stock ?? 1) > 0
+const inStock = (item) => productAvailable(item, ingredients)
 const hasGroups = (item) => Array.isArray(item.groups) && item.groups.length > 0
 
 const filteredMenu = computed(() => menuItems.filter((item) => {
@@ -64,7 +66,7 @@ const tableLabel = computed(() => {
 })
 const needsTable = computed(() => orderType.value === 'dine-in' && !table.value)
 const catCount = (id) => menuItems.filter((i) => i.category === id).length
-const activePromos = computed(() => discounts.filter((d) => d.active && (!d.min || menuTotal.value >= d.min)))
+const activePromos = computed(() => discounts.filter((d) => isPromoActive(d) && (!d.min || menuTotal.value >= d.min)))
 const promoValue = (d) => d.type === 'percent' ? `${d.value}%` : formatCurrency(d.value)
 
 function pick(item) {
@@ -145,9 +147,13 @@ function addVariant(payload) {
 
 function applyPromo() {
   const code = promoInput.value.trim().toUpperCase()
-  const promo = discounts.find((item) => item.active && item.code.toUpperCase() === code)
+  const promo = discounts.find((item) => item.code.toUpperCase() === code)
   if (!promo) {
     showToast('Kode promo tidak ditemukan atau sudah tidak aktif')
+    return
+  }
+  if (!isPromoActive(promo)) {
+    showToast(promoStatus(promo) === 'Berakhir' ? 'Promo sudah berakhir' : 'Promo belum berlaku atau tidak aktif')
     return
   }
   if (promo.min && menuTotal.value < promo.min) {
@@ -165,6 +171,7 @@ function removePromo() {
 }
 
 function chooseCoupon(promo) {
+  if (!isPromoActive(promo)) { showToast('Promo belum berlaku atau sudah berakhir'); return }
   if (promo.min && menuTotal.value < promo.min) return
   setAppliedPromo(promo)
   showCoupon.value = false
@@ -173,7 +180,7 @@ function chooseCoupon(promo) {
 
 function applyCouponCode(rawCode) {
   const code = String(rawCode || '').trim().toUpperCase()
-  const promo = discounts.find((item) => item.active && item.code.toUpperCase() === code)
+  const promo = discounts.find((item) => item.code.toUpperCase() === code)
   if (!promo) {
     showToast('Kode promo tidak ditemukan atau sudah tidak aktif')
     return
@@ -208,44 +215,49 @@ function openPayment() {
 }
 
 async function finishPayment() {
+  if (paying.value || !cart.value.length) return
+  const unavailable = cart.value.find((line) => !inStock(menuItems.find((p) => p.id === line.id)))
+  if (unavailable) { showToast(`${unavailable.name} tidak tersedia. Hapus dari pesanan sebelum membayar.`); return }
+  if (appliedPromo.value && !isPromoActive(currentPromo.value)) {
+    clearAppliedPromo()
+    showToast('Promo tidak berlaku lagi. Periksa total lalu bayar kembali.')
+    return
+  }
+  const checked = orderTotals(cart.value, currentPromo.value)
+  if (checked.total !== total.value) { clearAppliedPromo(); showToast('Total berubah. Periksa pesanan lalu bayar kembali.'); return }
   if (paymentMethod.value === 'cash' && cashValue.value < total.value) return
+  paying.value = true
   const now = new Date()
   receipt.value = {
     code: `#TRX-${String(orderNumber.value).padStart(4, '0')}`,
     orderLabel: tableLabel.value,
     cashier: sessionUser.value?.name || currentUser.name,
-    date: new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }).format(now),
-    time: `${new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false }).format(now)} WIB`,
-    items: cart.value.map((i) => ({ name: i.name, qty: i.qty, unit: lineUnit(i), total: lineTotal(i), summary: i.summary, note: i.note })),
+    date: new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', day: '2-digit', month: 'short', year: 'numeric' }).format(now),
+    time: `${new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hour12: false }).format(now)} WIB`,
+    items: cart.value.map((i) => ({ id: i.id, name: i.name, qty: i.qty, price: i.price, extra: i.extra, selections: i.selections, unit: lineUnit(i), total: lineTotal(i), summary: i.summary, note: i.note })),
     orderNote: orderNote.value.trim(),
     subtotal: subtotal.value,
     discount: discountTotal.value,
+    menuDiscount: subtotal.value - menuTotal.value,
+    promoDiscount: promoDiscount.value,
+    promoCode: appliedPromo.value?.code || '',
     total: total.value,
     method: paymentMethod.value,
     methodLabel: { cash: 'Tunai', qris: 'QRIS', transfer: 'Transfer' }[paymentMethod.value],
     cash: paymentMethod.value === 'cash' ? cashValue.value : 0,
     change: change.value,
   }
-  const itemCount = cartCount.value
-  clearCart()
-  cashReceived.value = ''
-  showPayment.value = false
-
-  const saved = await syncTransaction(receipt.value)
-  if (saved?.code) receipt.value.code = saved.code
-  if (backendOnline.value) shift.value = await api.summary().catch(() => null)
-  transactions.unshift({
-    id: String(receipt.value.code).replace('#', ''),
-    time: receipt.value.time.replace(' WIB', ''),
-    date: receipt.value.date,
-    customer: receipt.value.orderLabel,
-    cashier: receipt.value.cashier,
-    method: receipt.value.methodLabel,
-    items: itemCount,
-    total: receipt.value.total,
-    status: 'Lunas',
-  })
-  showSuccess.value = true
+  try {
+    const saved = await syncTransaction(receipt.value)
+    receipt.value.code = saved.code
+    clearCart()
+    cashReceived.value = ''
+    showPayment.value = false
+    showSuccess.value = true
+    if (backendOnline.value) shift.value = await api.summary().catch(() => null)
+  } catch (error) {
+    showToast(error.message)
+  } finally { paying.value = false }
 }
 
 function newTransaction() {
@@ -561,6 +573,7 @@ function newTransaction() {
   <PaymentModal
     v-if="showPayment"
     :method="paymentMethod"
+    :busy="paying"
     :total="total"
     :order-code="orderCode"
     :table="tableLabel"

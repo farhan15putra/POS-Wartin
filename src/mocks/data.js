@@ -1,5 +1,6 @@
 import { reactive } from 'vue'
 import { products as productData, tables } from '../data/menu'
+import { readLocalData } from '../lib/local-data'
 
 // Data produk & meja tinggal di src/data/menu.js (mock terpisah dari UI).
 // Dibungkus reactive di lapisan ini agar mutasi (mis. toggle ketersediaan) memicu render ulang.
@@ -30,11 +31,11 @@ export const categories = reactive([
   { id: 'camilan', label: 'Camilan', icon: 'bakery_dining' },
 ])
 
-export const discounts = [
+export const discounts = reactive([
   { id: 1, code: 'PROMO15', name: 'Promo Kopi Sore', type: 'percent', value: 15, scope: 'Kopi Susu Gula Aren', min: 0, active: true, period: '01 Nov - 30 Nov 2026', usage: 42 },
   { id: 2, code: 'HEMAT5K', name: 'Potongan Rp 5.000', type: 'amount', value: 5000, scope: 'Semua Menu', min: 30000, active: true, period: 'Sepanjang waktu', usage: 118 },
   { id: 3, code: 'PAKETDUO', name: 'Paket Duo Minuman', type: 'percent', value: 20, scope: 'Minuman', min: 0, active: false, period: '01 Okt - 31 Okt 2026', usage: 205 },
-]
+])
 
 export const transactions = reactive([
   { id: 'TRX-0042', time: '14:22', date: '05 Nov 2026', customer: 'Meja 04', cashier: 'Siti Rahma', method: 'Tunai', items: 4, total: 86000, status: 'Lunas' },
@@ -96,12 +97,12 @@ export function hydrate(payload) {
   replace(incomingGoods, payload.incoming)
   replace(transactions, payload.transactions)
   if (payload.settings) {
-    store.name = payload.settings.store_name || store.name
-    store.badge = payload.settings.store_badge || store.badge
-    store.tagline = payload.settings.store_tagline || store.tagline
-    store.address = payload.settings.store_address || store.address
-    store.phone = payload.settings.store_phone || store.phone
-    store.footerNote = payload.settings.store_footer || store.footerNote
+    store.name = payload.settings.store_name ?? store.name
+    store.badge = payload.settings.store_badge ?? store.badge
+    store.tagline = payload.settings.store_tagline ?? store.tagline
+    store.address = payload.settings.store_address ?? store.address
+    store.phone = payload.settings.store_phone ?? store.phone
+    store.footerNote = payload.settings.store_footer ?? store.footerNote
   }
   if (payload.opname) {
     opnameSession.code = payload.opname.code
@@ -110,6 +111,8 @@ export function hydrate(payload) {
     replace(opnameSession.rows, payload.opname.rows)
   }
 }
+
+hydrate(readLocalData())
 
 export const navSections = [
   {

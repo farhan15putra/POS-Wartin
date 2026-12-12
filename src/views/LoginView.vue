@@ -141,7 +141,7 @@ async function submit() {
             <button type="submit" class="dt-primary-btn h-12 w-full rounded-lg text-[14px]">Masuk ke WARTIN POS</button>
           </form>
 
-          <p class="mt-7 border-t border-line pt-4 text-[11px] leading-relaxed text-muted">Akun demo memakai password <span class="font-bold text-ink">wartin123</span>. Ganti setelah masuk.</p>
+          <p class="mt-7 border-t border-line pt-4 text-[11px] leading-relaxed text-muted">Akun demo memakai password <span class="font-bold text-ink">wartin123</span>. {{ backendOnline ? 'Ganti setelah masuk.' : 'Mode lokal hanya untuk demo. Kelola akun dan ganti password memerlukan server toko.' }}</p>
         </div>
 
         <p class="text-center text-[11px] text-muted md:text-left">© 2026 {{ store.name }}, {{ store.address }}</p>

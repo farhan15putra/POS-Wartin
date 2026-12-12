@@ -1,5 +1,8 @@
 import { computed, ref } from 'vue'
 import { ROLE_ACCESS, ROLE_DEFAULT_ROUTE } from './roles'
+import { discounts, transactions } from '../mocks/data'
+import { basePrice, lineUnit, lineTotal, nextTransactionNumber, orderTotals } from './pos-rules'
+export { basePrice, lineUnit, lineTotal }
 
 export { ROLE_ACCESS, ROLE_DEFAULT_ROUTE }
 
@@ -55,7 +58,7 @@ export const orderType = ref(saved.orderType || 'dine-in')
 export const table = ref(saved.table || '')
 export const customerName = ref(saved.customerName || '')
 export const orderNote = ref(saved.orderNote || '')
-export const orderNumber = ref(saved.orderNumber || 42)
+export const orderNumber = ref(Math.max(Number(saved.orderNumber) || 0, nextTransactionNumber(transactions)))
 export const paymentMethod = ref('cash')
 export const promoCode = ref(saved.promoCode || '')
 export const appliedPromo = ref(saved.appliedPromo || null)
@@ -76,35 +79,14 @@ export function persist() {
 }
 
 // ---- Harga (integer, promo hanya untuk harga dasar) ----
-export function basePrice(item) {
-  const p = Number(item.promoPercent) || 0
-  return p > 0 ? Math.round(item.price * (1 - p / 100)) : item.price
-}
-
-export function lineUnit(line) {
-  return basePrice(line) + (Number(line.extra) || 0)
-}
-
-export function lineTotal(line) {
-  return lineUnit(line) * line.qty
-}
-
 export const cartCount = computed(() => cart.value.reduce((sum, i) => sum + i.qty, 0))
-const lineGross = (i) => (i.price + (Number(i.extra) || 0)) * i.qty
-export const subtotal = computed(() => cart.value.reduce((sum, i) => sum + lineGross(i), 0))
-export const menuTotal = computed(() => cart.value.reduce((sum, i) => sum + lineTotal(i), 0))
-export const promoDiscount = computed(() => {
-  const promo = appliedPromo.value
-  if (!promo || (promo.min && menuTotal.value < promo.min)) return 0
-  const scope = String(promo.scope || '').toLowerCase()
-  const eligible = cart.value
-    .filter((line) => scope === 'semua menu' || line.name.toLowerCase() === scope || line.category?.toLowerCase() === scope)
-    .reduce((sum, line) => sum + lineTotal(line), 0)
-  if (promo.type === 'amount') return Math.min(Number(promo.value) || 0, eligible)
-  return Math.round(eligible * (Number(promo.value) || 0) / 100)
-})
-export const total = computed(() => Math.max(0, menuTotal.value - promoDiscount.value))
-export const discountTotal = computed(() => subtotal.value - total.value)
+export const currentPromo = computed(() => discounts.find((promo) => promo.code === appliedPromo.value?.code))
+const totals = computed(() => orderTotals(cart.value, currentPromo.value))
+export const subtotal = computed(() => totals.value.subtotal)
+export const menuTotal = computed(() => totals.value.menuTotal)
+export const promoDiscount = computed(() => totals.value.promoDiscount)
+export const total = computed(() => totals.value.total)
+export const discountTotal = computed(() => totals.value.discount)
 
 export function setAppliedPromo(promo) {
   appliedPromo.value = promo

@@ -1,7 +1,8 @@
 <script setup>
 import { reactive, ref, watch } from 'vue'
 import { api, backendOnline } from '../lib/api'
-import { store } from '../mocks/data'
+import { hydrate, store } from '../mocks/data'
+import { saveLocalData } from '../lib/local-data'
 import { showToast } from '../lib/store'
 
 const form = reactive({
@@ -32,14 +33,12 @@ const fields = [
 ]
 
 async function save() {
-  if (!backendOnline.value) {
-    showToast('Server lokal belum berjalan')
-    return
-  }
   error.value = ''
   saving.value = true
   try {
-    await api.saveSettings(form)
+    if (backendOnline.value) await api.saveSettings(form)
+    saveLocalData({ settings: { ...form } })
+    hydrate({ settings: form })
     showToast('Pengaturan toko disimpan')
   } catch (e) {
     error.value = e.message
@@ -62,10 +61,10 @@ async function save() {
         <input v-model="form[field.key]" type="text" class="h-12 w-full rounded-xl border border-line bg-paper px-3 text-[14px] text-ink focus:outline-none" />
       </label>
 
-      <p v-if="!backendOnline" class="mb-3 rounded-xl bg-saffron-soft px-3 py-2 text-[12px] text-ink">Server lokal belum berjalan. Perubahan tidak akan disimpan.</p>
+      <p v-if="!backendOnline" class="mb-3 rounded-xl bg-saffron-soft px-3 py-2 text-[12px] text-ink">Mode lokal: pengaturan disimpan hanya pada perangkat dan browser ini.</p>
       <p v-if="error" class="mb-3 rounded-xl bg-chili-soft px-3 py-2 text-[12px] font-semibold text-chili" role="alert">{{ error }}</p>
 
-      <button type="submit" class="dt-primary-btn w-full md:w-auto md:px-6" :disabled="saving || !backendOnline">
+      <button type="submit" class="dt-primary-btn w-full md:w-auto md:px-6" :disabled="saving">
         <span class="material-symbols-outlined text-[20px]">save</span>{{ saving ? 'Menyimpan...' : 'Simpan pengaturan' }}
       </button>
     </form>

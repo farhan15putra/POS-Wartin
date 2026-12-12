@@ -80,7 +80,7 @@ async function toggle(user) {
         <p class="mt-0.5 text-[12px] text-muted md:text-body-md">Atur pengguna, peran, dan kata sandi mereka.</p>
         <p class="mt-1 text-[11px] font-semibold text-leaf">{{ activeCount }} akun aktif dari {{ users.length }} akun</p>
       </div>
-      <button type="button" class="dt-primary-btn shrink-0 px-3 md:px-5" @click="open()">
+      <button v-if="backendOnline" type="button" class="dt-primary-btn shrink-0 px-3 md:px-5" @click="open()">
         <span class="material-symbols-outlined text-[20px]">person_add</span>Tambah
       </button>
     </header>
@@ -89,8 +89,8 @@ async function toggle(user) {
 
     <div v-if="!backendOnline" class="dt-card mt-3 px-4 py-10 text-center">
       <span class="material-symbols-outlined text-[36px] text-saffron">cloud_off</span>
-      <p class="mt-2 text-[14px] font-bold text-ink">Server lokal belum berjalan</p>
-      <p class="mt-1 text-[12px] text-muted">Jalankan `npm start`, lalu buka halaman ini lagi.</p>
+      <p class="mt-2 text-[14px] font-bold text-ink">Kelola akun memerlukan server toko</p>
+      <p class="mt-1 text-[12px] text-muted">Mode lokal tidak dapat mengubah akun. Buka aplikasi yang terhubung ke server toko atau hubungi admin.</p>
     </div>
 
     <p v-else-if="loading" class="mt-3 space-y-2">

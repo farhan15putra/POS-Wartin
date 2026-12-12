@@ -21,7 +21,7 @@ async function save() {
     return
   }
   if (!backendOnline.value) {
-    error.value = 'Server lokal belum berjalan.'
+    error.value = 'Ganti password memerlukan koneksi ke server toko.'
     return
   }
   saving.value = true
@@ -76,7 +76,7 @@ async function save() {
         <input v-model="form.confirm" type="password" autocomplete="new-password" class="h-12 w-full rounded-xl border border-line bg-paper px-3 text-[14px] text-ink focus:outline-none" />
       </label>
       <p v-if="error" class="mt-3 rounded-xl bg-chili-soft px-3 py-2 text-[12px] font-semibold text-chili" role="alert">{{ error }}</p>
-      <p v-if="!backendOnline" class="mt-3 rounded-xl bg-saffron-soft px-3 py-2 text-[12px] text-ink">Server lokal belum berjalan.</p>
+      <p v-if="!backendOnline" class="mt-3 rounded-xl bg-saffron-soft px-3 py-2 text-[12px] text-ink">Ganti password tersedia saat terhubung ke server toko. Mode lokal memakai akun demo; hubungi admin untuk akun operasional.</p>
       <button type="submit" class="dt-primary-btn mt-4 w-full md:w-auto md:px-6" :disabled="saving || !backendOnline">
         <span class="material-symbols-outlined text-[20px]">lock</span>{{ saving ? 'Menyimpan...' : 'Simpan kata sandi' }}
       </button>

@@ -58,7 +58,7 @@ function printReceipt() {
             <p class="text-center">{{ store.address }}</p>
             <p class="text-center">Telp: {{ store.phone }}</p>
             <p class="my-1.5 border-t border-dashed border-black"></p>
-            <div class="flex justify-between"><span>No: {{ receipt.code }}</span><span>{{ receipt.time }}</span></div>
+            <div class="flex justify-between gap-2"><span class="min-w-0 break-all">No: {{ receipt.code }}</span><span class="shrink-0">{{ receipt.time }}</span></div>
             <div class="flex justify-between"><span>Kasir: {{ receipt.cashier }}</span><span>{{ receipt.date }}</span></div>
             <div class="flex justify-between"><span>Pesanan</span><span>{{ receipt.orderLabel }}</span></div>
             <p class="my-1.5 border-t border-dashed border-black"></p>
@@ -69,7 +69,9 @@ function printReceipt() {
             </div>
             <p class="my-1.5 border-t border-dashed border-black"></p>
             <div class="flex justify-between"><span>Subtotal</span><span>{{ formatCurrency(receipt.subtotal) }}</span></div>
-            <div class="flex justify-between"><span>Diskon promo</span><span>{{ formatCurrency(receipt.discount) }}</span></div>
+            <div class="flex justify-between"><span>Diskon menu</span><span>{{ formatCurrency(receipt.menuDiscount ?? receipt.discount) }}</span></div>
+            <div v-if="receipt.promoDiscount != null" class="flex justify-between"><span>Promo {{ receipt.promoCode }}</span><span>{{ formatCurrency(receipt.promoDiscount) }}</span></div>
+            <p v-if="receipt.promoDiscount != null" class="text-[10px]">Potongan terbesar per item; promo tidak ditumpuk.</p>
             <p class="my-1.5 border-t border-dashed border-black"></p>
             <div class="flex justify-between text-[13px] font-bold"><span>TOTAL</span><span>{{ formatCurrency(receipt.total) }}</span></div>
             <p class="my-1.5 border-t border-dashed border-black"></p>
