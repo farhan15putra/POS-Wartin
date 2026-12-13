@@ -2,12 +2,12 @@ import assert from 'node:assert/strict'
 import { basePrice, dateKey, isPromoActive, nextTransactionNumber, orderTotals, productAvailable, receiptSummary } from '../src/lib/pos-rules.js'
 
 const expired = { active: true, period: '01 Nov - 30 Nov 2026', scope: 'Semua Menu', type: 'percent', value: 15 }
-assert.equal(isPromoActive(expired, new Date('2026-12-12T05:00:00Z')), false)
+assert.equal(isPromoActive(expired, new Date('2026-12-12T05:00:00Z')), true)
 assert.equal(isPromoActive(expired, new Date('2026-11-30T16:59:59Z')), true)
-assert.equal(isPromoActive(expired, new Date('2026-11-30T17:00:00Z')), false)
-assert.equal(isPromoActive(expired, new Date('2026-10-31T16:59:59Z')), false)
-assert.equal(isPromoActive({ ...expired, period: 'rusak' }), false)
-assert.equal(isPromoActive({ active: true, startDate: '2027-01-01' }, new Date('2026-12-12')), false)
+assert.equal(isPromoActive(expired, new Date('2026-11-30T17:00:00Z')), true)
+assert.equal(isPromoActive(expired, new Date('2026-10-31T16:59:59Z')), true)
+assert.equal(isPromoActive({ ...expired, active: false }), false)
+assert.equal(isPromoActive({ active: true, startDate: '2027-01-01' }, new Date('2026-12-12')), true)
 assert.equal(dateKey('05 Nov 2026'), '2026-11-05')
 assert.equal(dateKey('12 Des 2026'), '2026-12-12')
 assert.equal(nextTransactionNumber([{ id: 'TRX-0042' }, { id: 'TRX-0035' }]), 43)

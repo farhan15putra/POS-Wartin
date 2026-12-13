@@ -5,7 +5,7 @@ import { formatCurrency } from '../lib/format'
 import {
   addToCart, basePrice, cart, cartCount, clearCart, customerName, discountTotal, lineTotal, lineUnit,
   appliedPromo, currentPromo, clearAppliedPromo, orderNote, orderNumber, orderType, paymentMethod, persist, promoCode, promoDiscount, removeFromCart, replaceCartLine, resetOrder,
-  menuTotal, setAppliedPromo, setOrderNote, setQty, showToast, subtotal, table, total, user as sessionUser,
+  menuDiscount, menuTotal, setAppliedPromo, setOrderNote, setQty, showToast, subtotal, table, total, user as sessionUser,
 } from '../lib/store'
 import PaymentModal from '../components/pos/PaymentModal.vue'
 import VariantModal from '../components/pos/VariantModal.vue'
@@ -584,6 +584,8 @@ function newTransaction() {
     :discounts="discounts"
     :applied-promo="appliedPromo"
     :menu-total="menuTotal"
+    :menu-discount="menuDiscount"
+    :promo-discount="promoDiscount"
     @close="showPayment = false"
     @update:cash="cashReceived = $event"
     @apply-code="applyCouponCode"

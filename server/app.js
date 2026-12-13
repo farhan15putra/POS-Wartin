@@ -366,7 +366,7 @@ async function route(req, res) {
       lines.push({ ...product, qty: item.qty, extra })
     }
     const promo = receipt.promoCode ? collections.discounts.read().find((p) => p.code === receipt.promoCode) : null
-    if (receipt.promoCode && (!isPromoActive(promo) || orderTotals(lines).menuTotal < promo.min)) return json(res, 400, { error: 'Promo tidak berlaku atau minimum belanja belum terpenuhi.' })
+    if (receipt.promoCode && (!isPromoActive(promo) || orderTotals(lines).menuTotal < promo.min)) return json(res, 400, { error: 'Promo tidak aktif atau minimum belanja belum terpenuhi.' })
     const totals = orderTotals(lines, promo)
     if (totals.total !== receipt.total || totals.subtotal !== receipt.subtotal || totals.discount !== receipt.discount) return json(res, 400, { error: 'Harga berubah. Periksa pesanan sebelum membayar kembali.' })
     if (receipt.method === 'cash' && (!Number.isFinite(receipt.cash) || receipt.cash < totals.total)) return json(res, 400, { error: 'Uang diterima kurang dari total pembayaran.' })
@@ -381,14 +381,14 @@ async function route(req, res) {
       const now = new Date()
       const date = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', day: '2-digit', month: 'short', year: 'numeric' }).format(now)
       const time = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hour12: false }).format(now)
-      const stored = { ...receipt, code: `#${id}`, date, time: `${time} WIB`, items: receipt.items.map((item, index) => ({ ...item, name: lines[index].name, unit: basePrice(lines[index]) + lines[index].extra, total: lineTotal(lines[index]) })) }
+      const stored = { ...receipt, code: `#${id}`, date, time: `${time} WIB`, items: receipt.items.map((item, index) => ({ ...item, name: lines[index].name, unit: basePrice(lines[index]) + lines[index].extra, originalUnit: Number(lines[index].price) + lines[index].extra, originalTotal: (Number(lines[index].price) + lines[index].extra) * lines[index].qty, total: lineTotal(lines[index]), itemDiscount: ((Number(lines[index].price) + lines[index].extra) * lines[index].qty) - lineTotal(lines[index]) })) }
       run('INSERT INTO transactions (id,date,time,customer,cashier,method,items,total,status,receipt_json,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
         [id, date, time, String(stored.orderLabel || ''), String(stored.cashier || ''), String(stored.methodLabel || stored.method || ''),
           stored.items.reduce((sum, item) => sum + item.qty, 0), num(stored.total), 'Lunas', JSON.stringify(stored), now.toISOString()])
       run("INSERT INTO meta (key,value) VALUES ('order_number',?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", [String(next + 1)])
       return { id, code: `#${id}` }
     })
-    return json(res, 201, created)
+     return json(res, 201, { ...created, promoCode: receipt.promoCode || '' })
   }
 
   const statusMatch = pathname.match(/^\/api\/transactions\/([^/]+)\/status$/)

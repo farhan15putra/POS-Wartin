@@ -54,9 +54,9 @@ const categories = [
 ]
 
 const discounts = [
-  [1, 'PROMO15', 'Promo Kopi Sore', 'percent', 15, 'Kopi Susu Gula Aren', 0, 1, '01 Nov - 30 Nov 2026', 42],
+  [1, 'PROMO15', 'Promo Kopi Sore', 'percent', 15, 'Kopi Susu Gula Aren', 0, 1, 'Sepanjang waktu', 42],
   [2, 'HEMAT5K', 'Potongan Rp 5.000', 'amount', 5000, 'Semua Menu', 30000, 1, 'Sepanjang waktu', 118],
-  [3, 'PAKETDUO', 'Paket Duo Minuman', 'percent', 20, 'Minuman', 0, 0, '01 Okt - 31 Okt 2026', 205],
+  [3, 'PAKETDUO', 'Paket Duo Minuman', 'percent', 20, 'Minuman', 0, 0, 'Sepanjang waktu', 205],
 ]
 
 const ingredients = [

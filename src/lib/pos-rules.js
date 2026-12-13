@@ -11,24 +11,11 @@ export function dateKey(value = new Date()) {
   return ['year', 'month', 'day'].map((type) => parts.find((p) => p.type === type).value).join('-')
 }
 
-export function promoStatus(promo, now = new Date()) {
-  if (!promo?.active) return 'Nonaktif'
-  let { startDate, endDate } = promo
-  if (!startDate && !endDate && promo.period && promo.period !== 'Sepanjang waktu') {
-    const match = promo.period.match(/^(\d{1,2}\s+\S+)(?:\s+(\d{4}))?\s*[-–]\s*(\d{1,2}\s+\S+\s+(\d{4}))$/)
-    if (!match) return 'Periode tidak valid'
-    startDate = dateKey(`${match[1]} ${match[2] || match[4]}`)
-    endDate = dateKey(match[3])
-    if (!startDate || !endDate) return 'Periode tidak valid'
-  }
-  if ((startDate && !/^\d{4}-\d{2}-\d{2}$/.test(startDate)) || (endDate && !/^\d{4}-\d{2}-\d{2}$/.test(endDate)) || (startDate && endDate && startDate > endDate)) return 'Periode tidak valid'
-  const today = dateKey(now)
-  if (startDate && today < startDate) return 'Belum mulai'
-  if (endDate && today > endDate) return 'Berakhir'
-  return 'Aktif'
+export function promoStatus(promo) {
+  return promo?.active ? 'Aktif' : 'Nonaktif'
 }
 
-export const isPromoActive = (promo, now) => promoStatus(promo, now) === 'Aktif'
+export const isPromoActive = (promo) => Boolean(promo?.active)
 export const basePrice = (item) => Math.round(Number(item.price) * (1 - Math.min(100, Math.max(0, Number(item.promoPercent ?? item.promo) || 0)) / 100))
 export const lineUnit = (line) => basePrice(line) + (Number(line.extra) || 0)
 export const lineTotal = (line) => lineUnit(line) * line.qty

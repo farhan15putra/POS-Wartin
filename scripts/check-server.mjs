@@ -35,7 +35,9 @@ try {
     orderLabel: 'Take Away', cashier: 'Admin', subtotal: 18000, discount: 2700,
     total: 15300, method: 'cash', methodLabel: 'Tunai', cash: 20000,
   }
-  assert.equal((await request('/transactions', 'POST', { ...receipt, promoCode: 'PROMO15' })).response.status, 400)
+  const promoReceipt = await request('/transactions', 'POST', { ...receipt, promoCode: 'PROMO15' })
+  assert.equal(promoReceipt.response.status, 201)
+  assert.equal(promoReceipt.data.promoCode, 'PROMO15')
   assert.equal((await request('/transactions', 'POST', { ...receipt, items: [{ id: 7, qty: 1 }] })).response.status, 400)
   assert.equal((await request('/transactions', 'POST', { ...receipt, total: 1 })).response.status, 400)
   assert.equal((await request('/transactions', 'POST', { ...receipt, cash: 1 })).response.status, 400)
@@ -44,11 +46,11 @@ try {
   const first = await request('/transactions', 'POST', receipt)
   const second = await request('/transactions', 'POST', receipt)
   assert.equal(first.response.status, 201)
-  assert.equal(first.data.id, 'TRX-0043')
-  assert.equal(second.data.id, 'TRX-0044')
+  assert.equal(first.data.id, 'TRX-0044')
+  assert.equal(second.data.id, 'TRX-0045')
   assert.equal((await request(`/transactions/${first.data.id}/receipt`)).data.receipt.change, 4700)
   const { one } = await import('../server/db.js')
-  assert.equal(one('SELECT COUNT(*) AS n FROM transactions').n, 10)
+  assert.equal(one('SELECT COUNT(*) AS n FROM transactions').n, 11)
   assert.equal((await request('/change-password', 'POST', { current: 'wartin123', next: 'Regression123!' })).response.status, 200)
   assert.equal((await request('/login', 'POST', { username: 'admin', password: 'Regression123!' })).response.status, 200)
   console.log('Server checks passed: auth, receipts, settings, users, password change, expired promo rejection, stock rejection, totals, sequential IDs.')

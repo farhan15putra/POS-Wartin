@@ -84,6 +84,7 @@ export const currentPromo = computed(() => discounts.find((promo) => promo.code 
 const totals = computed(() => orderTotals(cart.value, currentPromo.value))
 export const subtotal = computed(() => totals.value.subtotal)
 export const menuTotal = computed(() => totals.value.menuTotal)
+export const menuDiscount = computed(() => totals.value.menuDiscount)
 export const promoDiscount = computed(() => totals.value.promoDiscount)
 export const total = computed(() => totals.value.total)
 export const discountTotal = computed(() => totals.value.discount)

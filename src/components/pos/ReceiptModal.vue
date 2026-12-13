@@ -38,8 +38,9 @@ function print() {
           <p v-if="receipt.summaryOnly" class="my-2">Ringkasan transaksi. Rincian item, diskon, dan uang diterima tidak tersimpan pada data lama.</p>
           <p class="my-1.5 border-t border-dashed border-black"></p>
           <div v-for="(line, i) in receipt.items" :key="i" class="mb-1">
-            <div class="flex justify-between"><span>{{ line.qty }}x {{ line.name }}</span><span>{{ formatCurrency(line.total) }}</span></div>
-            <p v-if="line.summary" class="text-[10px]">({{ line.summary }})</p>
+             <div class="flex justify-between"><span>{{ line.qty }}x {{ line.name }}</span><span>{{ formatCurrency(line.originalTotal ?? line.total) }}</span></div>
+             <p v-if="line.itemDiscount" class="text-[10px]">Harga promo: {{ formatCurrency(line.total) }} (hemat {{ formatCurrency(line.itemDiscount) }})</p>
+             <p v-if="line.summary" class="text-[10px]">({{ line.summary }})</p>
             <p v-if="line.note" class="italic text-[10px]">* {{ line.note }}</p>
           </div>
           <p class="my-1.5 border-t border-dashed border-black"></p>

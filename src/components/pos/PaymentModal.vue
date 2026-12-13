@@ -17,6 +17,8 @@ const props = defineProps({
   discounts: { type: Array, default: () => [] },
   appliedPromo: { type: Object, default: null },
   menuTotal: { type: Number, default: 0 },
+  menuDiscount: { type: Number, default: 0 },
+  promoDiscount: { type: Number, default: 0 },
   busy: { type: Boolean, default: false },
 })
 const emit = defineEmits(['close', 'finish', 'update:cash', 'apply-code', 'select-promo', 'remove-promo', 'coupon'])
@@ -81,10 +83,15 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
             <input v-model="promoCode" type="text" placeholder="Masukkan kode promo" class="h-12 min-w-0 flex-1 rounded-lg border border-line bg-paper px-3 text-[14px] text-ink focus:border-leaf focus:outline-none" aria-label="Kode promo pembayaran" @keyup.enter="emit('apply-code', promoCode)" />
             <button type="button" class="min-h-[48px] shrink-0 rounded-lg bg-leaf px-3 text-[12px] font-bold text-on-leaf" @click="emit('apply-code', promoCode)">Pakai</button>
           </div>
-          <p v-if="appliedPromo" class="mt-2 text-[11px] font-semibold text-leaf">
-            {{ appliedPromo.code }} diterapkan
-            <button type="button" class="ml-1 font-bold text-chili" @click="emit('remove-promo')">Lepas</button>
-          </p>
+           <p v-if="appliedPromo" class="mt-2 text-[11px] font-semibold text-leaf">
+             {{ appliedPromo.code }} diterapkan
+             <button type="button" class="ml-1 font-bold text-chili" @click="emit('remove-promo')">Lepas</button>
+           </p>
+           <div v-if="appliedPromo && (menuDiscount || promoDiscount)" class="mt-3 space-y-1 border-t border-line pt-2 text-[11px]">
+             <div class="flex justify-between text-muted"><span>Diskon menu</span><span>− {{ formatCurrency(menuDiscount) }}</span></div>
+             <div class="flex justify-between text-tertiary"><span>Kupon {{ appliedPromo.code }}</span><span>− {{ formatCurrency(promoDiscount) }}</span></div>
+             <p class="text-muted">Potongan terbesar per item dipakai; diskon tidak ditumpuk.</p>
+           </div>
           <div v-if="activePromos.length" class="mt-2 flex gap-1.5 overflow-x-auto pb-1 scrollbar-none">
             <button
               v-for="item in activePromos"

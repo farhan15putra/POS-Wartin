@@ -32,7 +32,8 @@ const scopeReady = (item) => {
       <header class="flex items-center gap-2 px-3 pb-2 pt-1">
         <div class="min-w-0 flex-1">
           <h2 class="text-[16px] font-bold tracking-tight text-ink">Pilih kupon</h2>
-          <p class="text-[12px] text-muted">Bisa dipilih sebelum atau sesudah menu masuk keranjang.</p>
+           <p class="text-[12px] text-muted">Bisa dipilih sebelum atau sesudah menu masuk keranjang.</p>
+           <p class="mt-1 text-[11px] font-semibold text-secondary">Tidak dapat ditumpuk dengan promo menu; potongan terbesar yang dipakai.</p>
         </div>
         <button type="button" class="dt-icon-btn bg-leaf-soft" aria-label="Tutup kupon" @click="emit('close')">
           <span class="material-symbols-outlined text-[20px]">close</span>
