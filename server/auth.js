@@ -1,11 +1,7 @@
 import { all, one, run } from './db.js'
 import { hashPassword, randomToken, verifyPassword } from './crypto.js'
 
-export const ROLES = {
-  admin: 'Admin/Owner',
-  kasir: 'Kasir',
-  'staf-gudang': 'Staf Gudang',
-}
+export { ROLE_LABELS as ROLES } from '../src/lib/roles.js'
 
 const COOKIE = 'wartin_session'
 const SESSION_MS = 8 * 60 * 60 * 1000
@@ -20,7 +16,7 @@ export function publicUser(row) {
   return {
     name: row.name,
     role: row.role,
-    roleLabel: row.role_label,
+    roleLabel: row.role === 'owner' ? 'Owner' : row.role_label,
     initials: row.initials,
     terminal: row.terminal,
     active: row.active !== 0,
@@ -43,7 +39,7 @@ export function currentUser(req) {
     if (session) sessions.delete(token)
     return null
   }
-  return one('SELECT * FROM users WHERE id = ?', [session.userId])
+  return one('SELECT * FROM users WHERE id = ? AND active = 1', [session.userId])
 }
 
 export function requireAuth(req, res, roles) {
@@ -53,7 +49,7 @@ export function requireAuth(req, res, roles) {
     res.end(JSON.stringify({ error: 'Sesi berakhir. Silakan masuk lagi.' }))
     return null
   }
-  if (roles && !roles.includes(user.role)) {
+  if (roles && user.role !== 'owner' && !roles.includes(user.role)) {
     res.writeHead(403, { 'Content-Type': 'application/json' })
     res.end(JSON.stringify({ error: 'Akses tidak diizinkan untuk akun ini.' }))
     return null

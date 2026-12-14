@@ -140,6 +140,15 @@ export async function openDb() {
     const { seedDatabase } = await import('./seed.js')
     seedDatabase(database)
   }
+  const roleMigration = database.exec("SELECT value FROM meta WHERE key = 'separate_owner_role'")[0]
+  if (!roleMigration) {
+    const owners = database.exec("SELECT id FROM users WHERE role = 'owner' AND active = 1")[0]
+    if (!owners) {
+      database.run("UPDATE users SET role = 'owner', role_label = 'Owner', terminal = 'Terminal Owner' WHERE id = (SELECT id FROM users WHERE role = 'admin' AND active = 1 ORDER BY id LIMIT 1)")
+    }
+    database.run("UPDATE users SET role_label = 'Admin' WHERE role = 'admin'")
+    database.run("INSERT INTO meta (key,value) VALUES ('separate_owner_role','1')")
+  }
   persist()
   return database
 }

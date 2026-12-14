@@ -1,5 +1,13 @@
 import assert from 'node:assert/strict'
 import { basePrice, dateKey, isPromoActive, nextTransactionNumber, orderTotals, productAvailable, receiptSummary } from '../src/lib/pos-rules.js'
+import { ROLE_ACCESS, ROLE_DEFAULT_ROUTE, ROLE_LABELS } from '../src/lib/roles.js'
+
+assert.equal(ROLE_LABELS.owner, 'Owner')
+assert.equal(ROLE_LABELS.admin, 'Admin')
+assert.equal(ROLE_DEFAULT_ROUTE.owner, 'dashboard')
+assert.ok(ROLE_ACCESS.owner.includes('dashboard'))
+assert.ok(ROLE_ACCESS.admin.every((route) => ROLE_ACCESS.owner.includes(route)))
+assert.ok(!ROLE_ACCESS.admin.includes('dashboard'))
 
 const expired = { active: true, period: '01 Nov - 30 Nov 2026', scope: 'Semua Menu', type: 'percent', value: 15 }
 assert.equal(isPromoActive(expired, new Date('2026-12-12T05:00:00Z')), true)

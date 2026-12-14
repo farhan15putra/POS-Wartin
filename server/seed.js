@@ -99,6 +99,7 @@ const transactions = [
 ]
 
 const users = [
+  ['owner', 'Owner', 'owner', 'Owner', 'OW', 'Terminal Owner'],
   ['admin', 'Admin', 'admin', 'Admin', 'AD', 'Terminal Admin'],
   ['kasir', 'Kasir', 'kasir', 'Kasir', 'KS', 'Terminal Kasir'],
   ['staf-gudang', 'Staf Gudang', 'staf-gudang', 'Staf Gudang', 'SG', 'Terminal Gudang'],

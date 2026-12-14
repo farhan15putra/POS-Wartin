@@ -19,8 +19,10 @@ import PlaceholderView from './views/PlaceholderView.vue'
 import PenggunaView from './views/PenggunaView.vue'
 import PengaturanView from './views/PengaturanView.vue'
 import ProfilView from './views/ProfilView.vue'
+import DashboardView from './views/DashboardView.vue'
 
 const views = {
+  dashboard: DashboardView,
   kasir: KasirView,
   menu: MenuAdminView,
   kategori: KategoriView,

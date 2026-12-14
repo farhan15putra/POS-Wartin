@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { all, one, run, tx, backup, paths } from './db.js'
 import { currentUser, login, logout, me, changePassword, requireAuth, publicUser, listUsers, invalidateSessions, ROLES } from './auth.js'
 import { hashPassword } from './crypto.js'
+import { financeSummary } from './finance.js'
 import { defaultSettings } from './seed.js'
 import { basePrice, isPromoActive, lineTotal, orderTotals, productAvailable, receiptSummary } from '../src/lib/pos-rules.js'
 
@@ -243,10 +244,10 @@ function initialsOf(name) {
   return String(name || '').trim().split(/\s+/).slice(0, 2).map((word) => word[0] || '').join('').toUpperCase() || 'US'
 }
 
-function guardLastAdmin(userId, nextRole, active) {
-  const admins = all("SELECT id FROM users WHERE role = 'admin' AND active = 1")
-  if (admins.length === 1 && admins[0].id === userId && (nextRole !== 'admin' || !active)) {
-    throw new Error('Minimal harus ada satu Admin/Owner yang aktif.')
+function guardLastOwner(userId, nextRole, active) {
+  const owners = all("SELECT id FROM users WHERE role = 'owner' AND active = 1")
+  if (owners.length === 1 && owners[0].id === userId && (nextRole !== 'owner' || !active)) {
+    throw new Error('Minimal harus ada satu Owner yang aktif.')
   }
 }
 
@@ -408,6 +409,14 @@ async function route(req, res) {
     return json(res, 200, summary())
   }
 
+  if (pathname === '/api/finance' && method === 'GET') {
+    if (!requireAuth(req, res, ['owner'])) return
+    return json(res, 200, financeSummary(
+      all('SELECT date,total,status FROM transactions'),
+      all('SELECT date,total,status FROM incoming'),
+    ))
+  }
+
   if (pathname === '/api/settings' && method === 'GET') {
     if (!requireAuth(req, res, ['admin'])) return
     return json(res, 200, { settings: readSettings() })
@@ -433,7 +442,8 @@ async function route(req, res) {
     const name = String(payload.name || '').trim()
     const role = String(payload.role || '')
     const password = String(payload.password || '')
-    if (!username || !name || !ROLES[role]) return json(res, 400, { error: 'Username, nama, dan role wajib diisi.' })
+    if (!username || !name || !Object.hasOwn(ROLES, role)) return json(res, 400, { error: 'Username, nama, dan role wajib diisi.' })
+    if (role === 'owner' && user.role !== 'owner') return json(res, 403, { error: 'Hanya owner yang dapat mengelola akun owner.' })
     if (password.length < 8) return json(res, 400, { error: 'Kata sandi minimal 8 karakter.' })
     if (one('SELECT id FROM users WHERE lower(username) = ?', [username])) return json(res, 400, { error: 'Username sudah dipakai.' })
     const { salt, hash } = hashPassword(password)
@@ -444,13 +454,15 @@ async function route(req, res) {
 
   const userToggle = pathname.match(/^\/api\/users\/(\d+)\/toggle$/)
   if (userToggle && method === 'POST') {
-    if (!requireAuth(req, res, ['admin'])) return
+    const user = requireAuth(req, res, ['admin'])
+    if (!user) return
     const id = Number(userToggle[1])
     const row = one('SELECT * FROM users WHERE id = ?', [id])
     if (!row) return json(res, 404, { error: 'Akun tidak ditemukan.' })
+    if (row.role === 'owner' && user.role !== 'owner') return json(res, 403, { error: 'Hanya owner yang dapat mengelola akun owner.' })
     const active = row.active === 0 ? 1 : 0
     try {
-      guardLastAdmin(id, row.role, active)
+      guardLastOwner(id, row.role, active)
     } catch (error) {
       return json(res, 400, { error: error.message })
     }
@@ -461,16 +473,19 @@ async function route(req, res) {
 
   const userUpdate = pathname.match(/^\/api\/users\/(\d+)$/)
   if (userUpdate && method === 'POST') {
-    if (!requireAuth(req, res, ['admin'])) return
+    const user = requireAuth(req, res, ['admin'])
+    if (!user) return
     const id = Number(userUpdate[1])
     const row = one('SELECT * FROM users WHERE id = ?', [id])
     if (!row) return json(res, 404, { error: 'Akun tidak ditemukan.' })
     const payload = await body(req)
     const name = String(payload.name ?? row.name).trim() || row.name
-    const role = ROLES[payload.role] ? payload.role : row.role
+    if (payload.role !== undefined && !Object.hasOwn(ROLES, payload.role)) return json(res, 400, { error: 'Peran tidak valid.' })
+    const role = payload.role ?? row.role
+    if ((row.role === 'owner' || role === 'owner') && user.role !== 'owner') return json(res, 403, { error: 'Hanya owner yang dapat mengelola akun owner.' })
     const active = payload.active === undefined ? row.active !== 0 : Boolean(payload.active)
     try {
-      guardLastAdmin(id, role, active)
+      guardLastOwner(id, role, active)
     } catch (error) {
       return json(res, 400, { error: error.message })
     }

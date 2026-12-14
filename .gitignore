@@ -5,3 +5,9 @@ dist/
 .env.*
 !.env.example
 data/
+
+# Local documentation and AI/browser artifacts
+*.md
+.opencode/
+.playwright-mcp/
+opencode.json

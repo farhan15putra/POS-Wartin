@@ -11,7 +11,7 @@ export function canAccess(role, route) {
 }
 
 export function canEdit(role, resource) {
-  if (role === 'admin') return true
+  if (role === 'owner' || role === 'admin') return true
   return role === 'kasir' && resource === 'menu-availability'
 }
 

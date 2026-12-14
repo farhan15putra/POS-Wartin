@@ -20,13 +20,13 @@ const visibleSections = computed(() => navSections
   .map((section) => ({ ...section, items: section.items.filter((item) => canAccess(user.value?.role, item.id)) }))
   .filter((section) => section.items.length))
 
-const shortLabels = { kasir: 'Kasir', menu: 'Menu', stok: 'Stok', riwayat: 'Riwayat', kategori: 'Kategori', diskon: 'Promo', 'barang-masuk': 'Barang masuk', 'stok-opname': 'Opname' }
+const shortLabels = { dashboard: 'Beranda', kasir: 'Kasir', menu: 'Menu', stok: 'Stok', riwayat: 'Riwayat', kategori: 'Kategori', diskon: 'Promo', 'barang-masuk': 'Barang masuk', 'stok-opname': 'Opname' }
 
 const mobileNav = computed(() => {
   const allowed = navSections.flatMap((section) => section.items)
     .filter((item) => canAccess(user.value?.role, item.id))
     .map((item) => ({ ...item, label: shortLabels[item.id] || item.label }))
-  const preferred = ['kasir', 'menu', 'stok', 'riwayat']
+  const preferred = (user.value?.role === 'owner' ? ['dashboard', 'kasir', 'stok', 'riwayat'] : ['kasir', 'menu', 'stok', 'riwayat'])
     .map((id) => allowed.find((item) => item.id === id))
     .filter(Boolean)
   return preferred.length >= 2 ? preferred : allowed.slice(0, 4)

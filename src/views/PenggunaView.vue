@@ -2,7 +2,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { api, backendOnline } from '../lib/api'
 import { ROLE_INFO, ROLE_LABELS } from '../lib/roles'
-import { showToast } from '../lib/store'
+import { showToast, user as currentUser } from '../lib/store'
 
 const users = ref([])
 const loading = ref(false)
@@ -10,7 +10,10 @@ const error = ref('')
 const drawer = ref(false)
 const editing = ref(null)
 const draft = reactive({ username: '', name: '', role: 'kasir', password: '', active: true })
-const roles = Object.entries(ROLE_LABELS).map(([id, label]) => ({ id, label, icon: ROLE_INFO[id].icon, description: ROLE_INFO[id].description }))
+const roles = computed(() => Object.entries(ROLE_LABELS)
+  .filter(([id]) => id !== 'owner' || currentUser.value?.role === 'owner')
+  .map(([id, label]) => ({ id, label, icon: ROLE_INFO[id].icon, description: ROLE_INFO[id].description })))
+const canManage = (account) => account.role !== 'owner' || currentUser.value?.role === 'owner'
 
 const activeCount = computed(() => users.value.filter((user) => user.active).length)
 
@@ -111,10 +114,11 @@ async function toggle(user) {
         </div>
         <div class="mt-2 flex items-center justify-between gap-2 border-t border-dashed border-line pt-2">
           <span class="text-[12px] font-semibold text-ink">{{ ROLE_LABELS[user.role] || user.role }}</span>
-          <span class="flex items-center gap-1">
+          <span v-if="canManage(user)" class="flex items-center gap-1">
             <button type="button" class="dt-icon-btn" :aria-label="`Ubah ${user.name}`" @click="open(user)"><span class="material-symbols-outlined text-[19px]">edit</span></button>
             <button type="button" class="min-h-[44px] rounded-xl px-2.5 text-[11px] font-bold" :class="user.active ? 'bg-chili-soft text-chili' : 'bg-leaf-soft text-leaf'" @click="toggle(user)">{{ user.active ? 'Nonaktifkan' : 'Aktifkan' }}</button>
           </span>
+          <span v-else class="text-[12px] text-muted">Dikelola owner</span>
         </div>
       </li>
     </ul>
@@ -141,7 +145,7 @@ async function toggle(user) {
           </label>
           <div>
             <span class="mb-1 block text-[12px] font-semibold text-ink">Peran</span>
-            <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <button v-for="role in roles" :key="role.id" type="button" class="flex min-h-[48px] items-center gap-2 rounded-xl border px-3 text-left" :class="draft.role === role.id ? 'border-leaf bg-leaf-soft text-ink' : 'border-line bg-sheet text-muted'" @click="draft.role = role.id">
                 <span class="material-symbols-outlined text-[19px]" :class="draft.role === role.id ? 'text-leaf' : ''">{{ role.icon }}</span>
                 <span class="text-[12px] font-bold">{{ role.label }}</span>

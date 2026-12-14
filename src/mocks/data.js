@@ -116,6 +116,10 @@ hydrate(readLocalData())
 
 export const navSections = [
   {
+    label: 'Owner',
+    items: [{ id: 'dashboard', label: 'Dashboard keuangan', icon: 'account_balance_wallet' }],
+  },
+  {
     label: 'Administrasi & Kasir',
     items: [
       { id: 'kasir', label: 'Kasir', icon: 'point_of_sale' },

@@ -11,6 +11,7 @@ import logo from '../assets/without-bg.webp'
 import loginSplash from '../assets/login-splash.png'
 
 const accounts = {
+  owner: { name: 'Owner', role: 'owner', roleLabel: 'Owner', initials: 'OW', terminal: 'Terminal Owner' },
   admin: { name: 'Admin', role: 'admin', roleLabel: 'Admin', initials: 'AD', terminal: 'Terminal Admin' },
   kasir: { name: 'Kasir', role: 'kasir', roleLabel: 'Kasir', initials: 'KS', terminal: 'Terminal Kasir' },
   'staf-gudang': { name: 'Staf Gudang', role: 'staf-gudang', roleLabel: 'Staf Gudang', initials: 'SG', terminal: 'Terminal Gudang' },
@@ -51,7 +52,7 @@ async function submit() {
   // Fallback tanpa server: akun demo seperti sebelumnya.
   const account = accounts[username.value.trim().toLowerCase()]
   if (!account || password.value !== 'wartin123') {
-    error.value = 'Username harus admin, kasir, atau staf-gudang. Password wajib diisi.'
+    error.value = 'Akun demo: owner, admin, kasir, atau staf-gudang. Password: wartin123.'
     return
   }
   login(account)
@@ -82,7 +83,7 @@ async function submit() {
             <p class="mt-2 text-[13px] leading-relaxed text-muted">Gunakan akun operasional untuk membuka WARTIN POS.</p>
           </div>
 
-          <div role="group" aria-label="Pilih peran" class="mt-7 grid grid-cols-3 gap-2">
+          <div role="group" aria-label="Pilih peran" class="mt-7 grid grid-cols-2 gap-2">
             <button
               v-for="card in roleCards"
               :key="card.role"
