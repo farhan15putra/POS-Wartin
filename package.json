@@ -4,12 +4,18 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "test": "node scripts/check-pos.mjs && node scripts/check-server.mjs",
+    "test": "node scripts/check-pos.mjs && node scripts/check-server.mjs && npm run test:api",
     "dev": "vite",
-    "api": "node server/index.js",
+    "api": "cd backend && mvn -q spring-boot:run",
+    "api:node": "node server/index.js",
     "dev:full": "node scripts/dev.mjs",
-    "start": "node server/index.js",
+    "start": "cd backend && mvn -q spring-boot:run",
+    "start:node": "node server/index.js",
     "build": "vite build",
+    "build:api": "cd backend && mvn -q package",
+    "test:api": "cd backend && mvn -q test",
+    "vectors": "node scripts/gen-pos-vectors.mjs",
+    "parity": "node scripts/check-parity.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

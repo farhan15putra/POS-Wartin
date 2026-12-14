@@ -6,6 +6,9 @@ dist/
 !.env.example
 data/
 
+# Maven build output for the Spring Boot backend
+target/
+
 # Local documentation and AI/browser artifacts
 *.md
 .opencode/

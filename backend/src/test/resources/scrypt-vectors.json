@@ -1,0 +1,32 @@
+[
+  {
+    "password": "wartin123",
+    "salt": "a3f1c9d7e5b2048163f7a9c1d5e8b204",
+    "hash": "8c253288058d38ca542176df245115189ce78b28ade94cb694d7a59fcdac5fc9449d1338e5173f195736a10fca9b348be95ec1358beea962b6e985bc245a4bb2"
+  },
+  {
+    "password": "wartin123",
+    "salt": "000ff00ff00ff00ff00ff00ff00ff00ff",
+    "hash": "f280ab89545f2e29cc34b28685876246afb0580b82299b7d24e132827ee3a450b4f64dc1bb3bc216d02b89a009c4d7f247df742b59564660fe53bbf266ae1816"
+  },
+  {
+    "password": "Regression123!",
+    "salt": "d41d8cd98f00b204e9800998ecf8427e",
+    "hash": "fc10557ba31d360096d951caae8b6835365f1aa005abe578e2a552a1157bbec41af8f3a1c4af5484a7ca46d44f3020756497cb66dc9871a68e4a5cfff0006d87"
+  },
+  {
+    "password": "kata sandi rahasia",
+    "salt": "deadbeefcafebabe0123456789abcdef",
+    "hash": "6e3ebf1a049a1d9d4b3f0023688ebcee4f391f39cbd79743aa4ea1f4830dfd2926aefa1a9deb11c5d8838c7c12c46753e725d54a38d8fcdd31439112ff07d561"
+  },
+  {
+    "password": "",
+    "salt": "0123456789abcdef0123456789abcdef",
+    "hash": "621cc87405655073d9133e27c77e7fb47d2562f3724772bc2475652494d3ae16db60f1dd7f703cca213ae0af976b056b40864b47414899171e552cbdb887e5ce"
+  },
+  {
+    "password": "Pässwörd-ü",
+    "salt": "cafebabe0123456789abcdefdeadbeef",
+    "hash": "ed214962d64ca35df317c36a4c68608aec7cae9819502ea42e769c7a2a63b9f247f2136bb3e1a909ee317789341a81aaa095ce9c451e40b44483f68d72d91747"
+  }
+]
