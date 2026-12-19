@@ -4,13 +4,14 @@ dist/
 .env
 .env.*
 !.env.example
-data/
+/data/
 
 # Maven build output for the Spring Boot backend
 target/
 
 # Local documentation and AI/browser artifacts
 *.md
+!prompt-claude-catatan-rubrik-oop.md
 .opencode/
 .playwright-mcp/
 opencode.json

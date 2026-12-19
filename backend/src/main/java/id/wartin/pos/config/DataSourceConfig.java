@@ -1,8 +1,9 @@
 package id.wartin.pos.config;
 
-import javax.sql.DataSource;
+import com.zaxxer.hikari.HikariDataSource;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.jdbc.DataSourceBuilder;
+import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -20,10 +21,12 @@ public class DataSourceConfig {
     }
 
     @Bean
-    public DataSource dataSource(DataPaths paths) throws Exception {
+    @ConfigurationProperties("spring.datasource.hikari")
+    public HikariDataSource dataSource(DataPaths paths) throws Exception {
         java.nio.file.Files.createDirectories(paths.dataDir());
         java.nio.file.Files.createDirectories(paths.backupDir());
         return DataSourceBuilder.create()
+            .type(HikariDataSource.class)
             .driverClassName("org.sqlite.JDBC")
             .url(paths.jdbcUrl())
             .build();

@@ -138,6 +138,20 @@ class ServerBehaviourTest extends IntegrationTestSupport {
     }
 
     @Test
+    void replacesProductsAndKeepsDataWhenRequestIsInvalid() throws Exception {
+        loginAs("admin", "wartin123");
+        Map<String, Object> item = Map.of("id", 99, "name", "Produk Tes", "price", 12000,
+            "promoPercent", 10, "stock", 2, "available", false, "groups", java.util.List.of());
+        assertThat(put("/collection/products", Map.of("items", java.util.List.of(item))).status()).isEqualTo(200);
+        JsonNode products = get("/bootstrap").json().get("products");
+        assertThat(products.size()).isEqualTo(1);
+        assertThat(products.get(0).get("promo").asInt()).isEqualTo(10);
+        assertThat(products.get(0).get("available").asBoolean()).isFalse();
+        assertThat(put("/collection/products", Map.of("items", java.util.List.of(item, item))).status()).isEqualTo(400);
+        assertThat(get("/bootstrap").json().get("products")).isEqualTo(products);
+    }
+
+    @Test
     void rolePermissionsAndEmployeeManagement() throws Exception {
         loginAs("admin", "wartin123");
 

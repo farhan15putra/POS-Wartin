@@ -76,24 +76,8 @@ public final class PosRules {
             if (scope.equals("semua menu") || name.equals(scope) || category.equals(scope)) eligible.add(line);
         }
 
-        double promoDiscount;
-        if ("amount".equals(promo.type())) {
-            double gross = 0;
-            double net = 0;
-            for (Line line : eligible) {
-                gross += (toDouble(line.price()) + toDouble(line.extra())) * line.qty();
-                net += lineTotal(line);
-            }
-            promoDiscount = Math.max(0, Math.min(toDouble(promo.value()), gross) - (gross - net));
-        } else {
-            double rate = Math.min(100, Math.max(0, toDouble(promo.value())));
-            promoDiscount = 0;
-            for (Line line : eligible) {
-                double price = toDouble(line.price());
-                double perUnit = Math.max(0, jsRound(price * rate / 100) - (price - basePrice(line)));
-                promoDiscount += perUnit * line.qty();
-            }
-        }
+        DiscountPolicy policy = PromoDiscount.from(promo);
+        double promoDiscount = policy.additionalDiscount(eligible);
 
         double total = Math.max(0, menuTotal - promoDiscount);
         return new Totals(subtotal, menuTotal, menuDiscount, promoDiscount, total, subtotal - total);
